@@ -1,160 +1,120 @@
-<p align="center"><img src="docs/assets/biopack-logo.svg" width="420" alt="BioPack logo"></p>
-<p align="center"><strong>English</strong>　<a href="README.zh-CN.md"><img src="docs/assets/language-zh.svg" alt="简体中文"></a></p>
+<p align="center">
+  <img src="docs/assets/biopack-logo.svg" width="380" alt="BioPack">
+</p>
+<p align="center">Container packaging for RNA and ATAC analysis software</p>
+<p align="center">
+  <a href="#installation">Installation</a> ·
+  <a href="docs/usage-guide.md">User guide</a> ·
+  <a href="#documentation">Documentation</a> ·
+  <a href="https://github.com/Alice-chenjj/BioPack/issues">Issues</a>
+</p>
+<p align="center">
+  <strong>English</strong>　<a href="README.zh-CN.md"><img src="docs/assets/language-zh.svg" height="26" alt="简体中文"></a>
+</p>
 
-# BioPack
+## Overview
 
-**Turn omics methods from papers and repositories into runnable, traceable container tools.**
+BioPack packages RNA and ATAC analysis software into Docker and SIF containers. It uses an agent to identify implementations from papers and repositories, resolve software versions and dependencies, and generate adapters for defined input/output specifications. Each package includes the source information, execution instructions, and validation records needed to run the selected workflow.
 
-BioPack is a software-packaging agent for RNA and ATAC analysis. Given a paper, repository or local source code and an analysis goal, it identifies the implementation and version, matches input/output specifications, generates an adapter, builds the environment, and checks execution. Delivered packages can be used through the web console, from the command line, or offline on another machine.
+The project covers scRNA/snRNA, scATAC, RNA+ATAC multiome, spatial RNA/ATAC, bulk RNA, and bulk ATAC. Methods can be accessed through a web interface or the command line. Compatible workflows can share an environment, and completed packages can run offline without a language model.
 
-![BioPack framework](docs/assets/biopack-framework.png)
+![BioPack architecture](docs/assets/biopack-framework.png)
 
-[Download Figure 1 with editable SVG text](docs/assets/biopack-framework.svg). Illustrations remain embedded raster artwork; Arial labels are editable.
+<p align="center"><em>From source identification and adapter generation to container execution and method reuse.</em> <a href="docs/assets/biopack-framework.svg">SVG</a></p>
 
-> **Source version: 0.8.4rc13 — prerelease.** The published source passed 933 software tests, with 2 existing skips, plus catalog and independent-installation checks. Software checks are distinct from scientific validation. See the [release record](docs/release-0.8.4rc13.md).
-
-## Features
-
-- **Source-to-package workflow:** preserve revisions, dependencies, input/output requirements, build logs, and validation results.
-- **Your own data:** inspect data, prepare explicit conversions, and execute compatible methods using structured requests.
-- **Environment reuse:** share compatible environments while keeping conflicting dependencies separate.
-- **Docker and SIF delivery:** track build and execution status for each runtime. Delivered analysis images do not require a language model.
-- **Method discovery:** consult the curated catalog, with catalog entries and runnable packages clearly distinguished.
-
-The scientific scope includes scRNA/snRNA, scATAC, RNA+ATAC multiome, spatial RNA/ATAC, bulk RNA, and bulk ATAC. Support is specific to a method version, workflow, input, and validation record.
-
-## Requirements
-
-| Component | Requirement |
-|---|---|
-| Controller | Python 3.11 or newer; start with Python 3.11 |
-| Containers | An accessible Docker daemon using Linux containers; primarily validated on Linux amd64 CPU |
-| Packaging agent | A configured Chat Completions-compatible API or an already configured Codex CLI |
-| SIF, optional | Apptainer/SingularityCE or a configured conversion helper |
-| Network and storage | Network access for installation, sources, and assets; sufficient space for images and data |
-
-Installing the controller does not install or start Docker. Windows can use Docker Desktop with Linux containers or a configured WSL backend. Advanced [runtime configuration](docs/engineering-release.md) is documented in Chinese.
+BioPack is currently available as a prerelease, **0.8.4rc13**. Supported workflows and validation results are listed in the [release record](docs/release-0.8.4rc13.md) and [method evaluation notes](docs/capability-completion-20261130.md).
 
 ## Installation
 
-### Windows
+BioPack requires **Python ≥3.11** and **Docker with Linux containers**. Python 3.11 is recommended. Apptainer or SingularityCE is needed for direct SIF execution. Installation and container builds require network access.
 
-Run in PowerShell:
-
-```powershell
-git clone https://github.com/Alice-chenjj/BioPack.git
-cd BioPack
-.\Install-BioPack.cmd
-.\Start-BioPack.cmd
-```
-
-Alternatively, extract the repository ZIP and double-click the two launchers in that order. The installer creates `.venv`; the launcher opens the console through its local authenticated entry point.
-
-### Linux
+Clone the repository:
 
 ```bash
 git clone https://github.com/Alice-chenjj/BioPack.git
 cd BioPack
+```
+
+**Linux**
+
+```bash
 bash scripts/install.sh
 bash scripts/start-console.sh
 ```
 
-### Manual installation
+**Windows — PowerShell**
 
-```bash
-python3 -m venv .venv
-source .venv/bin/activate
-python -m pip install --upgrade pip
-python -m pip install '.[web,agent,mcp]'
-biopack catalog check
-biopack doctor
-biopack web --open
+```powershell
+.\Install-BioPack.cmd
+.\Start-BioPack.cmd
 ```
 
-On Windows, create the environment with `python -m venv .venv`, then call `.\.venv\Scripts\python.exe` and `.\.venv\Scripts\biopack.exe` directly. No PowerShell execution-policy change is needed. `catalog check` and `doctor` check installation and runtime prerequisites; they do not run a complete scientific analysis.
+The installer creates a project-local virtual environment. The launcher opens the web interface. Docker must be installed separately and accessible to the current user.
 
-## Web-console workflow
+For manual installation, API configuration, WSL, and SIF setup, see [Getting started](docs/getting-started.md) and [Runtime helpers](runtimes/README.md).
 
-1. Open **大模型 API** (Model API). Configure your own endpoint and model, save, and test the connection; alternatively use the configured Codex CLI.
-2. Prepare the default base image in the activated environment:
+## Usage
 
-   ```bash
-   biopack build --output artifacts/base-build
-   ```
+### Web interface
 
-3. Open **封装新方法** (Package a method). Supply a PDF, repository or local source, specify the intended workflow and version, and provide suitable validation inputs.
-4. Inspect **任务与记录** (Tasks and records) for source resolution, build logs, and individual execution checks.
-5. Use a delivered workflow in **镜像库** (Method library), or prepare inputs through **我的数据** (My data).
+Configure a model connection, submit a paper or repository, and specify the workflow and validation inputs. The task view provides source information, build logs, and execution results. Completed methods are available in the method library; the data workspace prepares requests for compatible methods.
 
-![Submit a paper or repository](docs/assets/screenshots/02-package.jpg)
+The [illustrated user guide](docs/usage-guide.md) explains each step using the Chinese interface labels.
 
-**[Open the illustrated walkthrough →](docs/usage-guide.md)**
+<details>
+<summary>View the source-submission interface</summary>
 
-Screenshots show recorded Chinese UI sessions (footer version 0.3.1). Displayed counts, sample outcomes, and model names are historical examples, not current defaults or validation totals.
+![Source submission in the BioPack web interface](docs/assets/screenshots/02-package.jpg)
 
-Docker and SIF results are recorded separately in `artifacts/base-build/images.json`. Docker success does not imply successful SIF conversion. See [optional SIF helper setup](runtimes/README.md). Large method images, research datasets, and model weights are not included in this source repository.
+Recorded interface, version 0.3.1. See the user guide for screenshot provenance and additional examples.
 
-## Command-line workflow
+</details>
 
-Run from the repository root with the environment activated. PowerShell users can write multiline commands on one line.
+### Command line
 
-### Package a method
+Activate the environment (`source .venv/bin/activate` on Linux). On Windows, use `.\.venv\Scripts\biopack.exe` in place of `biopack`.
 
-The quickstart uses included synthetic fixtures and scikit-learn 1.6.1 to package Ward clustering of an existing embedding. This demonstrates packaging mechanics, not biological validation.
+Build the base image, then package the example method:
 
 ```bash
-biopack package --sources examples/quickstart-sources.yaml \
-  --config agent.config.example.yaml --output artifacts/quickstart-job
+biopack build --output artifacts/base-build
+biopack package --sources examples/quickstart-sources.yaml --config agent.config.example.yaml --output artifacts/quickstart-job
 ```
 
-The configuration uses Codex. For an API, adapt `agent.api.config.example.yaml` with your endpoint and model, and provide the key through the configured environment variable. Set `base_image` to your actual image tag; the default build creates `biopack/core:0.1.0`.
+This example uses scikit-learn 1.6.1 and bundled synthetic inputs for Ward clustering. The default agent configuration uses an existing Codex CLI setup. For an API connection, use the [API configuration example](agent.api.config.example.yaml), supply credentials through the specified environment variable, and set `base_image` to the built tag (`biopack/core:0.1.0`). SIF export requires a configured converter or helper.
 
-For your own method, adapt the [full source example](examples/automatic-sources.yaml). That example references additional real data you must obtain separately. Use a new job directory when changing sources or frozen inputs. To resume an interrupted, unchanged task:
+Run a completed package:
 
 ```bash
-biopack package --sources examples/quickstart-sources.yaml --config agent.config.example.yaml --output artifacts/quickstart-job --resume
+biopack run --bundle path/to/bundle.json --request path/to/request.json --runtime docker --output results/run-01
 ```
 
-### Run a delivered method
+Input paths are resolved relative to the request file. The output directory must be empty. See the [request example](examples/fixtures/cluster.json) for input metadata, parameters, and resource settings.
 
-Replace `CAPABILITY` with the generated workflow directory and `request.json` with a compatible request:
+### Standalone execution
 
-```bash
-biopack run --bundle artifacts/quickstart-job/methods/CAPABILITY/bundle.json --request request.json --runtime docker --output results/run-01
-```
-
-Requests specify files, checksums, data semantics, parameters, and resources. Input paths are relative to the request file; output directories should be empty. See the [request example](examples/fixtures/cluster.json). An `.h5ad` extension alone does not establish counts, sample replication, or modality pairing.
-
-### Deliver and run offline
-
-```bash
-biopack deliver --bundle artifacts/quickstart-job/methods/CAPABILITY/bundle.json
-```
-
-A delivery includes `bundle.json`, `interface.json`, `run.py`, instructions, image archives, required assets, and checksums. SIF is included only after successful conversion. Copy the complete package to Linux and run from its directory:
+Copy the complete delivery directory, including its images and assets, to the target machine. From that directory, run:
 
 ```bash
 python3 run.py --request /data/request.json --output /results/run-01 --runtime docker
-# With a validated SIF and compatible host:
-python3 run.py --request /data/request.json --output /results/run-sif --runtime apptainer
 ```
 
-The launcher requires only Python's standard library and the selected runtime, without BioPack or a model service. Host namespace, network-isolation, and resource requirements still apply.
+For an available SIF image, select `--runtime apptainer` or `--runtime singularity`. The standalone launcher requires Python and the selected container runtime; BioPack and a model connection are not required. Image archives, research data, and model weights are distributed separately from this source repository.
 
-## Troubleshooting
+## Documentation
 
-| Symptom | Next step |
+| Topic | Reference |
 |---|---|
-| Console unavailable or unauthorized | Use `Start-BioPack.cmd` or `biopack web --open` |
-| Docker unreachable | Run `biopack doctor`; check daemon, permissions, and Linux-container backend |
-| Base image missing | Run `biopack build`; inspect `build.log`, `images.json`, and the configured tag |
-| SIF failure | Check converter/helper and host restrictions separately from Docker |
-| Input rejected | Check scale, identifiers, biological replication, pairing, and assets |
-| API connects but packaging fails | Inspect source/build/validation logs; connectivity alone does not validate packaging |
+| Installation, configuration, and troubleshooting | [Getting started](docs/getting-started.md) |
+| Web interface | [Illustrated guide](docs/usage-guide.md) · [中文指南](docs/usage-guide.zh-CN.md) |
+| Packaging and delivery | [Agent documentation](docs/agent.md) |
+| Inputs and outputs | [Interfaces](docs/core-interfaces.md) · [Output specifications](docs/output-semantics.md) |
+| Method library and data preparation | [Method workspace](docs/method-workspace.md) |
+| Versions and evaluation | [Release record](docs/release-0.8.4rc13.md) · [Delivery status](docs/delivery-status.md) |
 
-## Validation and development
+The quickstart and illustrated guide are available in English and Chinese; detailed engineering notes are primarily in Chinese. Validation is reported for individual method versions, workflows, inputs, and runtimes. Some SIF checks use Docker-based Linux helpers rather than independent HPC hosts.
 
-Existing-package execution, automatic packaging, developer repairs, and runtime checks are recorded separately. Some SIF tests use non-root Docker Linux helpers and are not direct HPC-site validation. Installation, import, or a zero exit code alone does not establish successful scientific analysis. Paper cases cover selected workflows, not entire-paper reproduction.
+## Development
 
 ```bash
 python -m pip install '.[test]'
@@ -162,9 +122,4 @@ python -m pytest -q
 biopack catalog check
 ```
 
-- [Illustrated user guide](docs/usage-guide.md) · [中文截图指南](docs/usage-guide.zh-CN.md)
-- [Release record](docs/release-0.8.4rc13.md) · [Capability progress](docs/capability-completion-20261130.md)
-- [Agent](docs/agent.md) · [Console](docs/console.md) · [Model settings](docs/model-api.md)
-- [Method library and data](docs/method-workspace.md) · [Interfaces](docs/core-interfaces.md)
-
-Detailed engineering records currently include Chinese content. Report issues with software version, OS, failing step, and redacted logs; exclude keys, authenticated links, personal data, and task databases.
+Please use [GitHub Issues](https://github.com/Alice-chenjj/BioPack/issues) for bug reports and feature requests. Include the BioPack version, operating system, command or workflow, and relevant logs, with credentials and private data removed.

@@ -45,6 +45,6 @@ Conversion preserves provenance; it does not establish missing scientific facts.
 
 ## 5. Inspect outputs and export
 
-Review execution and output checks individually. Run a delivered bundle with `biopack run`, or copy it with all assets and image archives to another machine and use `run.py`. See [CLI and offline instructions](../README.md#command-line-workflow).
+Review execution and output checks individually. Run a delivered bundle with `biopack run`, or copy it with all assets and image archives to another machine and use `run.py`. See [CLI and offline instructions](../README.md#usage).
 
 [Screenshot provenance and checksums](assets/screenshots/provenance.json).

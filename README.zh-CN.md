@@ -1,175 +1,120 @@
-<p align="center"><img src="docs/assets/biopack-logo.svg" width="420" alt="BioPack logo"></p>
-<p align="center"><a href="README.md"><img src="docs/assets/language-en.svg" alt="English"></a>　<strong>简体中文</strong></p>
+<p align="center">
+  <img src="docs/assets/biopack-logo.svg" width="380" alt="BioPack">
+</p>
+<p align="center">RNA与ATAC分析软件的容器封装</p>
+<p align="center">
+  <a href="#安装">安装</a> ·
+  <a href="docs/usage-guide.zh-CN.md">使用指南</a> ·
+  <a href="#文档">文档</a> ·
+  <a href="https://github.com/Alice-chenjj/BioPack/issues">问题反馈</a>
+</p>
+<p align="center">
+  <a href="README.md"><img src="docs/assets/language-en.svg" height="26" alt="English"></a>　<strong>简体中文</strong>
+</p>
 
-# BioPack
+## 简介
 
-**将论文和软件仓库中的组学分析方法，转化为可追溯、可运行、可交付的容器工具。**
+BioPack用于将RNA和ATAC分析软件封装为Docker与SIF容器。系统通过Agent识别论文和仓库中的程序实现，解析软件版本与依赖，并依据输入输出规范生成适配器。每个方法包保存来源信息、运行说明和验证记录，供研究者调用相应分析流程。
 
-BioPack 是面向 RNA/ATAC 分析的软件封装 Agent。输入论文、GitHub 仓库或本地代码，以及希望执行的分析任务，BioPack 会解析来源与版本、匹配输入输出规范、生成适配器、构建环境并进行实际运行检查。成功的方法包可以通过网页或命令行调用，也可以交付到另一台机器离线使用。
+项目涵盖scRNA/snRNA、scATAC、RNA+ATAC multiome、空间RNA/ATAC、bulk RNA及bulk ATAC。用户可以通过网页或命令行操作；兼容的分析用法可共享环境，已交付的方法包可在不连接大模型的情况下离线运行。
 
-![BioPack framework](docs/assets/biopack-framework.png)
+![BioPack架构](docs/assets/biopack-framework.png)
 
-[下载图1：可编辑文字SVG](docs/assets/biopack-framework.svg)。图中的插画为内嵌位图，标签为可编辑Arial文字。
+<p align="center"><em>从来源识别、适配器生成，到容器运行与方法复用。</em> <a href="docs/assets/biopack-framework.svg">SVG版本</a></p>
 
-> 当前源码快照：**0.8.4rc13（预发布候选）**，2026-11-30。对应工程记录为933项回归通过，并完成目录及独立安装检查。这些是软件检查，不代表所有方法都已完成科学验收。详见[版本与验证记录](docs/release-0.8.4rc13.md)。
+当前发布版本为 **0.8.4rc13（预发布）**。具体支持的流程与验证结果见[版本记录](docs/release-0.8.4rc13.md)及[方法评估记录](docs/capability-completion-20261130.md)。
 
-## 可以做什么
+## 安装
 
-- **从来源到方法包**：保存论文/代码来源、固定版本、输入输出要求、依赖、构建及验证记录。
-- **使用自己的数据**：检查数据内容与格式，按明确的输入要求执行分析，读取标准结果。
-- **复用已有环境**：兼容的主流用法可共享环境；不同版本或依赖冲突会分开处理。
-- **交付Docker与SIF**：记录各自的构建和运行结果；已交付的分析镜像运行时无需大模型。
-- **查询方法资料**：方法顾问利用已有目录查找适用方法。目录收录与实际运行验证分别标记。
+BioPack需要 **Python ≥3.11** 和 **支持Linux容器的Docker**，建议使用Python 3.11。直接运行SIF需要Apptainer或SingularityCE。安装依赖和构建镜像时需要网络连接。
 
-科学范围包括scRNA/snRNA、scATAC、RNA+ATAC multiome、空间RNA/ATAC、bulk RNA及bulk ATAC。每种方法的支持范围以具体版本、用法、数据及验证记录为准。
-
-## 安装前准备
-
-| 组件 | 要求 |
-|---|---|
-| 控制端 | Python 3.11或以上；建议先使用Python 3.11 |
-| 分析容器 | 可访问的Docker daemon，使用Linux容器；当前主要验证Linux amd64 CPU |
-| 自动封装模型 | 网页配置兼容Chat Completions的API，或使用已配置的Codex CLI |
-| SIF（可选） | Apptainer/SingularityCE，或已配置的SIF转换helper |
-| 网络与存储 | 安装、源代码获取、依赖及资产下载需要网络；为镜像和数据预留独立空间 |
-
-Python控制端安装不会自动安装或启动Docker。Windows可以使用Docker Desktop的Linux容器后端，或已配置的独立WSL后端；高级配置见[工程安装说明](docs/engineering-release.md)。
-
-## 快速安装
-
-### Windows
-
-在PowerShell中执行：
-
-```powershell
-git clone https://github.com/Alice-chenjj/BioPack.git
-cd BioPack
-.\Install-BioPack.cmd
-.\Start-BioPack.cmd
-```
-
-也可以下载仓库ZIP、解压后依次双击两个启动文件。安装脚本会创建项目内的`.venv`并安装依赖；启动器打开带本机授权信息的网页工作台。
-
-### Linux
+克隆仓库：
 
 ```bash
 git clone https://github.com/Alice-chenjj/BioPack.git
 cd BioPack
+```
+
+**Linux**
+
+```bash
 bash scripts/install.sh
 bash scripts/start-console.sh
 ```
 
-### 手动安装
+**Windows — PowerShell**
 
-Linux：
-
-```bash
-python3 -m venv .venv
-source .venv/bin/activate
-python -m pip install --upgrade pip
-python -m pip install '.[web,agent,mcp]'
-biopack catalog check
-biopack doctor
-biopack web --open
+```powershell
+.\Install-BioPack.cmd
+.\Start-BioPack.cmd
 ```
 
-Windows手动安装时使用`python -m venv .venv`，并将上述`python`、`biopack`分别替换为`.\.venv\Scripts\python.exe`、`.\.venv\Scripts\biopack.exe`，无需修改PowerShell执行策略。
+安装程序在项目目录中创建虚拟环境，启动器打开网页工作台。Docker需要单独安装，并允许当前用户访问。
 
-`catalog check`检查安装的接口目录；`doctor`检查运行条件。它们不执行完整科学分析。
+手动安装、API配置、WSL及SIF配置见[安装与使用](docs/getting-started.zh-CN.md)和[运行时helper说明](runtimes/README.md)。
 
-## 图解使用指南
+## 使用
 
-下图为实际记录的“封装新方法”页面。截图来自早期中文界面（页脚0.3.1），用于定位操作入口；其中方法数量、示例结果和模型名不代表当前版本验收或默认配置。
+### 网页界面
 
-![提交论文或仓库](docs/assets/screenshots/02-package.jpg)
+配置模型连接后，提交论文或仓库，指定分析用途和验证输入。在任务页面查看来源信息、构建日志和运行结果。已交付的方法可在镜像库中选择；“我的数据”用于检查输入并生成相应方法的运行请求。
 
-**[查看完整截图指南：配置模型 → 提交方法 → 镜像库 → 我的数据](docs/usage-guide.zh-CN.md)**
+[截图指南](docs/usage-guide.zh-CN.md)按操作顺序介绍各个入口。
 
-## 第一次使用
+<details>
+<summary>查看方法提交界面</summary>
 
-1. **配置模型**：进入网页“大模型 API”，填写服务地址、模型名称和自己的密钥，保存后测试连接。也可选择Codex CLI模式。详情见[模型配置](docs/model-api.md)。
-2. **准备构建环境**：在已激活的虚拟环境中执行下面的命令，生成默认基础镜像。
-3. **提交方法**：在“封装方法”上传PDF、填写仓库或本地源码，说明分析目标和版本，提供符合要求的数据或验证请求。
-4. **查看任务**：检查来源、版本、输入要求、构建日志及各项验证结果。缺少代码、资产或兼容环境时，任务会明确报告原因。
-5. **使用结果**：在方法库选择成功交付的用法，上传自己的数据或下载完整方法包。
+![BioPack方法提交界面](docs/assets/screenshots/02-package.jpg)
+
+截图来自0.3.1版本的实际操作记录；来源及其他操作示例见截图指南。
+
+</details>
+
+### 命令行
+
+先激活虚拟环境，Linux使用`source .venv/bin/activate`。Windows可直接用`.\.venv\Scripts\biopack.exe`替换下面的`biopack`。
+
+构建基础镜像，然后封装示例方法：
 
 ```bash
 biopack build --output artifacts/base-build
+biopack package --sources examples/quickstart-sources.yaml --config agent.config.example.yaml --output artifacts/quickstart-job
 ```
 
-基础镜像构建和SIF转换的状态分别写入`artifacts/base-build/images.json`。没有SIF转换器时，Docker构建成功不代表SIF已生成。需要导出SIF的封装任务还必须配置相应转换器或helper；见[Agent说明](docs/agent.md)及[可选SIF helper准备](runtimes/README.md)。
+该示例使用scikit-learn 1.6.1及随包提供的合成输入，执行基于嵌入的Ward聚类。默认Agent配置使用已有Codex CLI。使用API时，参考[配置示例](agent.api.config.example.yaml)，通过指定环境变量提供密钥，并将`base_image`设为实际构建的标签（默认是`biopack/core:0.1.0`）。导出SIF还需配置转换器或helper。
 
-源码仓库不包含大型方法镜像、研究数据或模型权重。首次运行需要自行构建环境或取得完整交付包。
-
-## 命令行使用
-
-以下命令在仓库根目录、已激活虚拟环境中执行。
-
-### 1. 封装一个方法
-
-仓库提供仅使用随包合成数据的最小示例：固定scikit-learn 1.6.1，封装基于已有嵌入的聚类。它用于检查封装流程，不作为生物学验证。
+运行已交付的方法：
 
 ```bash
-biopack package --sources examples/quickstart-sources.yaml \
-  --config agent.config.example.yaml --output artifacts/quickstart-job
+biopack run --bundle path/to/bundle.json --request path/to/request.json --runtime docker --output results/run-01
 ```
 
-PowerShell用户将上述命令写成一行即可。示例默认使用Codex模型配置；API配置可参考`agent.api.config.example.yaml`，并将其中的`base_image`设为实际已构建的标签（默认构建命令产生`biopack/core:0.1.0`）。API密钥通过配置指定的环境变量传入，不写入YAML。
+输入路径相对请求文件解析，输出目录必须为空。输入元数据、参数和资源设置见[请求示例](examples/fixtures/cluster.json)。
 
-自己的`sources.yaml`可以参考[完整来源示例](examples/automatic-sources.yaml)，但该完整示例还引用了不随仓库分发的真实数据，需要先准备相应文件。修改来源、目标或冻结输入后应启动新任务目录。
+### 独立运行
 
-同一任务意外中断、输入及配置未变时，可以增加`--resume`恢复：
-
-```bash
-biopack package --sources examples/quickstart-sources.yaml --config agent.config.example.yaml --output artifacts/quickstart-job --resume
-```
-
-### 2. 运行成功交付的方法
-
-将`CAPABILITY`替换为本次任务实际生成的用法目录名；将`request.json`替换为符合该方法接口的请求文件。
-
-```bash
-biopack run --bundle artifacts/quickstart-job/methods/CAPABILITY/bundle.json --request request.json --runtime docker --output results/run-01
-```
-
-请求包含输入文件、校验值、数据含义、参数及执行资源。路径相对请求文件解析，输出目录应为空。示例结构见[聚类请求](examples/fixtures/cluster.json)；不能把任意h5ad文件直接当作已满足所有科学前提的输入。
-
-### 3. 交付与离线使用
-
-```bash
-biopack deliver --bundle artifacts/quickstart-job/methods/CAPABILITY/bundle.json
-```
-
-成功交付目录包含`bundle.json`、`interface.json`、`run.py`、使用说明、镜像归档、所需资产和校验记录。SIF仅在转换成功时存在。
-
-把完整目录复制到目标Linux机器，在包目录中执行：
+将包含镜像和资产的完整交付目录复制到目标机器，在该目录中运行：
 
 ```bash
 python3 run.py --request /data/request.json --output /results/run-01 --runtime docker
-# 已有SIF且目标机满足运行条件时：
-python3 run.py --request /data/request.json --output /results/run-sif --runtime apptainer
 ```
 
-离线启动器只依赖Python标准库和所选容器运行时，无需安装BioPack或连接模型服务。目标机的namespace、网络隔离和资源限制仍须满足运行要求。
+已有SIF镜像时，可选择`--runtime apptainer`或`--runtime singularity`。独立启动器仅需Python和相应容器运行时，无需安装BioPack或连接大模型。镜像归档、研究数据及模型权重不随源码仓库分发。
 
-## 常见问题
+## 文档
 
-| 问题 | 处理方法 |
+| 内容 | 文档 |
 |---|---|
-| 网页无法访问或提示未授权 | 使用`Start-BioPack.cmd`或`biopack web --open`重新取得本机授权入口 |
-| 找不到Docker或连接失败 | 先运行`biopack doctor`，确认Docker服务及当前用户权限；Windows确认Linux容器后端 |
-| 基础镜像不存在 | 执行`biopack build`，检查`build.log`与`images.json`，并核对Agent配置中的镜像标签 |
-| SIF转换或运行失败 | 分别检查转换器/helper与目标机限制；不要将Docker成功当作SIF成功 |
-| 数据检查不通过 | 按方法的输入说明核对尺度、基因标识、样本重复、模态配对和资产版本 |
-| 模型连接成功，但封装失败 | 连接测试只验证API可用；继续查看任务目录中的来源、构建和验证日志 |
+| 安装、配置与排障 | [安装与使用](docs/getting-started.zh-CN.md) |
+| 网页操作 | [中文截图指南](docs/usage-guide.zh-CN.md) · [English guide](docs/usage-guide.md) |
+| 方法封装与交付 | [Agent说明](docs/agent.md) |
+| 输入与输出 | [接口定义](docs/core-interfaces.md) · [输出规范](docs/output-semantics.md) |
+| 方法库与数据准备 | [方法工作区](docs/method-workspace.md) |
+| 版本与评估 | [版本记录](docs/release-0.8.4rc13.md) · [交付状态](docs/delivery-status.md) |
 
-## 验证范围
+验证结果按具体方法版本、用法、输入及运行时记录。部分SIF检查在Docker Linux helper中完成，尚不能代表独立HPC环境的验证。
 
-当前方法实验仍在补齐。已完成的开发结果、自动尝试、人工修复及各运行时分别记录；不能将已有包的运行通过率写成从零自动封装成功率。SIF的部分实测来自非root Docker Linux helper，不代表已在独立HPC站点验证。
-
-安装、导入成功或程序退出码为零，都不足以证明科学分析成功。论文案例仅覆盖明确列出的计算路线，不声称复现整篇论文。最新范围及失败记录见[能力进展](docs/capability-completion-20261130.md)和[交付状态](docs/delivery-status.md)。
-
-## 开发与文档
+## 开发
 
 ```bash
 python -m pip install '.[test]'
@@ -177,10 +122,4 @@ python -m pytest -q
 biopack catalog check
 ```
 
-- [Agent来源、构建与交付](docs/agent.md)
-- [网页工作台](docs/console.md) · [方法顾问](docs/method-advisor.md)
-- [方法库与自己的数据](docs/method-workspace.md)
-- [接口定义](docs/core-interfaces.md) · [输出语义](docs/output-semantics.md)
-- [版本与发布检查](docs/release-0.8.4rc13.md)
-
-请通过本仓库Issues反馈问题，并附软件版本、操作系统、失败步骤及脱敏日志。不要提交模型密钥、网页授权链接、个人数据或整个任务数据库。
+请通过[GitHub Issues](https://github.com/Alice-chenjj/BioPack/issues)提交问题或功能建议，附BioPack版本、操作系统、命令或操作步骤，以及移除凭据和私有数据后的相关日志。
