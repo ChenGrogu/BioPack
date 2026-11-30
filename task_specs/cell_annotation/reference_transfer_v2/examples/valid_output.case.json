@@ -1,0 +1,17 @@
+{
+  "format": "biopack.validation-example/1.0",
+  "id": "annotation_valid_output",
+  "contract_id": "cell_annotation/reference_transfer@2.0.0",
+  "scope": "synthetic_validation_only",
+  "phase": "output",
+  "expected": "accepted",
+  "expected_error_code": null,
+  "request": "valid-request.json",
+  "request_sha256": "d2099b440a5ab87bc0230b016dff3615ade9b6a3677a62239e7f4cdcb69d4a92",
+  "output": {
+    "path": "valid-core.tsv",
+    "sha256": "0a785574f4d0722569c37b1f6433264558d8b518331568007f2ed76959e73c2b",
+    "format": "tsv",
+    "semantic_type": "annotations"
+  }
+}

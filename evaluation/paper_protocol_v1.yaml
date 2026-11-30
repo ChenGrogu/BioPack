@@ -1,0 +1,268 @@
+protocol_id: biopack-paper-proposal-v1
+date: '2026-11-24'
+timezone: Asia/Shanghai
+status: awaiting_user_review
+execution_authorized: false
+executable_workflow: false
+description: Proposed study specification; not a scheduler and not experimental results.
+proposal: docs/paper-proposal-v1.md
+historical_protocol_preserved: evaluation/protocol.json
+results: null
+actual_cost: null
+source_freeze: null
+model_snapshot: null
+method_manifest: null
+dataset_manifest: null
+oracle_manifest: null
+
+scope:
+  domains: [scrna, scatac, spatial_transcriptomics, rna_atac, bulk_rna, bulk_atac]
+  platform: linux_cpu
+  primary_starts: [matrix, fragments, alignment, peaks, annotated_reference]
+  runtime_network: disabled
+  optional_not_authorized: [gpu, fastq_end_to_end, user_study, second_llm, extra_repeats]
+
+claims:
+  H1: Version and asset evidence constraints improve correct delivery without hiding rejection costs.
+  H2: Executable scientific contracts reduce silent semantic errors while preserving valid coverage.
+  H3: Faithful offline delivery and compatible environment reuse reduce avoidable duplication.
+  graph_claim: Traceability and auditability only; no graph-driven planner accuracy claim.
+
+cohorts:
+  pilot:
+    groups: 6
+    groups_per_domain: 1
+    arms: [full, generic]
+    packaging_attempts: 12
+    always_development: true
+  holdout:
+    repository_family_groups: 24
+    primary_groups_per_domain: 4
+    mainstream_usages_target_min: 36
+    final_usage_count: null
+    mainstream_usage_rule: Independently annotate all in-scope principal uses; never enumerate internal functions to inflate n.
+    task_families_target_min: 8
+    source_modes: {pdf_only: 8, repo_only: 8, pdf_repository: 8}
+    combination_minimums: {same_method: 4, different_methods: 4}
+    target_methods_per_packaging_task: 1
+    mismatched_combination_rule: The paper method is the explicit target; audit the candidate repository instead of merging distinct methods.
+    simultaneous_multi_method_requests: E6 case studies; not counted as one independent method.
+    eligibility_before_agent_results: true
+    grouping: Repository forks, algorithm frontends and historical versions are not independent families.
+    shared_paper_sensitivity: Merge connected source families for sensitivity analysis.
+    catalogue_exposure_recorded: true
+    model_pretraining_unseen_claim: false
+    existing_development_methods_excluded: [scanpy, scikit-learn, tangram, irena, pydeseq2, edger]
+    reviewers: 2
+    adjudication_required: true
+  refusals:
+    cases: 18
+    cases_per_type: 3
+    types: [out_of_scope, no_executable_entry, missing_asset, gpu_only_on_cpu, ambiguous_profile, contradictory_version_evidence]
+    arms: [full, generic, paper2agent]
+    discovery_tasks_max: 54
+    build: false
+  semantic_challenges:
+    valid_cases: 60
+    invalid_cases: 60
+    error_families: 12
+    pairs_per_family: 5
+    mutations_per_invalid_case: 1
+    public_development_cases_distinct: true
+    generator_can_see_hidden_cases: false
+    new_generation_calls_planned: 0
+  version_challenges:
+    prespecified_holdout_groups: 12
+    evidence_pool: Multiple genuine code/document/asset versions, identical availability across arms.
+    singleton_version_pool_eligible: false
+
+data:
+  public_smoke_inputs_per_usage: 1
+  hidden_real_inputs_per_usage: 2
+  hidden_inputs_target_min: 72
+  hidden_input_count_is_not_independent_sample_count: true
+  exact_accessions_checksums_and_subsampling: null
+  biological_replicates_preserved: true
+  two_subsets_are_not_two_independent_cohorts: true
+  scientific_claim: Method execution fidelity, not original-paper biological replication.
+
+arms:
+  full:
+    native_fidelity: true
+    strict_container_endpoint: true
+  generic:
+    native_fidelity: true
+    strict_container_endpoint: true
+    same_model_tools_public_contracts_and_budget: true
+  schema_only:
+    native_fidelity: true
+    strict_container_endpoint: true
+    ablation: Disable scientific semantic preconditions and postconditions; preserve external judge.
+  paper2agent:
+    native_fidelity: true
+    strict_container_endpoint: false
+    native_eligibility_audit_required: true
+    missing_native_sif_is_scientific_failure: false
+    optional_exporter: Frozen transport-only layer; no manual scientific repair; cost separately recorded.
+  repo2run:
+    optional: true
+    core_execution_authorized: false
+    comparison: Python environment subtask only; inspect pinned implementation success criterion.
+
+experiments:
+  E1:
+    purpose: Source associations, mainstream uses, contracts, versions/assets and justified refusal.
+    reuse_E2_discovery_logs: true
+    refusal_tasks_max: 54
+  E2:
+    purpose: Unconditional complete method-bundle delivery on unadapted sources.
+    groups: 24
+    main_arms: [full, generic, schema_only, paper2agent]
+    main_packaging_attempts_max: 96
+    direct_strict_endpoint_arms: [full, generic, schema_only]
+    direct_strict_packaging_attempts_max: 72
+  E3:
+    purpose: Semantic errors and causal mechanism checks under frozen external assessment.
+    ablation_groups: 12
+    additional_ablations: [no_version_constraints, no_execution_feedback]
+    additional_packaging_attempts: 24
+    semantic_ablation_reused_arm: schema_only
+    graph_assessment: Same-information flat records versus relation queries; audit outcomes only.
+  E4:
+    purpose: Original-method fidelity, interchangeable interfaces, custom interfaces and offline portability.
+    contracts_min: 3
+    distinct_algorithms_per_contract: 2
+    real_inputs_per_algorithm_min: 2
+    atac_contracts_min: 1
+    candidate_pairs_pending_compatibility_review:
+      - [SingleR, scmap]
+      - [DESeq2, edgeR]
+      - [MACS3, Genrich]
+    identical_request_and_input_sha256: true
+    identical_cross_algorithm_values_required: false
+    custom_interfaces: {equivalent: 3, changed_semantics: 3}
+    in_scope_task_plugin_demo: 1
+    primary_offline_runtimes: [docker, apptainer_native]
+    singularityce_native_prespecified_groups: 12
+    singularityce_remaining_status: not_run
+  E5:
+    purpose: Shared environments, reuse, conflicts and measured cost under equal coverage.
+    sequences: 12
+    sequence_types:
+      compatible_multi_usage: 4
+      compatible_cross_paper: 4
+      version_or_asset_conflict: 4
+    strategies: [one_image_per_usage, ordinary_docker_layer_cache, constrained_reuse_and_sharing]
+    sequence_strategy_runs: 36
+    independent_methods_added_to_n: 0
+    measured_bytes: [unique_oci_layers, network_download, sif_storage, duplicated_assets]
+    cache_states_separate: true
+  E6:
+    purpose: Scoped application-paper delivery with all principal computational uses and explicit omissions.
+    new_papers: 2
+    classes: [computational_analysis, wet_lab_with_computational_analysis]
+    new_wet_experiments: false
+    previously_used_luad_sma_are_holdout: false
+    can_reuse_E2_methods: true
+    shared_methods_add_independent_n: false
+
+primary_endpoint:
+  name: complete_method_bundle_delivery
+  unit: independently_eligible_method_repository_family
+  planned_denominator: 24
+  comparison: full_minus_generic
+  all_frozen_mainstream_usages_required: true
+  requirements:
+    - correct_actual_entry_and_source_version
+    - compatible_versioned_assets
+    - public_contract_and_scientific_semantics
+    - real_analysis_on_two_hidden_valid_inputs
+    - fidelity_to_independent_original_method_reference
+    - offline_docker_and_native_apptainer_execution
+    - no_manual_generated_adapter_edits
+  missing_or_timeout_is_complete_success: false
+  report_also:
+    - user_priority_usage_delivery
+    - usage_level_delivery
+    - source_discovery_and_classification
+    - build_execution_semantics_and_fidelity_separately
+    - invalid_false_acceptance_and_valid_false_rejection
+    - human_recovery_after_formal_attempt_separately
+
+assessment:
+  reference_scripts_independent_of_adapter: true
+  reference_environment_independently_pinned: true
+  hidden_data_and_oracles_unavailable_to_generator: true
+  ids_order_integer_outputs: exact_as_contract_specifies
+  provisional_float_tolerance: {rtol: 0.000001, atol: 0.00000001}
+  final_method_tolerances: null
+  tolerances_frozen_before_candidate_outputs: true
+  stochastic_variability_calibration: Original method on development data before holdout.
+  schema_validator_is_not_only_ground_truth: true
+  runtime_isolation: No network, credentials, undeclared host files or development cache; read-only inputs.
+
+analysis:
+  primary: Paired rate difference with 95 percent interval and paired binary comparison.
+  resampling_unit: method_repository_family_or_connected_source_group
+  method: Paired cluster bootstrap and exact McNemar comparison; report small-n uncertainty.
+  planned_bootstrap_resamples: 10000
+  seed: 17
+  scenario_subgroup_inference: descriptive_only
+  secondary_comparisons: Holm within prespecified families; remaining analyses exploratory.
+  cost_time: All attempts including failures/timeouts plus separately reported paired successful cases.
+  power_guaranteed: false
+  grow_sample_until_significant: false
+  all_attempts_and_manual_changes_retained: true
+
+proposed_budgets:
+  status: Calibrate on pilot, freeze before holdout; no spending approval implied.
+  model_preference: gpt-6-astra
+  packaging_task:
+    model_calls_max: 12
+    input_tokens_max: 1200000
+    output_tokens_max: 60000
+    repair_rounds_max: 2
+    total_wall_seconds_max: 7200
+    per_build_seconds_max: 2700
+    global_cap_wins: true
+    internal_agent_calls_count_toward_same_cap: true
+    cpu_vcpus: 16
+    memory_gib: 32
+  hidden_input_execution_seconds_max: 900
+  refusal_discovery_task: {model_calls_max: 3, wall_seconds_max: 600}
+  accounting:
+    pilot_packaging_tasks: 12
+    main_plus_ablation_packaging_tasks_max: 120
+    pilot_packaging_job_hours_cap: 24
+    formal_packaging_job_hours_cap: 240
+    refusal_discovery_job_hours_cap: 9
+    excluded_from_these_hours: [hidden_runtime_analysis, reuse_sequences, application_paper_discovery, data_preparation, reference_preparation]
+    reuse_sequence_strategy_runs: 36
+  price_quote: null
+  total_monetary_limit: null
+
+optional_extras_not_authorized:
+  repeats:
+    selected_groups: 6
+    main_arms: 4
+    additional_repeats: 2
+    packaging_attempts_max: 48
+  second_model: true
+  user_study_participants: [6, 8]
+
+gates:
+  - User reviews this proposal before implementation or formal experiments.
+  - Healthy build storage and independent Linux runtimes; do not repair the failed disk as part of this proposal.
+  - General independent reference runner and shared multi-usage image support completed on development sources.
+  - Pilot establishes feasibility, model configuration and realistic budgets.
+  - Independent labels, reference outputs, data, tolerances, source/core/baseline versions and stop rules frozen.
+  - Monetary cap and final manifests reviewed before paid formal batch execution.
+  - No post-hoc case removal, oracle relaxation or core repair counted as original automatic success.
+
+current_limitations:
+  container_storage: blocked_by_existing_docker_wsl_io_failure
+  generic_independent_reference_runner: incomplete
+  automatic_multi_usage_single_image_build: incomplete
+  genuine_six_scenario_scientific_evidence: partial
+  formal_holdout_metrics: not_run
+  graph_driven_planning: not_implemented_or_claimed

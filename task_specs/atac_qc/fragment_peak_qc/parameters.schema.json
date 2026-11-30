@@ -1,0 +1,19 @@
+{
+  "type": "object",
+  "properties": {
+    "min_fragments": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "min_frip": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    }
+  },
+  "required": [
+    "min_fragments",
+    "min_frip"
+  ],
+  "additionalProperties": false
+}

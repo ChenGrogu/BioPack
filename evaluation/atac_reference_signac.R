@@ -1,0 +1,17 @@
+# Independent reference: reconstruct from cell/region COO indices.
+args <- commandArgs(trailingOnly=TRUE)
+stopifnot(as.character(packageVersion('Signac'))=='1.14.0')
+library(Matrix)
+library(Signac)
+t <- read.table(file.path(args[1],'triples.tsv'),header=FALSE,sep='\t')
+x <- sparseMatrix(i=t[[2]],j=t[[1]],x=t[[3]],dims=c(as.integer(args[3]),as.integer(args[2])))
+colnames(x) <- readLines(file.path(args[1],'cells.txt'))
+rownames(x) <- paste0('reference_region_',seq_len(nrow(x)))
+set.seed(as.integer(args[5]))
+y <- Signac::RunTFIDF(object=x,method=1,scale.factor=10000,verbose=FALSE)
+z <- Signac::RunSVD(object=y,n=as.integer(args[4]),scale.embeddings=TRUE,tol=1e-5,assay='ATAC',verbose=FALSE)
+embedding <- SeuratObject::Embeddings(z)
+options(digits=17)
+write.table(data.frame(object_id=rownames(embedding),embedding,check.names=FALSE),
+            file.path(args[1],'reference.tsv'),sep='\t',row.names=FALSE,quote=FALSE)
+print(sessionInfo())

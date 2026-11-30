@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": ["format", "id", "contract_id", "scope", "phase", "expected", "expected_error_code", "request", "request_sha256"],
+  "properties": {
+    "format": {"const": "biopack.validation-example/1.0"},
+    "id": {"type": "string", "minLength": 1},
+    "contract_id": {"type": "string", "minLength": 1},
+    "scope": {"const": "synthetic_validation_only"},
+    "phase": {"enum": ["input", "output"]},
+    "expected": {"enum": ["accepted", "rejected"]},
+    "expected_error_code": {"type": ["string", "null"], "pattern": "^E_[A-Z_]+$"},
+    "request": {"type": "string", "minLength": 1},
+    "request_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "output": {
+      "type": "object", "required": ["path", "sha256", "format", "semantic_type"],
+      "properties": {
+        "path": {"type": "string", "minLength": 1},
+        "sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+        "format": {"enum": ["tsv", "h5ad"]},
+        "semantic_type": {"enum": ["annotations", "differential_features", "embedding"]}
+      }, "additionalProperties": false
+    }
+  },
+  "allOf": [
+    {"if": {"properties": {"phase": {"const": "output"}}}, "then": {"required": ["output"]}, "else": {"not": {"required": ["output"]}}},
+    {"if": {"properties": {"expected": {"const": "accepted"}}}, "then": {"properties": {"expected_error_code": {"type": "null"}}}, "else": {"properties": {"expected_error_code": {"type": "string"}}}}
+  ],
+  "additionalProperties": false
+}

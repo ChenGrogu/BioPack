@@ -1,0 +1,11 @@
+{
+  "format": "biopack.validation-example/1.0",
+  "id": "bulk_confounded_batch",
+  "contract_id": "differential_expression/bulk_design_counts@1.0.0",
+  "scope": "synthetic_validation_only",
+  "phase": "input",
+  "expected": "rejected",
+  "expected_error_code": "E_DESIGN",
+  "request": "invalid-confounded_batch.json",
+  "request_sha256": "9784715f22aa471aa5660fe2064279e34b1714613e6314c4b7ba504488abb871"
+}

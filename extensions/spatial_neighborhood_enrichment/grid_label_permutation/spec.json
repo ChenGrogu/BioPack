@@ -1,0 +1,95 @@
+{
+  "task_id": "spatial_neighborhood_enrichment",
+  "profile_id": "grid_label_permutation",
+  "schema_version": "1.0.0",
+  "contract_id": "spatial_neighborhood_enrichment/grid_label_permutation@1.0.0",
+  "name": {
+    "en": "Spatial label enrichment on a measured tissue grid",
+    "zh": "实测组织网格上的标签邻域富集"
+  },
+  "aliases": [
+    "spatial neighborhood enrichment"
+  ],
+  "domains": [
+    "spatial"
+  ],
+  "priority": "extension",
+  "lifecycle": "draft",
+  "goal": "Construct a spatial grid graph from measured coordinates and quantify supplied-label neighbor enrichment against permutation nulls.",
+  "scope": "One complete tissue section; measured full-resolution image pixels and supplied region/cell-type labels. Expression values are not used or relabelled as counts.",
+  "excludes": "Expression-derived neighbors, image segmentation, cell-type inference, between-donor condition inference, inferred coordinate embedding, pooled sections.",
+  "input_schema": "extensions/spatial_neighborhood_enrichment/grid_label_permutation/input.schema.json",
+  "parameter_schema": "extensions/spatial_neighborhood_enrichment/grid_label_permutation/parameters.schema.json",
+  "output_schema": "extensions/spatial_neighborhood_enrichment/grid_label_permutation/output.schema.json",
+  "protocol": "task_specs/protocol.schema.json",
+  "inputs": [
+    {
+      "role": "locations",
+      "type": "spatial_coordinates",
+      "cardinality": 1,
+      "required": true,
+      "identity": "AnnData X: location by ordered x/y pixel axes; unique location IDs, sample_id and parameter-selected labels"
+    }
+  ],
+  "outputs": {
+    "core": {
+      "format": "tsv",
+      "semantic_type": "spatial_label_enrichment",
+      "fields": [
+        "source_label",
+        "target_label",
+        "count",
+        "zscore",
+        "test_status"
+      ],
+      "order": "lexicographic labels Cartesian product; include self label pairs",
+      "units": "directed adjacent-edge count; standardized permutation z score",
+      "range": "counts nonnegative integers; finite signed zscore or explicit null",
+      "missing": "No missing label pairs; zero null variance yields empty zscore and zero_null_variance, never 0 or fabricated significance"
+    }
+  },
+  "semantic_constraints": [
+    "Coordinates nonnegative, finite, unique, full-resolution image pixels; coordinate frame and label source explicit.",
+    "One sample only: reject cross-sample graphs. Biological label correctness remains source-declared.",
+    "Symmetric unweighted grid adjacency, no diagonal self edges; number of rings and initial neighbors explicit.",
+    "Permute supplied labels; report raw counts and native standardized scores, not p-values or causal interactions.",
+    "Keep all source locations; do not subsample or recompute published labels."
+  ],
+  "assets": {
+    "required_roles": [],
+    "policy": "No model or reference asset; input provenance includes coordinate/label origin."
+  },
+  "allowed_conversions": [
+    "Copy source obsm.spatial to an explicit coordinate-only h5ad; copy labels and IDs unchanged.",
+    "Sort output label pairs and represent native undefined z scores as explicit null."
+  ],
+  "forbidden_conversions": [
+    "Treat expression X as raw counts based on filename",
+    "Infer tissue coordinates from PCA or UMAP",
+    "Merge independent sections into one neighborhood graph"
+  ],
+  "validators": {
+    "input": "biopack.spatial_neighborhood:validate_inputs",
+    "output": "biopack.spatial_neighborhood:validate_output"
+  },
+  "examples": [],
+  "definition_gaps": [],
+  "validation_gaps": [
+    "Lifecycle remains draft; real method/container verification recorded separately."
+  ],
+  "basis": [
+    "https://github.com/scverse/squidpy/blob/v1.6.5/src/squidpy/gr/_build.py",
+    "https://github.com/scverse/squidpy/blob/v1.6.5/src/squidpy/gr/_nhood.py"
+  ],
+  "edam": {
+    "id": null,
+    "reason": "No exact mapping independently verified"
+  },
+  "compatibility": "Exact ID and scientific prerequisites only; implementations may produce different valid graph/statistic values.",
+  "changelog": [
+    {
+      "version": "1.0.0",
+      "change": "New coordinate-only graph/enrichment mode; existing draft label_permutation interface unmodified."
+    }
+  ]
+}

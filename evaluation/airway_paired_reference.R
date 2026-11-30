@@ -1,0 +1,18 @@
+# Independent upstream reference, no BioPack adapter is loaded.
+args <- commandArgs(trailingOnly=TRUE)
+suppressPackageStartupMessages(library(edgeR))
+stopifnot(as.character(packageVersion('edgeR')) == '4.4.2')
+counts <- as.matrix(read.delim(args[1], row.names=1, check.names=FALSE))
+samples <- read.delim(args[2], row.names=1, check.names=FALSE)
+stopifnot(identical(colnames(counts), rownames(samples)))
+condition <- factor(samples$condition, levels=c(args[4], args[5]))
+donor <- factor(samples$donor_id)
+design <- model.matrix(~donor + condition)
+object <- DGEList(counts=counts)
+object <- calcNormFactors(object, method='TMM')
+object <- estimateDisp(object, design=design)
+model <- glmQLFit(object, design=design, robust=FALSE)
+tested <- glmQLFTest(model, coef=ncol(design))
+out <- topTags(tested, n=nrow(counts), sort.by='none')$table
+write.table(out, file=args[3], sep='\t', quote=FALSE, col.names=NA)
+writeLines(c(R.version.string, paste('edgeR', packageVersion('edgeR'))))

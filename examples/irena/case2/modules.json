@@ -1,0 +1,49 @@
+{
+  "protocol_version": "1.0.0",
+  "contract_id": "gene_module_detection/pseudotime_binned_expression@0.1.0",
+  "inputs": {
+    "matrix": {
+      "path": "normalized.h5ad",
+      "sha256": "224361b473405274129f2d68f73152baf83d51d7549af713406d84729e6299b2",
+      "format": "h5ad",
+      "semantic_type": "rna_log_matrix",
+      "feature_namespace": "ensembl_gene",
+      "feature_version": "unversioned_ids_from_pbmc3k",
+      "modality": "rna",
+      "normalization": "log1p_total_10000_before_chr20_subset",
+      "observation_unit": "cell",
+      "scale": "log1p_normalized",
+      "species": "Homo sapiens",
+      "unit": "log_expression",
+      "axis": "observations_by_features",
+      "layer": "X"
+    },
+    "pseudotime": {
+      "path": "pseudotime-fixture.h5ad",
+      "sha256": "d443bbb9f4344b028ad095e98ad2c0afe6169b086e8f91c33da1701153a461db",
+      "format": "h5ad",
+      "semantic_type": "rna_count_matrix",
+      "feature_namespace": "ensembl_gene",
+      "feature_version": "unversioned_ids_from_pbmc3k",
+      "modality": "rna",
+      "normalization": "none",
+      "observation_unit": "cell",
+      "scale": "raw_counts",
+      "species": "Homo sapiens",
+      "unit": "molecule",
+      "axis": "observations_by_features",
+      "layer": "X"
+    }
+  },
+  "parameters": {
+    "n_bins": 20,
+    "n_modules": 4
+  },
+  "execution": {
+    "seed": 20261123,
+    "timeout_seconds": 900,
+    "cpus": 2,
+    "memory_mb": 4096,
+    "network": false
+  }
+}

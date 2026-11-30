@@ -1,0 +1,39 @@
+{
+  "protocol_version": "1.0.0",
+  "contract_id": "grn_inference/expression_tf_targets@1.0.0",
+  "inputs": {
+    "matrix": {
+      "path": "normalized.h5ad",
+      "sha256": "01475916936a6278d9bd9f911bed8e83cc8397d680b7859f37867d014b6375bd",
+      "format": "h5ad",
+      "semantic_type": "rna_log_matrix",
+      "feature_namespace": "ensembl_gene",
+      "feature_version": "unversioned_ids_from_pbmc3k",
+      "modality": "rna",
+      "normalization": "log1p_total_10000_before_chr20_subset",
+      "observation_unit": "cell",
+      "scale": "log1p_normalized",
+      "species": "Homo sapiens",
+      "unit": "log_expression",
+      "axis": "observations_by_features",
+      "layer": "X"
+    },
+    "tfs": {
+      "path": "tfs.tsv",
+      "sha256": "a06cf735aeeaf87a8bf6862f58768b35924e086ec9815c31d07383f18660e49a",
+      "format": "tsv",
+      "semantic_type": "gene_features",
+      "species": "Homo sapiens",
+      "feature_namespace": "ensembl_gene",
+      "feature_version": "unversioned_ids_from_pbmc3k"
+    }
+  },
+  "parameters": {},
+  "execution": {
+    "seed": 20261123,
+    "timeout_seconds": 900,
+    "cpus": 2,
+    "memory_mb": 4096,
+    "network": false
+  }
+}

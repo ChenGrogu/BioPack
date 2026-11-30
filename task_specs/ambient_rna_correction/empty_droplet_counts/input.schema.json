@@ -1,0 +1,16 @@
+{
+  "type": "object",
+  "properties": {
+    "matrix": {
+      "$ref": "../../../data_types/rna_count_matrix.schema.json"
+    },
+    "empty_droplets": {
+      "$ref": "../../../data_types/rna_count_matrix.schema.json"
+    }
+  },
+  "required": [
+    "matrix",
+    "empty_droplets"
+  ],
+  "additionalProperties": false
+}

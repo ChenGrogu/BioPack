@@ -1,0 +1,103 @@
+"""Prepare published whole cohorts/defined cell compartment, inside a container.
+
+No random sample or top-gene truncation. The minimum-count filter is fixed before
+method fitting and does not use differential-expression results.
+"""
+import argparse
+import gzip
+import hashlib
+import json
+from pathlib import Path
+import re
+import anndata as ad
+import numpy as np
+import pandas as pd
+from scipy import sparse
+
+
+def sha(p):return hashlib.sha256(Path(p).read_bytes()).hexdigest()
+def save(p,v):p.parent.mkdir(parents=True,exist_ok=True);p.write_text(json.dumps(v,indent=2,allow_nan=False)+'\n')
+
+
+def geo_metadata(path):
+    records={};current=None
+    with gzip.open(path,'rt',errors='strict') as f:
+        for line in f:
+            if line.startswith('^SAMPLE = '):
+                current=line.strip().split(' = ',1)[1];records[current]={}
+            elif current and line.startswith('!Sample_') and ' = ' in line:
+                k,v=line.rstrip('\n').split(' = ',1)
+                records[current].setdefault(k,[]).append(v)
+    return records
+
+
+def main(root,dest):
+    dest.mkdir(exist_ok=False);mirror=root/'bottomly-downloads-04';download=root/'downloads-01'
+    receipts=[];datasets=[]
+    for name in ('bottomly_21_mice','mammary_luminal_6'):
+        out=dest/name;out.mkdir()
+        if name=='bottomly_21_mice':
+            source=mirror/'bottomly_count_table.txt';meta=mirror/'bottomly_phenodata.txt'
+            counts=pd.read_csv(source,sep='\t',index_col=0)
+            design=pd.read_csv(meta,sep=r'\s+',index_col=0,dtype=str)
+            assert counts.columns.tolist()==design.index.tolist() and design['num.tech.reps'].eq('1').all()
+            geo=geo_metadata(root/'bottomly-downloads-01/GSE26024-geo.soft.gz')
+            evidence={}
+            for s in counts.columns:
+                match=[(gid,v) for gid,v in geo.items() if any(s in text for vals in v.values() for text in vals)]
+                assert len(match)==1,(s,len(match))
+                gid,values=match[0];evidence[s]={'GEO':gid,'title':values.get('!Sample_title'),'characteristics':values.get('!Sample_characteristics_ch1'),'relation':values.get('!Sample_relation')}
+            obs=pd.DataFrame({'sample_id':design.index,'donor_id':['Bottomly:'+s for s in design.index],
+                'source_subject_id':['Bottomly:'+s for s in design.index], 'condition':design.strain,
+                'batch':design['experiment.number']},index=design.index)
+            covs=['batch'];numerator='DBA/2J';denominator='C57BL/6J';unit='read';namespace='Ensembl';version='ReCount_2011_published_gene_identifiers'
+            note='All 21 independently sampled mice; biological independence stated by study. Source subject keys use original sample accessions; they are not independently genotyped donor identities. Three flowcell experiments explicitly adjusted. Secondary published distribution retained because primary host TLS expired.'
+            sources=[source,meta,root/'bottomly-downloads-01/GSE26024-geo.soft.gz']
+        else:
+            source=download/'GSE60450-counts.txt.gz';meta=mirror/'GSE60450-targets.txt'
+            raw=pd.read_csv(source,sep='\t',index_col=0);targets=pd.read_csv(meta,sep='\t',index_col=0,dtype=str)
+            countcols=[c for c in raw if c!='Length']
+            correspondence={c:'MCL1.'+re.search(r'MCL1[-.]([A-Z]{2})',c).group(1) for c in countcols}
+            assert set(correspondence.values())==set(targets.index) and len(correspondence)==12
+            selected=[c for c in countcols if targets.loc[correspondence[c],'CellType']=='L']
+            counts=raw[selected].copy();counts.columns=[targets.loc[correspondence[c],'GEO'] for c in selected]
+            t=targets.loc[[correspondence[c] for c in selected]].copy();t.index=counts.columns
+            assert t.Status.value_counts().to_dict()=={'virgin':2,'pregnant':2,'lactating':2}
+            geo_path=download/'GSE60450-geo.soft.gz';geo=geo_metadata(geo_path)
+            evidence={}
+            for sid,row in t.iterrows():
+                assert sid in geo
+                assert any(row.SRA in text for vals in geo[sid].values() for text in vals)
+                evidence[sid]={'SRA':row.SRA,'source_column':[k for k,v in correspondence.items() if targets.loc[v,'GEO']==sid][0],'title':geo[sid].get('!Sample_title'),'characteristics':geo[sid].get('!Sample_characteristics_ch1')}
+            obs=pd.DataFrame({'sample_id':counts.columns,'donor_id':['GSE60450:'+s for s in counts.columns],
+                'source_subject_id':['GSE60450:'+s for s in counts.columns],'condition':t.Status},index=counts.columns)
+            covs=[];numerator='lactating';denominator='virgin';unit='fragment';namespace='Entrez';version='GRCm38_NCBI38.1_author_count_table'
+            note='All six luminal biological samples across virgin/pregnant/lactating states. Basal compartment excluded by a priori biological definition, not by DE outcome. All luminal libraries are in the same published lane. Fragment unit follows original edgeR authors processing description; source text preserved. Two biological replicates per state limits inference.'
+            sources=[source,meta,geo_path,mirror/'GSE60450-methods.html']
+        counts.index=counts.index.astype(str)
+        values=counts.to_numpy();assert np.isfinite(values).all() and (values>=0).all() and (values==np.floor(values)).all()
+        assert counts.index.is_unique and counts.columns.is_unique
+        before=counts.shape
+        keep=(counts>=10).sum(axis=1)>=2
+        counts=counts.loc[keep];assert len(counts)>5000
+        matrix=sparse.csr_matrix(counts.to_numpy().T,dtype=np.int64)
+        a=ad.AnnData(X=None,obs=obs.astype(str),var=pd.DataFrame(index=counts.index))
+        a.layers['counts']=matrix
+        semantics=dict(modality='rna',scale='raw_counts',unit=unit,observation_unit='biological_sample',species='Mus musculus',feature_namespace=namespace,feature_version=version,normalization='none')
+        a.uns['biopack']=semantics;a.write_h5ad(out/'counts.h5ad',compression='gzip')
+        req=dict(protocol_version='1.0.0',contract_id='differential_expression/bulk_design_counts@1.0.0',
+            inputs={'matrix':dict(semantics,path='counts.h5ad',sha256=sha(out/'counts.h5ad'),format='h5ad',semantic_type='bulk_rna_observed_counts',axis='observations_by_features',layer='counts')},
+            parameters={'contrast':{'column':'condition','numerator':numerator,'denominator':denominator},'alpha':0.05,'categorical_covariates':covs},
+            execution=dict(seed=17,cpus=4,memory_mb=12288,timeout_seconds=1800,network=False))
+        save(out/'request.json',req);save(out/'identity-evidence.json',evidence)
+        receipt=dict(dataset=name,data_kind='published_real_data',before_features_samples=list(before),retained_observations_features=list(a.shape),
+            preprocessing='Retain all genes with >=10 observed counts in >=2 samples; no random cell/sample/gene truncation; no normalization before method.',
+            biological_scope=note,sources={str(p):sha(p) for p in sources},request_sha256=sha(out/'request.json'),matrix_sha256=sha(out/'counts.h5ad'),script_sha256=sha(__file__))
+        save(out/'preparation.json',receipt);receipts.append(receipt)
+        datasets.append(dict(id=name,request=str(out/'request.json')))
+    save(dest/'preparation.json',{'datasets':receipts});save(dest/'datasets.json',datasets)
+    print(json.dumps([{'dataset':r['dataset'],'shape':r['retained_observations_features']} for r in receipts]))
+
+
+if __name__=='__main__':
+    p=argparse.ArgumentParser();p.add_argument('--root',type=Path,required=True);p.add_argument('--output',type=Path,required=True);a=p.parse_args();main(a.root,a.output)

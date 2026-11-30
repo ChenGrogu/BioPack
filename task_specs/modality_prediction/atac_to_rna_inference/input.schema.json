@@ -1,0 +1,20 @@
+{
+  "type": "object",
+  "properties": {
+    "source": {
+      "$ref": "../../../data_types/atac_count_matrix.schema.json"
+    },
+    "model": {
+      "$ref": "../../../data_types/model_bundle.schema.json"
+    },
+    "targets": {
+      "$ref": "../../../data_types/gene_features.schema.json"
+    }
+  },
+  "required": [
+    "source",
+    "model",
+    "targets"
+  ],
+  "additionalProperties": false
+}

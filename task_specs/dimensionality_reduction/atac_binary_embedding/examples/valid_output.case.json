@@ -1,0 +1,17 @@
+{
+  "format": "biopack.validation-example/1.0",
+  "id": "atac_valid_output",
+  "contract_id": "dimensionality_reduction/atac_binary_embedding@1.0.0",
+  "scope": "synthetic_validation_only",
+  "phase": "output",
+  "expected": "accepted",
+  "expected_error_code": null,
+  "request": "valid-request.json",
+  "request_sha256": "09064f759dc6eb56961b1691b57695edc6550ca7b499e5173215976ade200c21",
+  "output": {
+    "path": "valid-core.h5ad",
+    "sha256": "36242a4f6fe3ab92ba5eb385aca39c915a751ec432d5170326678849208cc0bb",
+    "format": "h5ad",
+    "semantic_type": "embedding"
+  }
+}

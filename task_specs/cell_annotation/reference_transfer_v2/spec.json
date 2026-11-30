@@ -1,0 +1,196 @@
+{
+  "task_id": "cell_annotation",
+  "profile_id": "reference_transfer",
+  "schema_version": "2.0.0",
+  "contract_id": "cell_annotation/reference_transfer@2.0.0",
+  "name": {
+    "en": "Measured RNA reference label transfer",
+    "zh": "细胞类型注释"
+  },
+  "aliases": [
+    "reference-based cell annotation",
+    "参考集标签转移"
+  ],
+  "domains": [
+    "scrna"
+  ],
+  "priority": "P0",
+  "lifecycle": "draft",
+  "goal": "Assign reference cell-type labels to measured-RNA query cells while retaining explicit native abstentions.",
+  "scope": "Query and labeled reference measured RNA log1p expression, identical ordered genes and representation. Retain every query; assignments use only reference labels; native unassigned objects have an empty label.",
+  "excludes": "Same measured RNA features/species/normalization; reference obs.label required; no pretrained or cross-modal substitution",
+  "input_schema": "task_specs/cell_annotation/reference_transfer_v2/input.schema.json",
+  "parameter_schema": "task_specs/cell_annotation/reference_transfer_v2/parameters.schema.json",
+  "output_schema": "task_specs/cell_annotation/reference_transfer_v2/output.schema.json",
+  "protocol": "task_specs/protocol.schema.json",
+  "inputs": [
+    {
+      "role": "query",
+      "type": "rna_log_matrix",
+      "cardinality": 1,
+      "required": true,
+      "identity": "Explicit unique obs/feature IDs or typed table IDs; preserve declared order",
+      "format": "h5ad",
+      "organization": "observations x ordered genes, explicitly named X/layer; obs.sample_id; reference additionally obs.label",
+      "unit": "log_expression",
+      "data_type_schema": "data_types/rna_log_matrix.schema.json"
+    },
+    {
+      "role": "reference",
+      "type": "rna_log_matrix",
+      "cardinality": 1,
+      "required": true,
+      "identity": "Explicit unique obs/feature IDs or typed table IDs; preserve declared order",
+      "format": "h5ad",
+      "organization": "observations x ordered genes, explicitly named X/layer; obs.sample_id; reference additionally obs.label",
+      "unit": "log_expression",
+      "data_type_schema": "data_types/rna_log_matrix.schema.json"
+    }
+  ],
+  "outputs": {
+    "core": {
+      "semantic_type": "annotations",
+      "format": "tsv",
+      "fields": [
+        "object_id",
+        "label",
+        "assignment_status",
+        "score",
+        "score_kind"
+      ],
+      "order": "Exactly the input query object order; no omitted objects.",
+      "missing": "Unassigned: empty label. Any unavailable score: empty score and score_kind not_available. No numerical imputation. No test_status field is required for annotations.",
+      "units": "score retains a named native similarity, margin, probability or other documented meaning; it need not be comparable across algorithms.",
+      "field_types": {
+        "object_id": "nonempty string",
+        "label": "reference label if assigned; empty string if unassigned",
+        "assignment_status": "assigned | unassigned",
+        "score": "finite real or empty",
+        "score_kind": "nonempty native meaning; not_available iff score is empty"
+      }
+    }
+  },
+  "semantic_constraints": [
+    "Same measured RNA features/species/normalization; reference obs.label required; no pretrained or cross-modal substitution",
+    "No implicit modality, scale, assembly or identity conversion",
+    "IDs, provenance and reference versions must agree across inputs",
+    "Assigned labels must belong to the supplied reference; unassigned labels must be empty.",
+    "Do not force a native abstention into a reference label or reinterpret similarity as probability.",
+    "Reference labels must be nonempty strings; all query objects are retained with explicit score missingness."
+  ],
+  "assets": {
+    "required_roles": [
+      "reference"
+    ],
+    "policy": "Version and SHA256 required; algorithm-specific assets must be resolved by descriptor, never undocumented required extras"
+  },
+  "allowed_conversions": [
+    "Sparse-preserving physical conversion with ID and numerical equality checks"
+  ],
+  "forbidden_conversions": [
+    "Inferring counts from filename/X",
+    "Implicit log1p",
+    "Treating cells as biological replicates",
+    "Treating predicted matches as measured pairing"
+  ],
+  "validators": {
+    "input": "biopack.annotation_v2:validate",
+    "output": "biopack.annotation_v2:validate_output"
+  },
+  "examples": [
+    {
+      "path": "task_specs/cell_annotation/reference_transfer_v2/examples/valid_input.case.json",
+      "sha256": "f964efdb984f85ae75fd0f579365e44ceb52bd86038a19f0dfbcf8a3727816b9",
+      "kind": "executable_content_example",
+      "scope": "synthetic_validation_only"
+    },
+    {
+      "path": "task_specs/cell_annotation/reference_transfer_v2/examples/axis.case.json",
+      "sha256": "7c0f87f05b4e6161f3e4a80ed169b38e62da64a10f5da019540a9b1deb2ede49",
+      "kind": "executable_content_example",
+      "scope": "synthetic_validation_only"
+    },
+    {
+      "path": "task_specs/cell_annotation/reference_transfer_v2/examples/prediction.case.json",
+      "sha256": "7aab3818ebd86101da834afc8c47ff11f79b643532a0983a8c42f74ac2a0ca30",
+      "kind": "executable_content_example",
+      "scope": "synthetic_validation_only"
+    },
+    {
+      "path": "task_specs/cell_annotation/reference_transfer_v2/examples/empty_sample.case.json",
+      "sha256": "da7ce5a492b3094553e3e940f4388eaff979e1d65c1aef17a5d563476962c194",
+      "kind": "executable_content_example",
+      "scope": "synthetic_validation_only"
+    },
+    {
+      "path": "task_specs/cell_annotation/reference_transfer_v2/examples/valid_output.case.json",
+      "sha256": "86f039ed9314a9f33a061c9de40883dc7ccb9fd1c6ebde4b8e3ee24f841a7423",
+      "kind": "executable_content_example",
+      "scope": "synthetic_validation_only"
+    },
+    {
+      "path": "task_specs/cell_annotation/reference_transfer_v2/examples/invalid_output.case.json",
+      "sha256": "4fcdf3bed0ba5f5f5c22e6dd5918ddc31d966ddbdc488576b1180b4e0f7ae3bb",
+      "kind": "executable_content_example",
+      "scope": "synthetic_validation_only"
+    }
+  ],
+  "definition_gaps": [],
+  "validation_gaps": [
+    "Lifecycle review remains draft: synthetic installed examples and retained real analyses are separate evidence.",
+    "Source declarations cannot independently certify biological origin, pairing or statistical independence.",
+    "Prospective source-only automatic onboarding and independent human source review remain not_run."
+  ],
+  "basis": [
+    "User requirements 2026-11-23 sections 2-4",
+    "https://www.openproblems.bio/documentation/create_task/design-api/"
+  ],
+  "edam": {
+    "id": null,
+    "reason": "No exact term independently verified"
+  },
+  "history": [
+    {
+      "version": "2.0.0",
+      "change": "Explicit, executable abstention and nullable-score behavior. Version 1 output validator wrongly rejected empty unassigned labels; its historical behavior and failed analyses remain unchanged."
+    },
+    {
+      "version": "2.0.0",
+      "change": "2026-11-29 documentation/portable validation examples only; request, parameter, output schemas and scientific criteria unchanged."
+    }
+  ],
+  "compatibility": "Only exact version 2 interface IDs promise interchangeability. Input data representation is retained; version 1 requests/results are not retrospectively reclassified.",
+  "example_policy": "Synthetic fixtures exercise file and semantic checks only. They are never registered as method outputs or scientific/container analysis acceptance.",
+  "error_codes": [
+    "E_ASSEMBLY",
+    "E_ASSET",
+    "E_CHECKSUM",
+    "E_COLUMNS",
+    "E_CONTRAST",
+    "E_COORDINATES",
+    "E_DESIGN",
+    "E_DUPLICATES",
+    "E_EMPTY",
+    "E_FEATURES",
+    "E_FRAGMENTS",
+    "E_ID",
+    "E_INPUT_MISSING",
+    "E_LABELS",
+    "E_LAYER",
+    "E_MISSING",
+    "E_NOT_IMPLEMENTED",
+    "E_OUTPUT",
+    "E_PAIRING",
+    "E_PARAMETER",
+    "E_REGION",
+    "E_REPLICATES",
+    "E_SCALE",
+    "E_SCHEMA",
+    "E_SEMANTICS",
+    "E_SORT",
+    "E_UNIVERSE",
+    "E_VALUES",
+    "E_ZERO_LIBRARY"
+  ],
+  "error_code_scope": "Shared reader plus profile-specific codes; exact reachable errors are demonstrated by executable examples."
+}

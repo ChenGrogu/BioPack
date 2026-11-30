@@ -1,0 +1,16 @@
+{
+  "type": "object",
+  "properties": {
+    "bulk": {
+      "$ref": "../../../data_types/bulk_rna_normalized.schema.json"
+    },
+    "reference": {
+      "$ref": "../../../data_types/rna_log_matrix.schema.json"
+    }
+  },
+  "required": [
+    "bulk",
+    "reference"
+  ],
+  "additionalProperties": false
+}

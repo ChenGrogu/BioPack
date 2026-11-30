@@ -1,0 +1,25 @@
+{
+  "type": "object",
+  "properties": {
+    "path": {
+      "const": "enrichment.tsv"
+    },
+    "format": {
+      "const": "tsv"
+    },
+    "semantic_type": {
+      "const": "spatial_label_enrichment"
+    },
+    "sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    }
+  },
+  "required": [
+    "path",
+    "format",
+    "semantic_type",
+    "sha256"
+  ],
+  "additionalProperties": false
+}

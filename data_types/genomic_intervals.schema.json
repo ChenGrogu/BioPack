@@ -1,0 +1,47 @@
+{
+  "type": "object",
+  "properties": {
+    "path": {
+      "type": "string",
+      "minLength": 1
+    },
+    "sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "format": {
+      "const": "bed"
+    },
+    "semantic_type": {
+      "const": "genomic_intervals"
+    },
+    "assembly": {
+      "type": "string",
+      "minLength": 1
+    },
+    "coordinates": {
+      "const": "0-based-half-open"
+    },
+    "chromosome_style": {
+      "enum": [
+        "chr",
+        "bare"
+      ]
+    },
+    "region_set_version": {
+      "type": "string",
+      "minLength": 1
+    }
+  },
+  "required": [
+    "path",
+    "format",
+    "semantic_type",
+    "sha256",
+    "assembly",
+    "coordinates",
+    "chromosome_style",
+    "region_set_version"
+  ],
+  "additionalProperties": false
+}

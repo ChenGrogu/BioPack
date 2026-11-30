@@ -1,0 +1,20 @@
+{
+  "type": "object",
+  "properties": {
+    "reads": {
+      "$ref": "../../../data_types/paired_fastq.schema.json"
+    },
+    "reference": {
+      "$ref": "../../../data_types/reference_sequence.schema.json"
+    },
+    "cells": {
+      "$ref": "../../../data_types/cell_metadata.schema.json"
+    }
+  },
+  "required": [
+    "reads",
+    "reference",
+    "cells"
+  ],
+  "additionalProperties": false
+}

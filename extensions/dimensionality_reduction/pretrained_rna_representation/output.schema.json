@@ -1,0 +1,25 @@
+{
+  "type": "object",
+  "properties": {
+    "path": {
+      "const": "embedding.h5ad"
+    },
+    "format": {
+      "const": "h5ad"
+    },
+    "semantic_type": {
+      "const": "pretrained_cell_embedding"
+    },
+    "sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    }
+  },
+  "required": [
+    "path",
+    "format",
+    "semantic_type",
+    "sha256"
+  ],
+  "additionalProperties": false
+}

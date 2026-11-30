@@ -1,0 +1,100 @@
+{
+  "task_id": "feature_selection",
+  "profile_id": "rna_log_hvg",
+  "schema_version": "1.0.0",
+  "contract_id": "feature_selection/rna_log_hvg@1.0.0",
+  "name": {
+    "en": "feature selection",
+    "zh": "特征选择"
+  },
+  "aliases": [],
+  "domains": [
+    "scrna"
+  ],
+  "priority": "P0",
+  "lifecycle": "draft",
+  "goal": "特征选择",
+  "scope": "RNA variance-based variable genes; excludes ATAC region frequency selection",
+  "excludes": "RNA variance-based variable genes; excludes ATAC region frequency selection",
+  "input_schema": "task_specs/feature_selection/rna_log_hvg/input.schema.json",
+  "parameter_schema": "task_specs/feature_selection/rna_log_hvg/parameters.schema.json",
+  "output_schema": "task_specs/feature_selection/rna_log_hvg/output.schema.json",
+  "protocol": "task_specs/protocol.schema.json",
+  "inputs": [
+    {
+      "role": "matrix",
+      "type": "rna_log_matrix",
+      "cardinality": 1,
+      "required": true,
+      "identity": "Explicit unique obs/feature IDs or typed table IDs; preserve declared order"
+    }
+  ],
+  "outputs": {
+    "core": {
+      "semantic_type": "selected_features",
+      "format": "tsv",
+      "fields": [
+        "feature_id",
+        "score",
+        "rank",
+        "selected"
+      ],
+      "order": "Input object/feature order unless ranked; rank ascending with stable ID tie break",
+      "missing": "No silently dropped objects; unavailable statistics nullable only with test_status",
+      "units": "See profile scope and docs/output-semantics.md"
+    }
+  },
+  "semantic_constraints": [
+    "RNA variance-based variable genes; excludes ATAC region frequency selection",
+    "No implicit modality, scale, assembly or identity conversion",
+    "IDs, provenance and reference versions must agree across inputs"
+  ],
+  "assets": {
+    "required_roles": [],
+    "policy": "Version and SHA256 required; algorithm-specific assets must be resolved by descriptor, never undocumented required extras"
+  },
+  "allowed_conversions": [
+    "Sparse-preserving physical conversion with ID and numerical equality checks"
+  ],
+  "forbidden_conversions": [
+    "Inferring counts from filename/X",
+    "Implicit log1p",
+    "Treating cells as biological replicates",
+    "Treating predicted matches as measured pairing"
+  ],
+  "validators": {
+    "input": "biopack.validation:validate_inputs",
+    "output": "biopack.validation:validate_output"
+  },
+  "examples": [
+    {
+      "path": "examples/fixtures/hvg.json",
+      "expected": "passed",
+      "data": "synthetic"
+    },
+    {
+      "path": "examples/fixtures/hvg.invalid.json",
+      "expected": "E_CHECKSUM",
+      "data": "synthetic"
+    }
+  ],
+  "definition_gaps": [],
+  "validation_gaps": [
+    "Profile has not completed full validated lifecycle review and evidence requirements"
+  ],
+  "basis": [
+    "User requirements 2026-11-23 sections 2-4",
+    "https://www.openproblems.bio/documentation/create_task/design-api/"
+  ],
+  "edam": {
+    "id": null,
+    "reason": "No exact term independently verified"
+  },
+  "history": [
+    {
+      "version": "1.0.0",
+      "change": "Initial draft; no compatibility promise until frozen"
+    }
+  ],
+  "compatibility": "Exact contract_id and content prerequisites only"
+}

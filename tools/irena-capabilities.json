@@ -1,0 +1,129 @@
+{
+  "tools": [
+    {
+      "tool_id": "irena-trajectory-inference",
+      "contract_id": "trajectory_inference/rna_counts_unrooted@0.1.0",
+      "adapter": "biopack.irena:run",
+      "adapter_version": "0.1.0",
+      "package": "biopack",
+      "version": "0.99.0",
+      "original_entrypoint": "IReNA::get_pseudotime; add_pseudotime",
+      "source": {
+        "url": "https://github.com/jiang-junyao/IReNA",
+        "version": "7441264a37676f6e3e2eb34f6e2419e4eb1007a5",
+        "loading": "Original functions sourced unchanged; full optional R package dependencies not installed"
+      },
+      "status": "adapted_not_validated",
+      "origin": "upstream_adapter_manual_development",
+      "assets": [],
+      "embedded_assets": "Pinned original motif annotations/PWMs and UCSC hg38 chr20; checksums in image receipt; current refinement capability restricted to this reference subset",
+      "image": "biopack/irena-workflow:development",
+      "sif": null,
+      "runtime_validation": {
+        "docker": "not_run",
+        "apptainer": "not_run",
+        "singularity": "not_run"
+      }
+    },
+    {
+      "tool_id": "irena-gene-module-detection",
+      "contract_id": "gene_module_detection/pseudotime_binned_expression@0.1.0",
+      "adapter": "biopack.irena:run",
+      "adapter_version": "0.1.0",
+      "package": "biopack",
+      "version": "0.99.0",
+      "original_entrypoint": "IReNA::irena_step1",
+      "source": {
+        "url": "https://github.com/jiang-junyao/IReNA",
+        "version": "7441264a37676f6e3e2eb34f6e2419e4eb1007a5",
+        "loading": "Original functions sourced unchanged; full optional R package dependencies not installed"
+      },
+      "status": "adapted_not_validated",
+      "origin": "upstream_adapter_manual_development",
+      "assets": [],
+      "embedded_assets": "Pinned original motif annotations/PWMs and UCSC hg38 chr20; checksums in image receipt; current refinement capability restricted to this reference subset",
+      "image": "biopack/irena-workflow:development",
+      "sif": null,
+      "runtime_validation": {
+        "docker": "not_run",
+        "apptainer": "not_run",
+        "singularity": "not_run"
+      }
+    },
+    {
+      "tool_id": "irena-grn-refinement",
+      "contract_id": "grn_refinement/region_motif_filter@0.1.0",
+      "adapter": "biopack.irena:run",
+      "adapter_version": "0.1.0",
+      "package": "biopack",
+      "version": "0.99.0",
+      "original_entrypoint": "IReNA::identify_region_tfs; filter_regulation_fimo",
+      "source": {
+        "url": "https://github.com/jiang-junyao/IReNA",
+        "version": "7441264a37676f6e3e2eb34f6e2419e4eb1007a5",
+        "loading": "Original functions sourced unchanged; full optional R package dependencies not installed"
+      },
+      "status": "adapted_not_validated",
+      "origin": "upstream_adapter_manual_development",
+      "assets": [],
+      "embedded_assets": "Pinned original motif annotations/PWMs and UCSC hg38 chr20; checksums in image receipt; current refinement capability restricted to this reference subset",
+      "image": "biopack/irena-workflow:development",
+      "sif": null,
+      "runtime_validation": {
+        "docker": "not_run",
+        "apptainer": "not_run",
+        "singularity": "not_run"
+      }
+    },
+    {
+      "tool_id": "irena-regulatory-module-analysis",
+      "contract_id": "regulatory_module_analysis/signed_tf_targets@0.1.0",
+      "adapter": "biopack.irena:run",
+      "adapter_version": "0.1.0",
+      "package": "biopack",
+      "version": "0.99.0",
+      "original_entrypoint": "IReNA::add_regulation_type; network_analysis",
+      "source": {
+        "url": "https://github.com/jiang-junyao/IReNA",
+        "version": "7441264a37676f6e3e2eb34f6e2419e4eb1007a5",
+        "loading": "Original functions sourced unchanged; full optional R package dependencies not installed"
+      },
+      "status": "adapted_not_validated",
+      "origin": "upstream_adapter_manual_development",
+      "assets": [],
+      "embedded_assets": "Pinned original motif annotations/PWMs and UCSC hg38 chr20; checksums in image receipt; current refinement capability restricted to this reference subset",
+      "image": "biopack/irena-workflow:development",
+      "sif": null,
+      "runtime_validation": {
+        "docker": "not_run",
+        "apptainer": "not_run",
+        "singularity": "not_run"
+      }
+    },
+    {
+      "tool_id": "irena-grn-inference",
+      "contract_id": "grn_inference/expression_tf_targets@1.0.0",
+      "adapter": "biopack.irena:run",
+      "adapter_version": "0.1.0",
+      "package": "biopack",
+      "version": "0.99.0",
+      "original_entrypoint": "GENIE3::GENIE3; getLinkList",
+      "source": {
+        "url": "https://github.com/jiang-junyao/IReNA",
+        "version": "7441264a37676f6e3e2eb34f6e2419e4eb1007a5",
+        "loading": "Original functions sourced unchanged; full optional R package dependencies not installed"
+      },
+      "status": "adapted_not_validated",
+      "origin": "upstream_adapter_manual_development",
+      "assets": [],
+      "embedded_assets": "Pinned original motif annotations/PWMs and UCSC hg38 chr20; checksums in image receipt; current refinement capability restricted to this reference subset",
+      "image": "biopack/irena-workflow:development",
+      "sif": null,
+      "runtime_validation": {
+        "docker": "not_run",
+        "apptainer": "not_run",
+        "singularity": "not_run"
+      }
+    }
+  ]
+}

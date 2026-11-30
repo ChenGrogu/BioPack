@@ -1,0 +1,13 @@
+feature_id	effect	effect_kind	statistic	pvalue	padj	test_status
+GENE_0	0.2	log2_fold_change	1.2	0.3	0.4	tested
+GENE_1	0.2	log2_fold_change	1.2	0.3	0.4	tested
+GENE_2	0.2	log2_fold_change	1.2	0.3	0.4	tested
+GENE_3	0.2	log2_fold_change	1.2	0.3	0.4	tested
+GENE_4	0.2	log2_fold_change	1.2	0.3	0.4	tested
+GENE_5	0.2	log2_fold_change	1.2	0.3	0.4	tested
+GENE_6	0.2	log2_fold_change	1.2	0.3	0.4	tested
+GENE_7	0.2	log2_fold_change	1.2	0.3	0.4	tested
+GENE_8	0.2	log2_fold_change	1.2	0.3	0.4	tested
+GENE_9	0.2	log2_fold_change	1.2	0.3	0.4	tested
+GENE_10	0.2	log2_fold_change	1.2	0.3	0.4	tested
+GENE_11		log2_fold_change				filtered_or_unestimable

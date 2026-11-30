@@ -1,0 +1,6 @@
+FROM biopack/irena-rna-env:development
+USER 0
+COPY GENIE3_1.28.0.tar.gz motifmatchr_1.28.0.tar.gz /tmp/packages/
+RUN R CMD INSTALL /tmp/packages/GENIE3_1.28.0.tar.gz && R CMD INSTALL /tmp/packages/motifmatchr_1.28.0.tar.gz
+RUN Rscript -e 'stopifnot(as.character(packageVersion("GENIE3"))=="1.28.0",as.character(packageVersion("motifmatchr"))=="1.28.0"); write.csv(as.data.frame(installed.packages()[,c("Package","Version","Built")]),"/opt/irena-evidence/packages.csv",row.names=FALSE)'
+USER 10001

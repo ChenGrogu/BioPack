@@ -1,0 +1,16 @@
+{
+  "type": "object",
+  "properties": {
+    "ranking": {
+      "$ref": "../../../data_types/ranked_genes.schema.json"
+    },
+    "gene_sets": {
+      "$ref": "../../../data_types/gene_sets.schema.json"
+    }
+  },
+  "required": [
+    "ranking",
+    "gene_sets"
+  ],
+  "additionalProperties": false
+}

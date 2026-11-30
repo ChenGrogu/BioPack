@@ -1,0 +1,3406 @@
+version: 1.0.0
+researched_on: '2026-11-23'
+scope:
+  enabled:
+  - bulk_rna
+  - bulk_atac
+  - scrna
+  - scatac
+  - spatial
+  - rna_atac
+  user_labels:
+  - bulkRNA
+  - bulkATAC
+  - scRNA
+  - scATAC
+  - 空间组
+  - scmultiome
+  multiome: RNA+ATAC; paired, unpaired and partially paired are separate profiles
+  not_default:
+  - ADT/protein
+  - metabolomics
+  - methylation
+  - DNA variants
+  - microbiome
+resolution:
+  order:
+  - explicit_user_contract
+  - compatible_existing_contract
+  - LLM_declarative_proposal
+  unknown_contract: Generate a versioned data-only definition, compile trusted validators,
+    freeze it, then adapt and test. Missing catalogue entry alone is not a failure.
+  new_semantics: Report the exact missing content rule or data requirement; never
+    accept arbitrary files/outputs.
+  user_precedence: Explicit custom interfaces are checked against real capabilities;
+    conflicts are reported instead of silently reverting to defaults.
+  validation: Input/output structure and content, actual execution and scientific
+    fidelity are separate states.
+sources:
+- id: scanpy
+  url: https://scanpy.readthedocs.io/en/stable/index.html
+  accessed: '2026-11-23'
+  kind: official_documentation_or_repository
+  version_note: Survey reference, not a dependency pin
+- id: signac
+  url: https://stuartlab.org/signac/articles/pbmc_vignette.html
+  accessed: '2026-11-23'
+  kind: official_documentation_or_repository
+  version_note: Survey reference, not a dependency pin
+- id: anndata
+  url: https://github.com/scverse/anndata
+  accessed: '2026-11-23'
+  kind: official_documentation_or_repository
+  version_note: Survey reference, not a dependency pin
+- id: mudata
+  url: https://github.com/scverse/mudata
+  accessed: '2026-11-23'
+  kind: official_documentation_or_repository
+  version_note: Survey reference, not a dependency pin
+- id: spatialdata
+  url: https://spatialdata.scverse.org/en/stable/design_doc.html
+  accessed: '2026-11-23'
+  kind: official_documentation_or_repository
+  version_note: Survey reference, not a dependency pin
+- id: squidpy
+  url: https://squidpy.readthedocs.io/en/stable/api.html
+  accessed: '2026-11-23'
+  kind: official_documentation_or_repository
+  version_note: Survey reference, not a dependency pin
+- id: tangram
+  url: https://tangram-sc.readthedocs.io/en/latest/classes/tangram.mapping_utils.map_cells_to_space.html
+  accessed: '2026-11-23'
+  kind: official_documentation_or_repository
+  version_note: Survey reference, not a dependency pin
+- id: tangram_code
+  url: https://github.com/broadinstitute/Tangram
+  accessed: '2026-11-23'
+  kind: official_documentation_or_repository
+  version_note: Survey reference, not a dependency pin
+- id: cell2location
+  url: https://cell2location.readthedocs.io/en/latest/
+  accessed: '2026-11-23'
+  kind: official_documentation_or_repository
+  version_note: Survey reference, not a dependency pin
+- id: multivi
+  url: https://docs.scvi-tools.org/en/stable/tutorials/notebooks/multimodal/MultiVI_tutorial.html
+  accessed: '2026-11-23'
+  kind: official_documentation_or_repository
+  version_note: Survey reference, not a dependency pin
+- id: wnn
+  url: https://satijalab.org/seurat/reference/findmultimodalneighbors
+  accessed: '2026-11-23'
+  kind: official_documentation_or_repository
+  version_note: Survey reference, not a dependency pin
+- id: deseq2
+  url: https://bioconductor.org/packages/release/bioc/html/DESeq2.html
+  accessed: '2026-11-23'
+  kind: official_documentation_or_repository
+  version_note: Survey reference, not a dependency pin
+- id: diffbind
+  url: https://www.bioconductor.org/packages/release/bioc/html/DiffBind.html
+  accessed: '2026-11-23'
+  kind: official_documentation_or_repository
+  version_note: Survey reference, not a dependency pin
+data_types:
+  rna_reference_counts:
+    executable: true
+    constants:
+      semantic_type: rna_reference_counts
+      modality: rna
+      scale: raw_counts
+      observation_unit: cell
+      unit: molecule
+    metadata:
+    - tissue
+  spatial_rna_counts:
+    executable: true
+    constants:
+      semantic_type: spatial_rna_counts
+      modality: rna
+      scale: raw_counts
+      observation_unit: spatial_location
+      unit: molecule
+    metadata:
+    - tissue
+    - coordinate_system
+    - coordinate_unit
+  cell_location_probabilities:
+    executable: true
+    constants:
+      semantic_type: cell_location_probabilities
+      modality: mapping
+      scale: probability
+      observation_unit: cell
+      unit: probability
+    metadata:
+    - tissue
+    content_rules:
+    - Rows sum to one; values in [0,1]; var_names are spatial location IDs, not genes
+  spatial_coordinates:
+    executable: false
+    format: TSV object_id,sample_id,x,y[,z] or AnnData.obsm.spatial
+    meaning: Explicit coordinate frame, axis names and physical/pixel units; transformations
+      separate
+  spatial_image:
+    executable: false
+    format: OME-Zarr/OME-TIFF
+    meaning: Channel-labelled image with scale, coordinate transform and image source
+      version
+  segmentation_labels:
+    executable: false
+    format: OME-Zarr label image + object table
+    meaning: Integer instance IDs aligned to image grid; cell identity and mask origin
+      required
+  molecule_points:
+    executable: false
+    format: Parquet/TSV or SpatialData points
+    meaning: Molecule ID, gene ID, x/y[/z], sample, coordinate frame, assignment status
+  multimodal_observations:
+    executable: false
+    format: h5mu or separate h5ad files + explicit identity mapping
+    meaning: Per-modality feature spaces; measured pairing separate from inferred
+      matching; missing modality explicit
+  spatial_graph:
+    executable: false
+    format: AnnData.obsp CSR or edge TSV
+    meaning: Node IDs, directedness, physical distances and graph construction rule
+      required
+  spatial_abundance:
+    executable: false
+    format: h5ad spatial locations by cell types
+    meaning: Nonnegative estimated cell abundance; cannot relabel as fractions or
+      observed cell counts
+inherited_profiles:
+- contract_id: accessibility_normalization/tfidf@1.0.0
+  spec: task_specs/accessibility_normalization/tfidf/spec.json
+  domains:
+  - scatac
+  inputs:
+  - role: matrix
+    type: atac_count_matrix
+    cardinality: 1
+    required: true
+    identity: Explicit unique obs/feature IDs or typed table IDs; preserve declared
+      order
+  outputs:
+    core:
+      semantic_type: accessibility
+      format: h5ad
+      fields:
+      - obs_names
+      - var_names
+      - X
+      order: Input object/feature order unless ranked; rank ascending with stable
+        ID tie break
+      missing: No silently dropped objects; unavailable statistics nullable only with
+        test_status
+      units: See profile scope and docs/output-semantics.md
+  boundary: TF=count/cell_total; IDF=log(1+n_cells/document_frequency); zero regions
+    get zero weight; not RNA log normalization
+  lifecycle: draft
+  has_content_validators: true
+- contract_id: ambient_rna_correction/empty_droplet_counts@1.0.0
+  spec: task_specs/ambient_rna_correction/empty_droplet_counts/spec.json
+  domains:
+  - scrna
+  inputs:
+  - role: matrix
+    type: rna_count_matrix
+    cardinality: 1
+    required: true
+    identity: Explicit unique obs/feature IDs or typed table IDs; preserve declared
+      order
+  - role: empty_droplets
+    type: rna_count_matrix
+    cardinality: 1
+    required: true
+    identity: Explicit unique obs/feature IDs or typed table IDs; preserve declared
+      order
+  outputs:
+    core:
+      semantic_type: corrected_expression
+      format: h5ad
+      fields:
+      - obs_names
+      - var_names
+      - X
+      - obs/contamination_fraction
+      - uns/correction
+      order: Input object/feature order unless ranked; rank ascending with stable
+        ID tie break
+      missing: No silently dropped objects; unavailable statistics nullable only with
+        test_status
+      units: See profile scope and docs/output-semantics.md
+  boundary: Requires measured empty droplets and shared feature namespace; corrected
+    estimates not raw counts
+  lifecycle: draft
+  has_content_validators: false
+- contract_id: atac_fragment_generation/barcoded_alignment@1.0.0
+  spec: task_specs/atac_fragment_generation/barcoded_alignment/spec.json
+  domains:
+  - scatac
+  inputs:
+  - role: alignment
+    type: alignment
+    cardinality: 1
+    required: true
+    identity: Explicit unique obs/feature IDs or typed table IDs; preserve declared
+      order
+  - role: cells
+    type: cell_metadata
+    cardinality: 1
+    required: true
+    identity: Explicit unique obs/feature IDs or typed table IDs; preserve declared
+      order
+  outputs:
+    core:
+      semantic_type: fragments
+      format: tsv
+      fields:
+      - chrom
+      - start
+      - end
+      - barcode
+      - multiplicity
+      order: Input object/feature order unless ranked; rank ascending with stable
+        ID tie break
+      missing: No silently dropped objects; unavailable statistics nullable only with
+        test_status
+      units: See profile scope and docs/output-semantics.md
+  boundary: Declare duplicate filtering, barcode namespace, sorting and Tn5 shift
+    exactly once
+  lifecycle: draft
+  has_content_validators: false
+- contract_id: atac_qc/fragment_peak_qc@1.0.0
+  spec: task_specs/atac_qc/fragment_peak_qc/spec.json
+  domains:
+  - scatac
+  inputs:
+  - role: fragments
+    type: atac_fragments
+    cardinality: 1
+    required: true
+    identity: Explicit unique obs/feature IDs or typed table IDs; preserve declared
+      order
+  - role: regions
+    type: genomic_intervals
+    cardinality: 1
+    required: true
+    identity: Explicit unique obs/feature IDs or typed table IDs; preserve declared
+      order
+  - role: cells
+    type: cell_metadata
+    cardinality: 1
+    required: true
+    identity: Explicit unique obs/feature IDs or typed table IDs; preserve declared
+      order
+  outputs:
+    core:
+      semantic_type: atac_quality
+      format: tsv
+      fields:
+      - object_id
+      - n_fragments
+      - frip
+      - keep
+      order: Input object/feature order unless ranked; rank ascending with stable
+        ID tie break
+      missing: No silently dropped objects; unavailable statistics nullable only with
+        test_status
+      units: See profile scope and docs/output-semantics.md
+  boundary: FRiP numerator is unique retained fragments overlapping any peak; denominator
+    all retained fragments; no TSS without annotation
+  lifecycle: draft
+  has_content_validators: true
+- contract_id: batch_integration/rna_corrected_matrix@1.0.0
+  spec: task_specs/batch_integration/rna_corrected_matrix/spec.json
+  domains:
+  - scrna
+  inputs:
+  - role: matrix
+    type: rna_log_matrix
+    cardinality: 1
+    required: true
+    identity: Explicit unique obs/feature IDs or typed table IDs; preserve declared
+      order
+  outputs:
+    core:
+      semantic_type: expression
+      format: h5ad
+      fields:
+      - obs_names
+      - var_names
+      - X
+      order: Input object/feature order unless ranked; rank ascending with stable
+        ID tie break
+      missing: No silently dropped objects; unavailable statistics nullable only with
+        test_status
+      units: See profile scope and docs/output-semantics.md
+  boundary: Corrected expression output; not embedding interchangeability
+  lifecycle: draft
+  has_content_validators: false
+- contract_id: batch_integration/rna_embedding@1.0.0
+  spec: task_specs/batch_integration/rna_embedding/spec.json
+  domains:
+  - scrna
+  inputs:
+  - role: matrix
+    type: rna_log_matrix
+    cardinality: 1
+    required: true
+    identity: Explicit unique obs/feature IDs or typed table IDs; preserve declared
+      order
+  outputs:
+    core:
+      semantic_type: embedding
+      format: h5ad
+      fields:
+      - obs_names
+      - X
+      order: Input object/feature order unless ranked; rank ascending with stable
+        ID tie break
+      missing: No silently dropped objects; unavailable statistics nullable only with
+        test_status
+      units: See profile scope and docs/output-semantics.md
+  boundary: Requires batch/sample metadata; embedding only, not corrected expression
+    or multimodal integration
+  lifecycle: draft
+  has_content_validators: false
+- contract_id: bulk_deconvolution/reference_proportions@1.0.0
+  spec: task_specs/bulk_deconvolution/reference_proportions/spec.json
+  domains:
+  - bulk_rna
+  inputs:
+  - role: bulk
+    type: bulk_rna_normalized
+    cardinality: 1
+    required: true
+    identity: Explicit unique obs/feature IDs or typed table IDs; preserve declared
+      order
+  - role: reference
+    type: rna_log_matrix
+    cardinality: 1
+    required: true
+    identity: Explicit unique obs/feature IDs or typed table IDs; preserve declared
+      order
+  outputs:
+    core:
+      semantic_type: proportions
+      format: tsv
+      fields:
+      - sample_id
+      - cell_type
+      - proportion
+      - fit_diagnostic
+      order: Input object/feature order unless ranked; rank ascending with stable
+        ID tie break
+      missing: No silently dropped objects; unavailable statistics nullable only with
+        test_status
+      units: See profile scope and docs/output-semantics.md
+  boundary: Nonnegative proportions sum to one; relative enrichment scores require
+    another profile
+  lifecycle: draft
+  has_content_validators: false
+- contract_id: cell_annotation/pretrained_rna@1.0.0
+  spec: task_specs/cell_annotation/pretrained_rna/spec.json
+  domains:
+  - scrna
+  inputs:
+  - role: query
+    type: rna_log_matrix
+    cardinality: 1
+    required: true
+    identity: Explicit unique obs/feature IDs or typed table IDs; preserve declared
+      order
+  - role: model
+    type: model_bundle
+    cardinality: 1
+    required: true
+    identity: Explicit unique obs/feature IDs or typed table IDs; preserve declared
+      order
+  outputs:
+    core:
+      semantic_type: annotations
+      format: tsv
+      fields:
+      - object_id
+      - label
+      - assignment_status
+      - score
+      - score_kind
+      order: Input object/feature order unless ranked; rank ascending with stable
+        ID tie break
+      missing: No silently dropped objects; unavailable statistics nullable only with
+        test_status
+      units: See profile scope and docs/output-semantics.md
+  boundary: Frozen model with compatible feature namespace, species and normalization;
+    asset required by contract
+  lifecycle: draft
+  has_content_validators: false
+- contract_id: cell_annotation/reference_transfer@1.0.0
+  spec: task_specs/cell_annotation/reference_transfer/spec.json
+  domains:
+  - scrna
+  inputs:
+  - role: query
+    type: rna_log_matrix
+    cardinality: 1
+    required: true
+    identity: Explicit unique obs/feature IDs or typed table IDs; preserve declared
+      order
+  - role: reference
+    type: rna_log_matrix
+    cardinality: 1
+    required: true
+    identity: Explicit unique obs/feature IDs or typed table IDs; preserve declared
+      order
+  outputs:
+    core:
+      semantic_type: annotations
+      format: tsv
+      fields:
+      - object_id
+      - label
+      - assignment_status
+      - score
+      - score_kind
+      order: Input object/feature order unless ranked; rank ascending with stable
+        ID tie break
+      missing: No silently dropped objects; unavailable statistics nullable only with
+        test_status
+      units: See profile scope and docs/output-semantics.md
+  boundary: Same measured RNA features/species/normalization; reference obs.label
+    required; no pretrained or cross-modal substitution
+  lifecycle: draft
+  has_content_validators: true
+- contract_id: cell_annotation/rna_to_atac_transfer@1.0.0
+  spec: task_specs/cell_annotation/rna_to_atac_transfer/spec.json
+  domains:
+  - rna_atac
+  inputs:
+  - role: query
+    type: atac_count_matrix
+    cardinality: 1
+    required: true
+    identity: Explicit unique obs/feature IDs or typed table IDs; preserve declared
+      order
+  - role: reference
+    type: rna_log_matrix
+    cardinality: 1
+    required: true
+    identity: Explicit unique obs/feature IDs or typed table IDs; preserve declared
+      order
+  - role: annotation
+    type: gene_annotation
+    cardinality: 1
+    required: true
+    identity: Explicit unique obs/feature IDs or typed table IDs; preserve declared
+      order
+  outputs:
+    core:
+      semantic_type: annotations
+      format: tsv
+      fields:
+      - object_id
+      - label
+      - assignment_status
+      - score
+      - score_kind
+      order: Input object/feature order unless ranked; rank ascending with stable
+        ID tie break
+      missing: No silently dropped objects; unavailable statistics nullable only with
+        test_status
+      units: See profile scope and docs/output-semantics.md
+  boundary: ATAC query and RNA reference require declared bridge; gene activity not
+    observed RNA
+  lifecycle: draft
+  has_content_validators: false
+- contract_id: cell_clustering/embedding_partition@1.0.0
+  spec: task_specs/cell_clustering/embedding_partition/spec.json
+  domains:
+  - scrna
+  - scatac
+  - rna_atac
+  inputs:
+  - role: matrix
+    type: embedding
+    cardinality: 1
+    required: true
+    identity: Explicit unique obs/feature IDs or typed table IDs; preserve declared
+      order
+  outputs:
+    core:
+      semantic_type: clusters
+      format: tsv
+      fields:
+      - object_id
+      - cluster
+      order: Input object/feature order unless ranked; rank ascending with stable
+        ID tie break
+      missing: No silently dropped objects; unavailable statistics nullable only with
+        test_status
+      units: See profile scope and docs/output-semantics.md
+  boundary: Partition supplied embedding; feature-space and graph methods require
+    separate profiles
+  lifecycle: draft
+  has_content_validators: true
+- contract_id: cell_communication/ligand_receptor_groups@1.0.0
+  spec: task_specs/cell_communication/ligand_receptor_groups/spec.json
+  domains:
+  - scrna
+  inputs:
+  - role: matrix
+    type: rna_log_matrix
+    cardinality: 1
+    required: true
+    identity: Explicit unique obs/feature IDs or typed table IDs; preserve declared
+      order
+  - role: resource
+    type: ligand_receptor_database
+    cardinality: 1
+    required: true
+    identity: Explicit unique obs/feature IDs or typed table IDs; preserve declared
+      order
+  outputs:
+    core:
+      semantic_type: communication
+      format: tsv
+      fields:
+      - sample_id
+      - sender
+      - receiver
+      - ligand
+      - receptor
+      - score
+      - score_kind
+      - pvalue
+      - padj
+      order: Input object/feature order unless ranked; rank ascending with stable
+        ID tie break
+      missing: No silently dropped objects; unavailable statistics nullable only with
+        test_status
+      units: See profile scope and docs/output-semantics.md
+  boundary: Group-pair ligand-receptor expression inference; sample and cell-group
+    metadata required; no causal claim
+  lifecycle: draft
+  has_content_validators: false
+- contract_id: cell_qc/rna_counts@1.0.0
+  spec: task_specs/cell_qc/rna_counts/spec.json
+  domains:
+  - scrna
+  inputs:
+  - role: matrix
+    type: rna_count_matrix
+    cardinality: 1
+    required: true
+    identity: Explicit unique obs/feature IDs or typed table IDs; preserve declared
+      order
+  outputs:
+    core:
+      semantic_type: cell_quality
+      format: tsv
+      fields:
+      - object_id
+      - total_counts
+      - n_genes
+      - keep
+      order: Input object/feature order unless ranked; rank ascending with stable
+        ID tie break
+      missing: No silently dropped objects; unavailable statistics nullable only with
+        test_status
+      units: See profile scope and docs/output-semantics.md
+  boundary: Observed UMI counts only; total counts and detected genes; no inferred
+    ATAC metrics
+  lifecycle: draft
+  has_content_validators: true
+- contract_id: differential_abundance/sample_cell_type_counts@1.0.0
+  spec: task_specs/differential_abundance/sample_cell_type_counts/spec.json
+  domains:
+  - scrna
+  - scatac
+  inputs:
+  - role: matrix
+    type: cell_type_counts
+    cardinality: 1
+    required: true
+    identity: Explicit unique obs/feature IDs or typed table IDs; preserve declared
+      order
+  - role: samples
+    type: sample_design
+    cardinality: 1
+    required: true
+    identity: Explicit unique obs/feature IDs or typed table IDs; preserve declared
+      order
+  outputs:
+    core:
+      semantic_type: abundance_effects
+      format: tsv
+      fields:
+      - cell_group
+      - effect
+      - effect_kind
+      - reference_group
+      - pvalue
+      - padj
+      - test_status
+      order: Input object/feature order unless ranked; rank ascending with stable
+        ID tie break
+      missing: No silently dropped objects; unavailable statistics nullable only with
+        test_status
+      units: See profile scope and docs/output-semantics.md
+  boundary: Compositional cell-type counts per biological sample; cells not replicates
+  lifecycle: draft
+  has_content_validators: false
+- contract_id: differential_accessibility/atac_pseudobulk@1.0.0
+  spec: task_specs/differential_accessibility/atac_pseudobulk/spec.json
+  domains:
+  - scatac
+  inputs:
+  - role: matrix
+    type: atac_pseudobulk_counts
+    cardinality: 1
+    required: true
+    identity: Explicit unique obs/feature IDs or typed table IDs; preserve declared
+      order
+  outputs:
+    core:
+      semantic_type: differential_features
+      format: tsv
+      fields:
+      - feature_id
+      - effect
+      - effect_kind
+      - statistic
+      - pvalue
+      - padj
+      - test_status
+      order: Input object/feature order unless ranked; rank ascending with stable
+        ID tie break
+      missing: No silently dropped objects; unavailable statistics nullable only with
+        test_status
+      units: See profile scope and docs/output-semantics.md
+  boundary: Raw fragment aggregation with n_cells and source map; common regions
+  lifecycle: draft
+  has_content_validators: false
+- contract_id: differential_accessibility/bulk_region_counts@1.0.0
+  spec: task_specs/differential_accessibility/bulk_region_counts/spec.json
+  domains:
+  - bulk_atac
+  inputs:
+  - role: matrix
+    type: bulk_atac_counts
+    cardinality: 1
+    required: true
+    identity: Explicit unique obs/feature IDs or typed table IDs; preserve declared
+      order
+  outputs:
+    core:
+      semantic_type: differential_features
+      format: tsv
+      fields:
+      - feature_id
+      - effect
+      - effect_kind
+      - statistic
+      - pvalue
+      - padj
+      - test_status
+      order: Input object/feature order unless ranked; rank ascending with stable
+        ID tie break
+      missing: No silently dropped objects; unavailable statistics nullable only with
+        test_status
+      units: See profile scope and docs/output-semantics.md
+  boundary: Common fixed region set, raw fragment counts and independent biological
+    replicates; not cell markers
+  lifecycle: draft
+  has_content_validators: true
+- contract_id: differential_expression/bulk_counts@1.0.0
+  spec: task_specs/differential_expression/bulk_counts/spec.json
+  domains:
+  - bulk_rna
+  inputs:
+  - role: matrix
+    type: bulk_rna_counts
+    cardinality: 1
+    required: true
+    identity: Explicit unique obs/feature IDs or typed table IDs; preserve declared
+      order
+  outputs:
+    core:
+      semantic_type: differential_features
+      format: tsv
+      fields:
+      - feature_id
+      - effect
+      - effect_kind
+      - statistic
+      - pvalue
+      - padj
+      - test_status
+      order: Input object/feature order unless ranked; rank ascending with stable
+        ID tie break
+      missing: No silently dropped objects; unavailable statistics nullable only with
+        test_status
+      units: See profile scope and docs/output-semantics.md
+  boundary: Independent biological samples, condition contrast numerator/denominator;
+    raw integer counts; paired designs excluded here
+  lifecycle: draft
+  has_content_validators: true
+- contract_id: differential_expression/rna_pseudobulk@1.0.0
+  spec: task_specs/differential_expression/rna_pseudobulk/spec.json
+  domains:
+  - scrna
+  inputs:
+  - role: matrix
+    type: rna_pseudobulk_counts
+    cardinality: 1
+    required: true
+    identity: Explicit unique obs/feature IDs or typed table IDs; preserve declared
+      order
+  outputs:
+    core:
+      semantic_type: differential_features
+      format: tsv
+      fields:
+      - feature_id
+      - effect
+      - effect_kind
+      - statistic
+      - pvalue
+      - padj
+      - test_status
+      order: Input object/feature order unless ranked; rank ascending with stable
+        ID tie break
+      missing: No silently dropped objects; unavailable statistics nullable only with
+        test_status
+      units: See profile scope and docs/output-semantics.md
+  boundary: Raw aggregation with per-group n_cells and source map; donor is statistical
+    unit
+  lifecycle: draft
+  has_content_validators: false
+- contract_id: differential_splicing/junction_usage@1.0.0
+  spec: task_specs/differential_splicing/junction_usage/spec.json
+  domains:
+  - bulk_rna
+  inputs:
+  - role: junctions
+    type: junction_counts
+    cardinality: 1
+    required: true
+    identity: Explicit unique obs/feature IDs or typed table IDs; preserve declared
+      order
+  - role: samples
+    type: sample_design
+    cardinality: 1
+    required: true
+    identity: Explicit unique obs/feature IDs or typed table IDs; preserve declared
+      order
+  outputs:
+    core:
+      semantic_type: splicing_events
+      format: tsv
+      fields:
+      - event_id
+      - event_definition
+      - delta_usage
+      - statistic
+      - pvalue
+      - padj
+      - test_status
+      order: Input object/feature order unless ranked; rank ascending with stable
+        ID tie break
+      missing: No silently dropped objects; unavailable statistics nullable only with
+        test_status
+      units: See profile scope and docs/output-semantics.md
+  boundary: Junction cluster usage with biological replicates; not gene-level expression
+  lifecycle: draft
+  has_content_validators: false
+- contract_id: dimensionality_reduction/atac_tfidf_embedding@1.0.0
+  spec: task_specs/dimensionality_reduction/atac_tfidf_embedding/spec.json
+  domains:
+  - scatac
+  inputs:
+  - role: matrix
+    type: atac_tfidf_matrix
+    cardinality: 1
+    required: true
+    identity: Explicit unique obs/feature IDs or typed table IDs; preserve declared
+      order
+  outputs:
+    core:
+      semantic_type: embedding
+      format: h5ad
+      fields:
+      - obs_names
+      - X
+      order: Input object/feature order unless ranked; rank ascending with stable
+        ID tie break
+      missing: No silently dropped objects; unavailable statistics nullable only with
+        test_status
+      units: See profile scope and docs/output-semantics.md
+  boundary: Input already TF-IDF; cell embedding only; no corrected count matrix claim
+  lifecycle: draft
+  has_content_validators: true
+- contract_id: dimensionality_reduction/rna_log_embedding@1.0.0
+  spec: task_specs/dimensionality_reduction/rna_log_embedding/spec.json
+  domains:
+  - scrna
+  inputs:
+  - role: matrix
+    type: rna_log_matrix
+    cardinality: 1
+    required: true
+    identity: Explicit unique obs/feature IDs or typed table IDs; preserve declared
+      order
+  outputs:
+    core:
+      semantic_type: embedding
+      format: h5ad
+      fields:
+      - obs_names
+      - X
+      order: Input object/feature order unless ranked; rank ascending with stable
+        ID tie break
+      missing: No silently dropped objects; unavailable statistics nullable only with
+        test_status
+      units: See profile scope and docs/output-semantics.md
+  boundary: Measured RNA log expression; no implicit scaling
+  lifecycle: draft
+  has_content_validators: false
+- contract_id: doublet_detection/rna_counts_per_library@1.0.0
+  spec: task_specs/doublet_detection/rna_counts_per_library/spec.json
+  domains:
+  - scrna
+  inputs:
+  - role: matrix
+    type: rna_count_matrix
+    cardinality: 1
+    required: true
+    identity: Explicit unique obs/feature IDs or typed table IDs; preserve declared
+      order
+  outputs:
+    core:
+      semantic_type: doublets
+      format: tsv
+      fields:
+      - object_id
+      - doublet_score
+      - is_doublet
+      - score_kind
+      - library_id
+      order: Input object/feature order unless ranked; rank ascending with stable
+        ID tie break
+      missing: No silently dropped objects; unavailable statistics nullable only with
+        test_status
+      units: See profile scope and docs/output-semantics.md
+  boundary: Simulate within physical capture library; score is method specific, not
+    automatically probability
+  lifecycle: draft
+  has_content_validators: false
+- contract_id: expression_normalization/library_log1p@1.0.0
+  spec: task_specs/expression_normalization/library_log1p/spec.json
+  domains:
+  - scrna
+  inputs:
+  - role: matrix
+    type: rna_count_matrix
+    cardinality: 1
+    required: true
+    identity: Explicit unique obs/feature IDs or typed table IDs; preserve declared
+      order
+  outputs:
+    core:
+      semantic_type: expression
+      format: h5ad
+      fields:
+      - obs_names
+      - var_names
+      - X
+      order: Input object/feature order unless ranked; rank ascending with stable
+        ID tie break
+      missing: No silently dropped objects; unavailable statistics nullable only with
+        test_status
+      units: See profile scope and docs/output-semantics.md
+  boundary: Library sum scaling then natural log1p exactly once; zero-library cells
+    rejected
+  lifecycle: draft
+  has_content_validators: true
+- contract_id: expression_quantification/bulk_alignment_counts@1.0.0
+  spec: task_specs/expression_quantification/bulk_alignment_counts/spec.json
+  domains:
+  - bulk_rna
+  inputs:
+  - role: alignment
+    type: alignment
+    cardinality: 1
+    required: true
+    identity: Explicit unique obs/feature IDs or typed table IDs; preserve declared
+      order
+  - role: annotation
+    type: gene_annotation
+    cardinality: 1
+    required: true
+    identity: Explicit unique obs/feature IDs or typed table IDs; preserve declared
+      order
+  - role: samples
+    type: sample_metadata
+    cardinality: 1
+    required: true
+    identity: Explicit unique obs/feature IDs or typed table IDs; preserve declared
+      order
+  outputs:
+    core:
+      semantic_type: gene_counts
+      format: h5ad
+      fields:
+      - obs_names
+      - var_names
+      - X
+      - uns/quantification_unit
+      - uns/reference_version
+      order: Input object/feature order unless ranked; rank ascending with stable
+        ID tie break
+      missing: No silently dropped objects; unavailable statistics nullable only with
+        test_status
+      units: See profile scope and docs/output-semantics.md
+  boundary: Integer fragment assignment to genes; excludes estimated counts and TPM
+  lifecycle: draft
+  has_content_validators: false
+- contract_id: expression_quantification/bulk_estimated_counts@1.0.0
+  spec: task_specs/expression_quantification/bulk_estimated_counts/spec.json
+  domains:
+  - bulk_rna
+  inputs:
+  - role: reads
+    type: paired_fastq
+    cardinality: 1
+    required: true
+    identity: Explicit unique obs/feature IDs or typed table IDs; preserve declared
+      order
+  - role: reference
+    type: reference_sequence
+    cardinality: 1
+    required: true
+    identity: Explicit unique obs/feature IDs or typed table IDs; preserve declared
+      order
+  outputs:
+    core:
+      semantic_type: gene_counts
+      format: h5ad
+      fields:
+      - obs_names
+      - var_names
+      - X
+      - uns/quantification_unit
+      - uns/reference_version
+      order: Input object/feature order unless ranked; rank ascending with stable
+        ID tie break
+      missing: No silently dropped objects; unavailable statistics nullable only with
+        test_status
+      units: See profile scope and docs/output-semantics.md
+  boundary: Fractional transcript estimated counts; not integer observed gene counts
+  lifecycle: draft
+  has_content_validators: false
+- contract_id: expression_quantification/scrna_umi_counts@1.0.0
+  spec: task_specs/expression_quantification/scrna_umi_counts/spec.json
+  domains:
+  - scrna
+  inputs:
+  - role: reads
+    type: paired_fastq
+    cardinality: 1
+    required: true
+    identity: Explicit unique obs/feature IDs or typed table IDs; preserve declared
+      order
+  - role: reference
+    type: reference_sequence
+    cardinality: 1
+    required: true
+    identity: Explicit unique obs/feature IDs or typed table IDs; preserve declared
+      order
+  - role: cells
+    type: cell_metadata
+    cardinality: 1
+    required: true
+    identity: Explicit unique obs/feature IDs or typed table IDs; preserve declared
+      order
+  outputs:
+    core:
+      semantic_type: gene_counts
+      format: h5ad
+      fields:
+      - obs_names
+      - var_names
+      - X
+      - uns/quantification_unit
+      - uns/reference_version
+      order: Input object/feature order unless ranked; rank ascending with stable
+        ID tie break
+      missing: No silently dropped objects; unavailable statistics nullable only with
+        test_status
+      units: See profile scope and docs/output-semantics.md
+  boundary: Explicit barcode UMI layout, whitelist, deduplication; not bulk quantification
+  lifecycle: draft
+  has_content_validators: false
+- contract_id: feature_selection/atac_frequency@1.0.0
+  spec: task_specs/feature_selection/atac_frequency/spec.json
+  domains:
+  - scatac
+  inputs:
+  - role: matrix
+    type: atac_count_matrix
+    cardinality: 1
+    required: true
+    identity: Explicit unique obs/feature IDs or typed table IDs; preserve declared
+      order
+  outputs:
+    core:
+      semantic_type: selected_features
+      format: tsv
+      fields:
+      - feature_id
+      - score
+      - rank
+      - selected
+      order: Input object/feature order unless ranked; rank ascending with stable
+        ID tie break
+      missing: No silently dropped objects; unavailable statistics nullable only with
+        test_status
+      units: See profile scope and docs/output-semantics.md
+  boundary: Region detection frequency; not RNA HVG
+  lifecycle: draft
+  has_content_validators: false
+- contract_id: feature_selection/rna_log_hvg@1.0.0
+  spec: task_specs/feature_selection/rna_log_hvg/spec.json
+  domains:
+  - scrna
+  inputs:
+  - role: matrix
+    type: rna_log_matrix
+    cardinality: 1
+    required: true
+    identity: Explicit unique obs/feature IDs or typed table IDs; preserve declared
+      order
+  outputs:
+    core:
+      semantic_type: selected_features
+      format: tsv
+      fields:
+      - feature_id
+      - score
+      - rank
+      - selected
+      order: Input object/feature order unless ranked; rank ascending with stable
+        ID tie break
+      missing: No silently dropped objects; unavailable statistics nullable only with
+        test_status
+      units: See profile scope and docs/output-semantics.md
+  boundary: RNA variance-based variable genes; excludes ATAC region frequency selection
+  lifecycle: draft
+  has_content_validators: true
+- contract_id: functional_enrichment/overrepresentation@1.0.0
+  spec: task_specs/functional_enrichment/overrepresentation/spec.json
+  domains:
+  - scrna
+  - bulk_rna
+  inputs:
+  - role: genes
+    type: gene_features
+    cardinality: 1
+    required: true
+    identity: Explicit unique obs/feature IDs or typed table IDs; preserve declared
+      order
+  - role: background
+    type: gene_features
+    cardinality: 1
+    required: true
+    identity: Explicit unique obs/feature IDs or typed table IDs; preserve declared
+      order
+  - role: gene_sets
+    type: gene_sets
+    cardinality: 1
+    required: true
+    identity: Explicit unique obs/feature IDs or typed table IDs; preserve declared
+      order
+  outputs:
+    core:
+      semantic_type: enrichment
+      format: tsv
+      fields:
+      - term
+      - overlap
+      - set_size
+      - pvalue
+      - padj
+      - genes
+      order: Input object/feature order unless ranked; rank ascending with stable
+        ID tie break
+      missing: No silently dropped objects; unavailable statistics nullable only with
+        test_status
+      units: See profile scope and docs/output-semantics.md
+  boundary: ORA target subset of explicit measured universe; hypergeometric upper
+    tail; BH over tested nonempty terms
+  lifecycle: draft
+  has_content_validators: true
+- contract_id: functional_enrichment/ranked_list@1.0.0
+  spec: task_specs/functional_enrichment/ranked_list/spec.json
+  domains:
+  - scrna
+  - bulk_rna
+  inputs:
+  - role: ranking
+    type: ranked_genes
+    cardinality: 1
+    required: true
+    identity: Explicit unique obs/feature IDs or typed table IDs; preserve declared
+      order
+  - role: gene_sets
+    type: gene_sets
+    cardinality: 1
+    required: true
+    identity: Explicit unique obs/feature IDs or typed table IDs; preserve declared
+      order
+  outputs:
+    core:
+      semantic_type: enrichment
+      format: tsv
+      fields:
+      - term
+      - overlap
+      - set_size
+      - pvalue
+      - padj
+      - genes
+      order: Input object/feature order unless ranked; rank ascending with stable
+        ID tie break
+      missing: No silently dropped objects; unavailable statistics nullable only with
+        test_status
+      units: See profile scope and docs/output-semantics.md
+  boundary: Complete signed ranked universe required; significant subset is not a
+    ranked universe
+  lifecycle: draft
+  has_content_validators: false
+- contract_id: gene_activity_estimation/region_gene_sum@1.0.0
+  spec: task_specs/gene_activity_estimation/region_gene_sum/spec.json
+  domains:
+  - scatac
+  - bulk_atac
+  inputs:
+  - role: matrix
+    type: atac_count_matrix
+    cardinality: 1
+    required: true
+    identity: Explicit unique obs/feature IDs or typed table IDs; preserve declared
+      order
+  - role: annotation
+    type: gene_annotation
+    cardinality: 1
+    required: true
+    identity: Explicit unique obs/feature IDs or typed table IDs; preserve declared
+      order
+  - role: links
+    type: region_gene_map
+    cardinality: 1
+    required: true
+    identity: Explicit unique obs/feature IDs or typed table IDs; preserve declared
+      order
+  outputs:
+    core:
+      semantic_type: gene_activity
+      format: h5ad
+      fields:
+      - obs_names
+      - var_names
+      - X
+      - uns/semantic_type
+      - uns/region_gene_rule
+      order: Input object/feature order unless ranked; rank ascending with stable
+        ID tie break
+      missing: No silently dropped objects; unavailable statistics nullable only with
+        test_status
+      units: See profile scope and docs/output-semantics.md
+  boundary: Accessibility proxy with explicit region-gene weights; never measured
+    RNA
+  lifecycle: draft
+  has_content_validators: false
+- contract_id: gene_set_scoring/expression_scores@1.0.0
+  spec: task_specs/gene_set_scoring/expression_scores/spec.json
+  domains:
+  - scrna
+  - bulk_rna
+  inputs:
+  - role: matrix
+    type: rna_log_matrix
+    cardinality: 1
+    required: true
+    identity: Explicit unique obs/feature IDs or typed table IDs; preserve declared
+      order
+  - role: gene_sets
+    type: gene_sets
+    cardinality: 1
+    required: true
+    identity: Explicit unique obs/feature IDs or typed table IDs; preserve declared
+      order
+  outputs:
+    core:
+      semantic_type: gene_set_scores
+      format: h5ad
+      fields:
+      - obs_names
+      - var_names
+      - X
+      - uns/score_kind
+      - uns/gene_set_version
+      order: Input object/feature order unless ranked; rank ascending with stable
+        ID tie break
+      missing: No silently dropped objects; unavailable statistics nullable only with
+        test_status
+      units: See profile scope and docs/output-semantics.md
+  boundary: Per-object expression score, no enrichment p-value or significance interpretation
+  lifecycle: draft
+  has_content_validators: false
+- contract_id: grn_inference/expression_tf_targets@1.0.0
+  spec: task_specs/grn_inference/expression_tf_targets/spec.json
+  domains:
+  - scrna
+  - bulk_rna
+  inputs:
+  - role: matrix
+    type: rna_log_matrix
+    cardinality: 1
+    required: true
+    identity: Explicit unique obs/feature IDs or typed table IDs; preserve declared
+      order
+  - role: tfs
+    type: gene_features
+    cardinality: 1
+    required: true
+    identity: Explicit unique obs/feature IDs or typed table IDs; preserve declared
+      order
+  outputs:
+    core:
+      semantic_type: network
+      format: tsv
+      fields:
+      - tf_id
+      - target_id
+      - score
+      - score_kind
+      - rank
+      - effect_sign
+      order: Input object/feature order unless ranked; rank ascending with stable
+        ID tie break
+      missing: No silently dropped objects; unavailable statistics nullable only with
+        test_status
+      units: See profile scope and docs/output-semantics.md
+  boundary: TF-target association scores and rank; no invented direction sign or causal
+    claim; no ATAC requirement
+  lifecycle: draft
+  has_content_validators: true
+- contract_id: grn_inference/rna_atac_motif@1.0.0
+  spec: task_specs/grn_inference/rna_atac_motif/spec.json
+  domains:
+  - rna_atac
+  inputs:
+  - role: rna
+    type: rna_log_matrix
+    cardinality: 1
+    required: true
+    identity: Explicit unique obs/feature IDs or typed table IDs; preserve declared
+      order
+  - role: atac
+    type: atac_count_matrix
+    cardinality: 1
+    required: true
+    identity: Explicit unique obs/feature IDs or typed table IDs; preserve declared
+      order
+  - role: motifs
+    type: motif_matches
+    cardinality: 1
+    required: true
+    identity: Explicit unique obs/feature IDs or typed table IDs; preserve declared
+      order
+  - role: tfs
+    type: gene_features
+    cardinality: 1
+    required: true
+    identity: Explicit unique obs/feature IDs or typed table IDs; preserve declared
+      order
+  - role: pairs
+    type: paired_modalities
+    cardinality: 1
+    required: true
+    identity: Explicit unique obs/feature IDs or typed table IDs; preserve declared
+      order
+  outputs:
+    core:
+      semantic_type: network
+      format: tsv
+      fields:
+      - tf_id
+      - target_id
+      - score
+      - score_kind
+      - rank
+      - effect_sign
+      order: Input object/feature order unless ranked; rank ascending with stable
+        ID tie break
+      missing: No silently dropped objects; unavailable statistics nullable only with
+        test_status
+      units: See profile scope and docs/output-semantics.md
+  boundary: Requires explicit RNA ATAC mapping and versioned motif prior
+  lifecycle: draft
+  has_content_validators: false
+- contract_id: marker_detection/rna_group_markers@1.0.0
+  spec: task_specs/marker_detection/rna_group_markers/spec.json
+  domains:
+  - scrna
+  inputs:
+  - role: matrix
+    type: rna_log_matrix
+    cardinality: 1
+    required: true
+    identity: Explicit unique obs/feature IDs or typed table IDs; preserve declared
+      order
+  outputs:
+    core:
+      semantic_type: markers
+      format: tsv
+      fields:
+      - group
+      - reference_group
+      - feature_id
+      - rank
+      - score
+      - score_kind
+      - pvalue
+      - padj
+      order: Input object/feature order unless ranked; rank ascending with stable
+        ID tie break
+      missing: No silently dropped objects; unavailable statistics nullable only with
+        test_status
+      units: See profile scope and docs/output-semantics.md
+  boundary: Group-vs-rest cell ranking; obs.group required; not biological-replicate
+    condition inference
+  lifecycle: draft
+  has_content_validators: false
+- contract_id: modality_matching/unpaired_matching@1.0.0
+  spec: task_specs/modality_matching/unpaired_matching/spec.json
+  domains:
+  - rna_atac
+  inputs:
+  - role: rna
+    type: rna_log_matrix
+    cardinality: 1
+    required: true
+    identity: Explicit unique obs/feature IDs or typed table IDs; preserve declared
+      order
+  - role: atac
+    type: atac_count_matrix
+    cardinality: 1
+    required: true
+    identity: Explicit unique obs/feature IDs or typed table IDs; preserve declared
+      order
+  outputs:
+    core:
+      semantic_type: inferred_matches
+      format: tsv
+      fields:
+      - rna_id
+      - atac_id
+      - weight
+      - score_kind
+      - pairing_evidence
+      order: Input object/feature order unless ranked; rank ascending with stable
+        ID tie break
+      missing: No silently dropped objects; unavailable statistics nullable only with
+        test_status
+      units: See profile scope and docs/output-semantics.md
+  boundary: Predicted match weights are algorithmic hypotheses, never measured pairing
+  lifecycle: draft
+  has_content_validators: false
+- contract_id: modality_prediction/atac_to_rna_inference@1.0.0
+  spec: task_specs/modality_prediction/atac_to_rna_inference/spec.json
+  domains:
+  - rna_atac
+  inputs:
+  - role: source
+    type: atac_count_matrix
+    cardinality: 1
+    required: true
+    identity: Explicit unique obs/feature IDs or typed table IDs; preserve declared
+      order
+  - role: model
+    type: model_bundle
+    cardinality: 1
+    required: true
+    identity: Explicit unique obs/feature IDs or typed table IDs; preserve declared
+      order
+  - role: targets
+    type: gene_features
+    cardinality: 1
+    required: true
+    identity: Explicit unique obs/feature IDs or typed table IDs; preserve declared
+      order
+  outputs:
+    core:
+      semantic_type: predicted_rna
+      format: h5ad
+      fields:
+      - obs_names
+      - var_names
+      - X
+      - uns/target_scale
+      - uns/model_sha256
+      - uns/estimate_type
+      order: Input object/feature order unless ranked; rank ascending with stable
+        ID tie break
+      missing: No silently dropped objects; unavailable statistics nullable only with
+        test_status
+      units: See profile scope and docs/output-semantics.md
+  boundary: Frozen compatible model; predicted expression, not observed RNA; training
+    separate
+  lifecycle: draft
+  has_content_validators: false
+- contract_id: modality_prediction/atac_to_rna_training@1.0.0
+  spec: task_specs/modality_prediction/atac_to_rna_training/spec.json
+  domains:
+  - rna_atac
+  inputs:
+  - role: rna
+    type: rna_count_matrix
+    cardinality: 1
+    required: true
+    identity: Explicit unique obs/feature IDs or typed table IDs; preserve declared
+      order
+  - role: atac
+    type: atac_count_matrix
+    cardinality: 1
+    required: true
+    identity: Explicit unique obs/feature IDs or typed table IDs; preserve declared
+      order
+  - role: pairs
+    type: paired_modalities
+    cardinality: 1
+    required: true
+    identity: Explicit unique obs/feature IDs or typed table IDs; preserve declared
+      order
+  outputs:
+    core:
+      semantic_type: trained_model
+      format: json
+      fields:
+      - model_path
+      - sha256
+      - source_modality
+      - target_modality
+      - feature_ids
+      - training_split
+      - model_version
+      order: Input object/feature order unless ranked; rank ascending with stable
+        ID tie break
+      missing: No silently dropped objects; unavailable statistics nullable only with
+        test_status
+      units: See profile scope and docs/output-semantics.md
+  boundary: Fit on declared training split; model training separate from inference
+  lifecycle: draft
+  has_content_validators: false
+- contract_id: motif_activity/bias_corrected_deviation@1.0.0
+  spec: task_specs/motif_activity/bias_corrected_deviation/spec.json
+  domains:
+  - scatac
+  - bulk_atac
+  inputs:
+  - role: matrix
+    type: atac_count_matrix
+    cardinality: 1
+    required: true
+    identity: Explicit unique obs/feature IDs or typed table IDs; preserve declared
+      order
+  - role: matches
+    type: motif_matches
+    cardinality: 1
+    required: true
+    identity: Explicit unique obs/feature IDs or typed table IDs; preserve declared
+      order
+  - role: background
+    type: background_regions
+    cardinality: 1
+    required: true
+    identity: Explicit unique obs/feature IDs or typed table IDs; preserve declared
+      order
+  outputs:
+    core:
+      semantic_type: motif_deviations
+      format: h5ad
+      fields:
+      - obs_names
+      - var_names
+      - X
+      - uns/score_kind
+      - uns/motif_version
+      order: Input object/feature order unless ranked; rank ascending with stable
+        ID tie break
+      missing: No silently dropped objects; unavailable statistics nullable only with
+        test_status
+      units: See profile scope and docs/output-semantics.md
+  boundary: Bias-corrected deviations; not TF abundance or proven TF binding
+  lifecycle: draft
+  has_content_validators: false
+- contract_id: motif_enrichment/target_background_regions@1.0.0
+  spec: task_specs/motif_enrichment/target_background_regions/spec.json
+  domains:
+  - scatac
+  - bulk_atac
+  inputs:
+  - role: targets
+    type: genomic_intervals
+    cardinality: 1
+    required: true
+    identity: Explicit unique obs/feature IDs or typed table IDs; preserve declared
+      order
+  - role: background
+    type: genomic_intervals
+    cardinality: 1
+    required: true
+    identity: Explicit unique obs/feature IDs or typed table IDs; preserve declared
+      order
+  - role: reference
+    type: reference_sequence
+    cardinality: 1
+    required: true
+    identity: Explicit unique obs/feature IDs or typed table IDs; preserve declared
+      order
+  - role: motifs
+    type: motif_library
+    cardinality: 1
+    required: true
+    identity: Explicit unique obs/feature IDs or typed table IDs; preserve declared
+      order
+  outputs:
+    core:
+      semantic_type: motif_enrichment
+      format: tsv
+      fields:
+      - motif_id
+      - target_hits
+      - background_hits
+      - effect
+      - pvalue
+      - padj
+      - background_policy
+      order: Input object/feature order unless ranked; rank ascending with stable
+        ID tie break
+      missing: No silently dropped objects; unavailable statistics nullable only with
+        test_status
+      units: See profile scope and docs/output-semantics.md
+  boundary: Explicit GC/length background policy; same genome assembly and motif version
+  lifecycle: draft
+  has_content_validators: false
+- contract_id: multimodal_integration/paired_rna_atac@1.0.0
+  spec: task_specs/multimodal_integration/paired_rna_atac/spec.json
+  domains:
+  - rna_atac
+  inputs:
+  - role: rna
+    type: rna_count_matrix
+    cardinality: 1
+    required: true
+    identity: Explicit unique obs/feature IDs or typed table IDs; preserve declared
+      order
+  - role: atac
+    type: atac_count_matrix
+    cardinality: 1
+    required: true
+    identity: Explicit unique obs/feature IDs or typed table IDs; preserve declared
+      order
+  - role: pairs
+    type: paired_modalities
+    cardinality: 1
+    required: true
+    identity: Explicit unique obs/feature IDs or typed table IDs; preserve declared
+      order
+  outputs:
+    core:
+      semantic_type: joint_embedding
+      format: h5ad
+      fields:
+      - obs_names
+      - X
+      - obs/rna_id
+      - obs/atac_id
+      order: Input object/feature order unless ranked; rank ascending with stable
+        ID tie break
+      missing: No silently dropped objects; unavailable statistics nullable only with
+        test_status
+      units: See profile scope and docs/output-semantics.md
+  boundary: Complete explicit one-to-one observed mapping; user declaration distinguished
+    from independently checked provenance
+  lifecycle: draft
+  has_content_validators: true
+- contract_id: multimodal_integration/partially_paired_rna_atac@1.0.0
+  spec: task_specs/multimodal_integration/partially_paired_rna_atac/spec.json
+  domains:
+  - rna_atac
+  inputs:
+  - role: rna
+    type: rna_count_matrix
+    cardinality: 1
+    required: true
+    identity: Explicit unique obs/feature IDs or typed table IDs; preserve declared
+      order
+  - role: atac
+    type: atac_count_matrix
+    cardinality: 1
+    required: true
+    identity: Explicit unique obs/feature IDs or typed table IDs; preserve declared
+      order
+  - role: pairs
+    type: paired_modalities
+    cardinality: 1
+    required: true
+    identity: Explicit unique obs/feature IDs or typed table IDs; preserve declared
+      order
+  outputs:
+    core:
+      semantic_type: joint_embedding
+      format: h5ad
+      fields:
+      - obs_names
+      - X
+      - obs/rna_id
+      - obs/atac_id
+      order: Input object/feature order unless ranked; rank ascending with stable
+        ID tie break
+      missing: No silently dropped objects; unavailable statistics nullable only with
+        test_status
+      units: See profile scope and docs/output-semantics.md
+  boundary: Explicit observed subset plus unmatched IDs; do not complete missing pairs
+    by row position
+  lifecycle: draft
+  has_content_validators: false
+- contract_id: multimodal_integration/unpaired_rna_atac@1.0.0
+  spec: task_specs/multimodal_integration/unpaired_rna_atac/spec.json
+  domains:
+  - rna_atac
+  inputs:
+  - role: rna
+    type: rna_count_matrix
+    cardinality: 1
+    required: true
+    identity: Explicit unique obs/feature IDs or typed table IDs; preserve declared
+      order
+  - role: atac
+    type: atac_count_matrix
+    cardinality: 1
+    required: true
+    identity: Explicit unique obs/feature IDs or typed table IDs; preserve declared
+      order
+  outputs:
+    core:
+      semantic_type: joint_embedding
+      format: h5ad
+      fields:
+      - obs_names
+      - X
+      - obs/rna_id
+      - obs/atac_id
+      order: Input object/feature order unless ranked; rank ascending with stable
+        ID tie break
+      missing: No silently dropped objects; unavailable statistics nullable only with
+        test_status
+      units: See profile scope and docs/output-semantics.md
+  boundary: No observed pairing; retain modality and source identity
+  lifecycle: draft
+  has_content_validators: false
+- contract_id: peak_calling/bulk_paired_alignment@1.0.0
+  spec: task_specs/peak_calling/bulk_paired_alignment/spec.json
+  domains:
+  - bulk_atac
+  inputs:
+  - role: alignment
+    type: alignment
+    cardinality: 1
+    required: true
+    identity: Explicit unique obs/feature IDs or typed table IDs; preserve declared
+      order
+  - role: samples
+    type: sample_metadata
+    cardinality: 1
+    required: true
+    identity: Explicit unique obs/feature IDs or typed table IDs; preserve declared
+      order
+  outputs:
+    core:
+      semantic_type: peaks
+      format: bed
+      fields:
+      - chrom
+      - start
+      - end
+      - peak_id
+      - score
+      - sample_id
+      order: Input object/feature order unless ranked; rank ascending with stable
+        ID tie break
+      missing: No silently dropped objects; unavailable statistics nullable only with
+        test_status
+      units: See profile scope and docs/output-semantics.md
+  boundary: Paired-end ATAC BAM, per biological sample peak calling; not consensus
+    peak merging
+  lifecycle: draft
+  has_content_validators: false
+- contract_id: peak_gene_linking/paired_correlation@1.0.0
+  spec: task_specs/peak_gene_linking/paired_correlation/spec.json
+  domains:
+  - rna_atac
+  inputs:
+  - role: rna
+    type: rna_log_matrix
+    cardinality: 1
+    required: true
+    identity: Explicit unique obs/feature IDs or typed table IDs; preserve declared
+      order
+  - role: atac
+    type: atac_count_matrix
+    cardinality: 1
+    required: true
+    identity: Explicit unique obs/feature IDs or typed table IDs; preserve declared
+      order
+  - role: pairs
+    type: paired_modalities
+    cardinality: 1
+    required: true
+    identity: Explicit unique obs/feature IDs or typed table IDs; preserve declared
+      order
+  - role: annotation
+    type: gene_annotation
+    cardinality: 1
+    required: true
+    identity: Explicit unique obs/feature IDs or typed table IDs; preserve declared
+      order
+  outputs:
+    core:
+      semantic_type: peak_gene_links
+      format: tsv
+      fields:
+      - region_id
+      - gene_id
+      - distance_bp
+      - score
+      - score_kind
+      - pvalue
+      - padj
+      - evidence_kind
+      order: Input object/feature order unless ranked; rank ascending with stable
+        ID tie break
+      missing: No silently dropped objects; unavailable statistics nullable only with
+        test_status
+      units: See profile scope and docs/output-semantics.md
+  boundary: Paired observed cells; association is not causality; genomic distance
+    declared
+  lifecycle: draft
+  has_content_validators: false
+- contract_id: peak_set_construction/interval_union@1.0.0
+  spec: task_specs/peak_set_construction/interval_union/spec.json
+  domains:
+  - scatac
+  - bulk_atac
+  inputs:
+  - role: peaks
+    type: genomic_intervals
+    cardinality: 1
+    required: true
+    identity: Explicit unique obs/feature IDs or typed table IDs; preserve declared
+      order
+  outputs:
+    core:
+      semantic_type: regions
+      format: bed
+      fields:
+      - chrom
+      - start
+      - end
+      - region_id
+      - source_ids
+      order: Input object/feature order unless ranked; rank ascending with stable
+        ID tie break
+      missing: No silently dropped objects; unavailable statistics nullable only with
+        test_status
+      units: See profile scope and docs/output-semantics.md
+  boundary: Union overlapping intervals on one assembly; preserve contributing peak
+    IDs; not peak calling
+  lifecycle: draft
+  has_content_validators: true
+- contract_id: pseudobulk_aggregation/rna_counts@1.0.0
+  spec: task_specs/pseudobulk_aggregation/rna_counts/spec.json
+  domains:
+  - scrna
+  inputs:
+  - role: matrix
+    type: rna_count_matrix
+    cardinality: 1
+    required: true
+    identity: Explicit unique obs/feature IDs or typed table IDs; preserve declared
+      order
+  outputs:
+    core:
+      semantic_type: pseudobulk_counts
+      format: h5ad
+      fields:
+      - obs_names
+      - var_names
+      - layers/counts
+      - obs/n_cells
+      - obs/sample_id
+      - obs/donor_id
+      - obs/condition
+      - obs/cell_type
+      - uns/source_mapping
+      order: Input object/feature order unless ranked; rank ascending with stable
+        ID tie break
+      missing: No silently dropped objects; unavailable statistics nullable only with
+        test_status
+      units: See profile scope and docs/output-semantics.md
+  boundary: Sum raw counts by sample_id and cell_type; donor and condition retained;
+    no log sums or pseudoreplication
+  lifecycle: draft
+  has_content_validators: true
+- contract_id: read_preprocess/rna_paired_fastq@1.0.0
+  spec: task_specs/read_preprocess/rna_paired_fastq/spec.json
+  domains:
+  - scrna
+  - bulk_rna
+  inputs:
+  - role: reads
+    type: paired_fastq
+    cardinality: 1
+    required: true
+    identity: Explicit unique obs/feature IDs or typed table IDs; preserve declared
+      order
+  - role: samples
+    type: sample_metadata
+    cardinality: 1
+    required: true
+    identity: Explicit unique obs/feature IDs or typed table IDs; preserve declared
+      order
+  outputs:
+    core:
+      semantic_type: trimmed_reads
+      format: tsv
+      fields:
+      - sample_id
+      - read1_path
+      - read2_path
+      - retained_pairs
+      - discarded_pairs
+      - barcode_umi_policy
+      order: Input object/feature order unless ranked; rank ascending with stable
+        ID tie break
+      missing: No silently dropped objects; unavailable statistics nullable only with
+        test_status
+      units: See profile scope and docs/output-semantics.md
+  boundary: Retain declared UMI/barcode segments and read pairing; no alignment
+  lifecycle: draft
+  has_content_validators: false
+- contract_id: read_qc/rna_paired_fastq@1.0.0
+  spec: task_specs/read_qc/rna_paired_fastq/spec.json
+  domains:
+  - scrna
+  - scatac
+  - bulk_rna
+  - bulk_atac
+  inputs:
+  - role: reads
+    type: paired_fastq
+    cardinality: 1
+    required: true
+    identity: Explicit unique obs/feature IDs or typed table IDs; preserve declared
+      order
+  - role: samples
+    type: sample_metadata
+    cardinality: 1
+    required: true
+    identity: Explicit unique obs/feature IDs or typed table IDs; preserve declared
+      order
+  outputs:
+    core:
+      semantic_type: sample_quality
+      format: tsv
+      fields:
+      - sample_id
+      - read_id
+      - n_reads
+      - mean_quality
+      - gc_fraction
+      - adapter_fraction
+      - report_path
+      order: Input object/feature order unless ranked; rank ascending with stable
+        ID tie break
+      missing: No silently dropped objects; unavailable statistics nullable only with
+        test_status
+      units: See profile scope and docs/output-semantics.md
+  boundary: RNA paired reads; barcode read structures explicit; ATAC needs separate
+    profile
+  lifecycle: draft
+  has_content_validators: false
+- contract_id: region_quantification/bulk_fragment_counts@1.0.0
+  spec: task_specs/region_quantification/bulk_fragment_counts/spec.json
+  domains:
+  - bulk_atac
+  inputs:
+  - role: fragments
+    type: atac_fragments
+    cardinality: 1
+    required: true
+    identity: Explicit unique obs/feature IDs or typed table IDs; preserve declared
+      order
+  - role: regions
+    type: genomic_intervals
+    cardinality: 1
+    required: true
+    identity: Explicit unique obs/feature IDs or typed table IDs; preserve declared
+      order
+  - role: cells
+    type: sample_metadata
+    cardinality: 1
+    required: true
+    identity: Explicit unique obs/feature IDs or typed table IDs; preserve declared
+      order
+  outputs:
+    core:
+      semantic_type: region_counts
+      format: h5ad
+      fields:
+      - obs_names
+      - var_names
+      - layers/counts
+      order: Input object/feature order unless ranked; rank ascending with stable
+        ID tie break
+      missing: No silently dropped objects; unavailable statistics nullable only with
+        test_status
+      units: See profile scope and docs/output-semantics.md
+  boundary: Barcode field represents sample identity; fragment counts on fixed regions
+  lifecycle: draft
+  has_content_validators: false
+- contract_id: region_quantification/scatac_binary@1.0.0
+  spec: task_specs/region_quantification/scatac_binary/spec.json
+  domains:
+  - scatac
+  inputs:
+  - role: fragments
+    type: atac_fragments
+    cardinality: 1
+    required: true
+    identity: Explicit unique obs/feature IDs or typed table IDs; preserve declared
+      order
+  - role: regions
+    type: genomic_intervals
+    cardinality: 1
+    required: true
+    identity: Explicit unique obs/feature IDs or typed table IDs; preserve declared
+      order
+  - role: cells
+    type: cell_metadata
+    cardinality: 1
+    required: true
+    identity: Explicit unique obs/feature IDs or typed table IDs; preserve declared
+      order
+  outputs:
+    core:
+      semantic_type: region_counts
+      format: h5ad
+      fields:
+      - obs_names
+      - var_names
+      - layers/counts
+      order: Input object/feature order unless ranked; rank ascending with stable
+        ID tie break
+      missing: No silently dropped objects; unavailable statistics nullable only with
+        test_status
+      units: See profile scope and docs/output-semantics.md
+  boundary: Presence absence per cell region; no depth count interpretation
+  lifecycle: draft
+  has_content_validators: false
+- contract_id: region_quantification/scatac_fragment_counts@1.0.0
+  spec: task_specs/region_quantification/scatac_fragment_counts/spec.json
+  domains:
+  - scatac
+  inputs:
+  - role: fragments
+    type: atac_fragments
+    cardinality: 1
+    required: true
+    identity: Explicit unique obs/feature IDs or typed table IDs; preserve declared
+      order
+  - role: regions
+    type: genomic_intervals
+    cardinality: 1
+    required: true
+    identity: Explicit unique obs/feature IDs or typed table IDs; preserve declared
+      order
+  - role: cells
+    type: cell_metadata
+    cardinality: 1
+    required: true
+    identity: Explicit unique obs/feature IDs or typed table IDs; preserve declared
+      order
+  outputs:
+    core:
+      semantic_type: region_counts
+      format: h5ad
+      fields:
+      - obs_names
+      - var_names
+      - layers/counts
+      order: Input object/feature order unless ranked; rank ascending with stable
+        ID tie break
+      missing: No silently dropped objects; unavailable statistics nullable only with
+        test_status
+      units: See profile scope and docs/output-semantics.md
+  boundary: One deduplicated fragment overlapping each fixed region counts once; multi-region
+    overlaps allowed
+  lifecycle: draft
+  has_content_validators: true
+- contract_id: region_quantification/scatac_insertions@1.0.0
+  spec: task_specs/region_quantification/scatac_insertions/spec.json
+  domains:
+  - scatac
+  inputs:
+  - role: fragments
+    type: atac_fragments
+    cardinality: 1
+    required: true
+    identity: Explicit unique obs/feature IDs or typed table IDs; preserve declared
+      order
+  - role: regions
+    type: genomic_intervals
+    cardinality: 1
+    required: true
+    identity: Explicit unique obs/feature IDs or typed table IDs; preserve declared
+      order
+  - role: cells
+    type: cell_metadata
+    cardinality: 1
+    required: true
+    identity: Explicit unique obs/feature IDs or typed table IDs; preserve declared
+      order
+  outputs:
+    core:
+      semantic_type: region_counts
+      format: h5ad
+      fields:
+      - obs_names
+      - var_names
+      - layers/counts
+      order: Input object/feature order unless ranked; rank ascending with stable
+        ID tie break
+      missing: No silently dropped objects; unavailable statistics nullable only with
+        test_status
+      units: See profile scope and docs/output-semantics.md
+  boundary: Two Tn5 insertion endpoints; apply shift only if not already applied
+  lifecycle: draft
+  has_content_validators: false
+- contract_id: regulon_activity/expression_regulon_scores@1.0.0
+  spec: task_specs/regulon_activity/expression_regulon_scores/spec.json
+  domains:
+  - scrna
+  - bulk_rna
+  inputs:
+  - role: matrix
+    type: rna_log_matrix
+    cardinality: 1
+    required: true
+    identity: Explicit unique obs/feature IDs or typed table IDs; preserve declared
+      order
+  - role: regulons
+    type: gene_sets
+    cardinality: 1
+    required: true
+    identity: Explicit unique obs/feature IDs or typed table IDs; preserve declared
+      order
+  outputs:
+    core:
+      semantic_type: regulon_scores
+      format: h5ad
+      fields:
+      - obs_names
+      - var_names
+      - X
+      - uns/score_kind
+      - uns/regulon_version
+      order: Input object/feature order unless ranked; rank ascending with stable
+        ID tie break
+      missing: No silently dropped objects; unavailable statistics nullable only with
+        test_status
+      units: See profile scope and docs/output-semantics.md
+  boundary: Given regulons; not de novo regulatory network inference
+  lifecycle: draft
+  has_content_validators: false
+- contract_id: rna_velocity/spliced_unspliced@1.0.0
+  spec: task_specs/rna_velocity/spliced_unspliced/spec.json
+  domains:
+  - scrna
+  inputs:
+  - role: spliced
+    type: spliced_counts
+    cardinality: 1
+    required: true
+    identity: Explicit unique obs/feature IDs or typed table IDs; preserve declared
+      order
+  - role: unspliced
+    type: unspliced_counts
+    cardinality: 1
+    required: true
+    identity: Explicit unique obs/feature IDs or typed table IDs; preserve declared
+      order
+  outputs:
+    core:
+      semantic_type: velocity
+      format: h5ad
+      fields:
+      - obs_names
+      - var_names
+      - layers/velocity
+      - obsp/transitions
+      - uns/model
+      - uns/source_layers
+      order: Input object/feature order unless ranked; rank ascending with stable
+        ID tie break
+      missing: No silently dropped objects; unavailable statistics nullable only with
+        test_status
+      units: See profile scope and docs/output-semantics.md
+  boundary: Measured layers with shared IDs and count provenance; no inference from
+    total RNA alone
+  lifecycle: draft
+  has_content_validators: false
+- contract_id: sequence_alignment/atac_paired@1.0.0
+  spec: task_specs/sequence_alignment/atac_paired/spec.json
+  domains:
+  - scatac
+  - bulk_atac
+  inputs:
+  - role: reads
+    type: paired_fastq
+    cardinality: 1
+    required: true
+    identity: Explicit unique obs/feature IDs or typed table IDs; preserve declared
+      order
+  - role: reference
+    type: reference_sequence
+    cardinality: 1
+    required: true
+    identity: Explicit unique obs/feature IDs or typed table IDs; preserve declared
+      order
+  outputs:
+    core:
+      semantic_type: alignments
+      format: tsv
+      fields:
+      - sample_id
+      - alignment_path
+      - index_path
+      - assembly
+      - mapped_reads
+      - total_reads
+      - splice_aware
+      order: Input object/feature order unless ranked; rank ascending with stable
+        ID tie break
+      missing: No silently dropped objects; unavailable statistics nullable only with
+        test_status
+      units: See profile scope and docs/output-semantics.md
+  boundary: Unspliced paired-end genomic alignment; preserve barcode tags
+  lifecycle: draft
+  has_content_validators: false
+- contract_id: sequence_alignment/rna_spliced@1.0.0
+  spec: task_specs/sequence_alignment/rna_spliced/spec.json
+  domains:
+  - scrna
+  - bulk_rna
+  inputs:
+  - role: reads
+    type: paired_fastq
+    cardinality: 1
+    required: true
+    identity: Explicit unique obs/feature IDs or typed table IDs; preserve declared
+      order
+  - role: reference
+    type: reference_sequence
+    cardinality: 1
+    required: true
+    identity: Explicit unique obs/feature IDs or typed table IDs; preserve declared
+      order
+  - role: annotation
+    type: gene_annotation
+    cardinality: 1
+    required: true
+    identity: Explicit unique obs/feature IDs or typed table IDs; preserve declared
+      order
+  outputs:
+    core:
+      semantic_type: alignments
+      format: tsv
+      fields:
+      - sample_id
+      - alignment_path
+      - index_path
+      - assembly
+      - mapped_reads
+      - total_reads
+      - splice_aware
+      order: Input object/feature order unless ranked; rank ascending with stable
+        ID tie break
+      missing: No silently dropped objects; unavailable statistics nullable only with
+        test_status
+      units: See profile scope and docs/output-semantics.md
+  boundary: Splice-aware RNA alignment; ATAC alignment is a different profile
+  lifecycle: draft
+  has_content_validators: false
+- contract_id: trajectory_inference/rooted_embedding@1.0.0
+  spec: task_specs/trajectory_inference/rooted_embedding/spec.json
+  domains:
+  - scrna
+  - scatac
+  inputs:
+  - role: matrix
+    type: embedding
+    cardinality: 1
+    required: true
+    identity: Explicit unique obs/feature IDs or typed table IDs; preserve declared
+      order
+  - role: root
+    type: object_ids
+    cardinality: 1
+    required: true
+    identity: Explicit unique obs/feature IDs or typed table IDs; preserve declared
+      order
+  outputs:
+    core:
+      semantic_type: trajectory
+      format: tsv
+      fields:
+      - object_id
+      - pseudotime
+      - branch
+      - root_id
+      - trajectory_graph_path
+      order: Input object/feature order unless ranked; rank ascending with stable
+        ID tie break
+      missing: No silently dropped objects; unavailable statistics nullable only with
+        test_status
+      units: See profile scope and docs/output-semantics.md
+  boundary: Specified root and embedding; pseudotime is dimensionless, not chronological
+    age
+  lifecycle: draft
+  has_content_validators: false
+- contract_id: gene_identifier_mapping/bijective_counts@0.1.0
+  spec: extensions/gene_identifier_mapping/bijective_counts/spec.json
+  domains:
+  - scrna
+  inputs:
+  - role: matrix
+    type: rna_count_matrix
+    cardinality: 1
+    required: true
+    identity: Explicit cells by genes, selected raw count layer
+  - role: mapping
+    type: gene_id_mapping
+    cardinality: 1
+    required: true
+    identity: TSV source_id,target_id; unique nonempty source and target IDs; complete
+      source gene set
+  outputs:
+    core:
+      format: h5ad
+      semantic_type: mapped_rna_counts
+      fields:
+      - X
+      - layers/counts
+      - obs_names
+      - var_names
+      - var/source_feature_id
+      - uns/mapping
+      order: Cells and features retain original order; only feature names change
+      units: Nonnegative integer molecules; values exactly preserved
+      missing: No loss or null IDs permitted
+  boundary: Measured raw RNA counts, cell observations, one-to-one feature namespace
+    mapping
+  lifecycle: draft
+  has_content_validators: true
+- contract_id: trajectory_inference/rna_counts_unrooted@0.1.0
+  spec: extensions/trajectory_inference/rna_counts_unrooted/spec.json
+  domains:
+  - scrna
+  inputs:
+  - role: matrix
+    type: rna_count_matrix.schema.json
+    cardinality: 1
+    required: true
+    identity: Explicit identity and checksum; see input schema and content validator
+  outputs:
+    core:
+      format: h5ad
+      semantic_type: rna_counts_with_pseudotime
+      fields:
+      - obs/Pseudotime
+      - obs_names
+      - var_names
+      - X
+      order: Trajectory cells and module-profile genes retain input order; networks
+        ranked; association lists preserve original statistical result order
+      units: Raw observed RNA counts; algorithm chooses a root. Relative pseudotime
+        is inferred order, not biological time. Expression values and identities must
+        be preserved.
+      missing: No missing identities or fabricated scores. Module lists may be empty
+        after a real test; log-p underflow represented as null and documented.
+  boundary: Raw observed RNA counts; algorithm chooses a root. Relative pseudotime
+    is inferred order, not biological time. Expression values and identities must
+    be preserved.
+  lifecycle: draft
+  has_content_validators: true
+- contract_id: gene_module_detection/pseudotime_binned_expression@0.1.0
+  spec: extensions/gene_module_detection/pseudotime_binned_expression/spec.json
+  domains:
+  - scrna
+  inputs:
+  - role: matrix
+    type: rna_log_matrix.schema.json
+    cardinality: 1
+    required: true
+    identity: Explicit identity and checksum; see input schema and content validator
+  - role: pseudotime
+    type: rna_count_matrix.schema.json
+    cardinality: 1
+    required: true
+    identity: Explicit identity and checksum; see input schema and content validator
+  outputs:
+    core:
+      format: h5ad
+      semantic_type: pseudotime_binned_expression_profiles
+      fields:
+      - X
+      - obs_names
+      - var_names
+      - var/module_id
+      - var/gene_symbol
+      order: Trajectory cells and module-profile genes retain input order; networks
+        ranked; association lists preserve original statistical result order
+      units: Log-normalized observed RNA and explicit cell-aligned inferred pseudotime.
+        Output bins are not biological samples or pseudobulk replicates. Rows are
+        bins, columns genes, values row-standardized profiles; empty bins may be dropped
+        and must be counted.
+      missing: No missing identities or fabricated scores. Module lists may be empty
+        after a real test; log-p underflow represented as null and documented.
+  boundary: Log-normalized observed RNA and explicit cell-aligned inferred pseudotime.
+    Output bins are not biological samples or pseudobulk replicates. Rows are bins,
+    columns genes, values row-standardized profiles; empty bins may be dropped and
+    must be counted.
+  lifecycle: draft
+  has_content_validators: true
+- contract_id: grn_refinement/region_motif_filter@0.1.0
+  spec: extensions/grn_refinement/region_motif_filter/spec.json
+  domains:
+  - scrna
+  inputs:
+  - role: network
+    type: network
+    cardinality: 1
+    required: true
+    identity: Explicit identity and checksum; see input schema and content validator
+  - role: regions
+    type: gene_linked_intervals
+    cardinality: 1
+    required: true
+    identity: Explicit identity and checksum; see input schema and content validator
+  outputs:
+    core:
+      format: tsv
+      semantic_type: network
+      fields:
+      - tf_id
+      - target_id
+      - score
+      - score_kind
+      - rank
+      - effect_sign
+      order: Trajectory cells and module-profile genes retain input order; networks
+        ranked; association lists preserve original statistical result order
+      units: Filter an existing TF-target network by motif binding evidence in explicitly
+        gene-linked regions. Preserve original scores and score kinds; genomic regions
+        are used as declared, not silently reinterpreted as promoters. Motif and compatible
+        reference assets belong to implementation descriptors.
+      missing: No missing identities or fabricated scores. Module lists may be empty
+        after a real test; log-p underflow represented as null and documented.
+  boundary: Filter an existing TF-target network by motif binding evidence in explicitly
+    gene-linked regions. Preserve original scores and score kinds; genomic regions
+    are used as declared, not silently reinterpreted as promoters. Motif and compatible
+    reference assets belong to implementation descriptors.
+  lifecycle: draft
+  has_content_validators: true
+- contract_id: regulatory_module_analysis/signed_tf_targets@0.1.0
+  spec: extensions/regulatory_module_analysis/signed_tf_targets/spec.json
+  domains:
+  - scrna
+  inputs:
+  - role: network
+    type: network
+    cardinality: 1
+    required: true
+    identity: Explicit identity and checksum; see input schema and content validator
+  - role: profiles
+    type: pseudotime_binned_expression_profiles
+    cardinality: 1
+    required: true
+    identity: Explicit identity and checksum; see input schema and content validator
+  outputs:
+    core:
+      format: json
+      semantic_type: regulatory_module_statistics
+      fields:
+      - tf_module_links
+      - module_links
+      - score_semantics
+      - input_edges
+      order: Trajectory cells and module-profile genes retain input order; networks
+        ranked; association lists preserve original statistical result order
+      units: Existing candidate edge weights and gene-module expression profiles yield
+        inferred signs and hypergeometric TF/module associations. TF-wide significance
+        and per-module adjusted p-values are distinct. Correlation signs are associations,
+        not proven activation or repression. Empty significant-module results are
+        legitimate only after actual statistical execution.
+      missing: No missing identities or fabricated scores. Module lists may be empty
+        after a real test; log-p underflow represented as null and documented.
+  boundary: Existing candidate edge weights and gene-module expression profiles yield
+    inferred signs and hypergeometric TF/module associations. TF-wide significance
+    and per-module adjusted p-values are distinct. Correlation signs are associations,
+    not proven activation or repression. Empty significant-module results are legitimate
+    only after actual statistical execution.
+  lifecycle: draft
+  has_content_validators: true
+executable_definitions:
+- contract_id: spatial_mapping/cell_to_location@1.0.0
+  name: 单细胞到空间位置的概率映射
+  domains:
+  - scrna
+  - spatial
+  goal: Fit a cell-by-location probability map from observed RNA counts in a single-cell
+    reference and spatial locations of the same tissue. No one-to-one measured pairing
+    claim.
+  inputs:
+  - role: single_cell
+    type: rna_reference_counts
+  - role: spatial
+    type: spatial_rna_counts
+  parameters:
+    type: object
+    properties:
+      feature_policy:
+        const: intersection
+      density_prior:
+        enum:
+        - uniform
+        - rna_count_based
+      max_epochs:
+        type: integer
+        minimum: 1
+        maximum: 10000
+    required:
+    - feature_policy
+    - density_prior
+    - max_epochs
+    additionalProperties: false
+  output:
+    format: h5ad
+    semantic_type: cell_location_probabilities
+    filename: mapping.h5ad
+    obs: single_cell.obs
+    var: spatial.obs
+    nonnegative: true
+    row_sum_one: true
+    unit: probability
+  checks:
+  - kind: shared_features
+    roles:
+    - single_cell
+    - spatial
+    keys: []
+  - kind: equal_metadata
+    roles:
+    - single_cell
+    - spatial
+    keys:
+    - species
+    - feature_namespace
+    - feature_version
+    - tissue
+  basis:
+  - https://tangram-sc.readthedocs.io/en/latest/classes/tangram.mapping_utils.map_cells_to_space.html
+  - https://github.com/broadinstitute/Tangram
+  limitations:
+  - Only count-input cell mapping; cluster/constrained mapping requires distinct profiles
+  - Spatial locations may be spots or segmented cells; their declared IDs and units
+    must be preserved
+  - Methods unable to produce row-normalized cell-to-location probabilities cannot
+    claim this contract
+  - Synthetic fixture tests interface execution only; real spatial data and original-method
+    fidelity separately required
+- contract_id: spatial_expression_prediction/reference_projection@1.0.0
+  name: 按已给空间映射投影参考表达
+  domains:
+  - scrna
+  - spatial
+  goal: Project measured reference RNA counts through a supplied cell-to-location
+    probability matrix into estimated spatial expression. Not measured expression
+    or count quantification.
+  inputs:
+  - role: reference
+    type: rna_reference_counts
+  - role: mapping
+    type: cell_location_probabilities
+  parameters:
+    type: object
+    properties: {}
+    required: []
+    additionalProperties: false
+  output:
+    format: h5ad
+    semantic_type: predicted_spatial_expression
+    filename: prediction.h5ad
+    obs: mapping.var
+    var: reference.var
+    nonnegative: true
+    row_sum_one: false
+    unit: estimated_molecule
+  checks:
+  - kind: axis_equal
+    roles:
+    - reference
+    - mapping
+    keys:
+    - obs
+  - kind: equal_metadata
+    roles:
+    - reference
+    - mapping
+    keys:
+    - species
+    - tissue
+  basis:
+  - https://github.com/broadinstitute/Tangram
+  limitations:
+  - Input mapping is inferred, not experimental pairing
+  - No log transform, sum normalization or integer rounding implied; raw projected
+    expression preserves its estimated scale
+survey_profiles:
+- contract_id: spatial_qc/count_locations@1.0.0
+  task_id: spatial_qc
+  profile_id: count_locations
+  name: 空间测量质控
+  domains:
+  - spatial
+  lifecycle: draft
+  core_output: location QC table, retain mask
+  profile_boundary: Spot/cell/molecule modes distinct; imaging QC requires images
+  basis:
+  - https://scanpy.readthedocs.io/en/stable/index.html
+  content_validation: not_implemented
+  gaps:
+  - Executable physical schema, content rules and paired positive/negative fixtures
+    required before default execution
+  - No method or runtime acceptance inferred from this survey
+  input_requirements:
+  - role: '1'
+    meaning: spatial counts
+    required: true
+  - role: '2'
+    meaning: location metadata
+    required: true
+  - role: '3'
+    meaning: QC thresholds
+    required: true
+  inputs:
+  - role: matrix
+    type: spatial_rna_counts
+    format: h5ad
+    required: true
+    cardinality: 1
+  - role: locations
+    type: spatial_coordinates
+    format: tsv
+    required: true
+    cardinality: 1
+  parameter_schema:
+    type: object
+    properties:
+      min_counts:
+        type: integer
+        minimum: 0
+      min_genes:
+        type: integer
+        minimum: 0
+    required:
+    - min_counts
+    - min_genes
+    additionalProperties: false
+  output_format: tsv
+- contract_id: spatial_graph_construction/coordinate_neighbors@1.0.0
+  task_id: spatial_graph_construction
+  profile_id: coordinate_neighbors
+  name: 空间邻接图
+  domains:
+  - spatial
+  lifecycle: draft
+  core_output: sparse graph and distances
+  profile_boundary: No cross-slide edges without an explicit registration transform
+  basis:
+  - https://squidpy.readthedocs.io/en/stable/api.html
+  content_validation: not_implemented
+  gaps:
+  - Executable physical schema, content rules and paired positive/negative fixtures
+    required before default execution
+  - No method or runtime acceptance inferred from this survey
+  input_requirements:
+  - role: '1'
+    meaning: object IDs
+    required: true
+  - role: '2'
+    meaning: sample-specific coordinates
+    required: true
+  - role: '3'
+    meaning: distance units
+    required: true
+  - role: '4'
+    meaning: radius/k rule
+    required: true
+  inputs:
+  - role: coordinates
+    type: spatial_coordinates
+    format: tsv
+    required: true
+    cardinality: 1
+  parameter_schema:
+    type: object
+    properties:
+      radius:
+        type: number
+        exclusiveMinimum: 0
+      unit:
+        enum:
+        - micrometer
+        - pixel
+    required:
+    - radius
+    - unit
+    additionalProperties: false
+  output_format: h5ad
+- contract_id: spatial_variable_features/graph_autocorrelation@1.0.0
+  task_id: spatial_variable_features
+  profile_id: graph_autocorrelation
+  name: 空间变异特征
+  domains:
+  - spatial
+  lifecycle: draft
+  core_output: feature statistic, pvalue, adjusted pvalue, method and null definition
+  profile_boundary: Moran/Geary statistics retain their identities; spatial association
+    is not condition DE
+  basis:
+  - https://squidpy.readthedocs.io/en/stable/api.html
+  content_validation: not_implemented
+  gaps:
+  - Executable physical schema, content rules and paired positive/negative fixtures
+    required before default execution
+  - No method or runtime acceptance inferred from this survey
+  input_requirements:
+  - role: '1'
+    meaning: expression with declared scale
+    required: true
+  - role: '2'
+    meaning: spatial graph
+    required: true
+  - role: '3'
+    meaning: permutation settings
+    required: true
+  inputs:
+  - role: matrix
+    type: spatial_expression
+    format: h5ad
+    required: true
+    cardinality: 1
+  - role: graph
+    type: spatial_graph
+    format: h5ad
+    required: true
+    cardinality: 1
+  parameter_schema:
+    type: object
+    properties:
+      statistic:
+        enum:
+        - moran_i
+        - geary_c
+      permutations:
+        type: integer
+        minimum: 1
+    required:
+    - statistic
+    - permutations
+    additionalProperties: false
+  output_format: tsv
+- contract_id: spatial_domain_identification/expression_coordinates@1.0.0
+  task_id: spatial_domain_identification
+  profile_id: expression_coordinates
+  name: 空间域识别
+  domains:
+  - spatial
+  lifecycle: draft
+  core_output: location domain labels, optional embedding
+  profile_boundary: Domain labels differ from cell-type labels and histology segmentation
+  basis:
+  - https://squidpy.readthedocs.io/en/stable/api.html
+  content_validation: not_implemented
+  gaps:
+  - Executable physical schema, content rules and paired positive/negative fixtures
+    required before default execution
+  - No method or runtime acceptance inferred from this survey
+  input_requirements:
+  - role: '1'
+    meaning: expression
+    required: true
+  - role: '2'
+    meaning: coordinates/graph
+    required: true
+  - role: '3'
+    meaning: sample IDs
+    required: true
+  inputs:
+  - role: matrix
+    type: spatial_expression
+    format: h5ad
+    required: true
+    cardinality: 1
+  - role: coordinates
+    type: spatial_coordinates
+    format: tsv
+    required: true
+    cardinality: 1
+  parameter_schema:
+    type: object
+    properties:
+      n_domains:
+        type: integer
+        minimum: 2
+    required:
+    - n_domains
+    additionalProperties: false
+  output_format: tsv
+- contract_id: spatial_deconvolution/reference_fractions@1.0.0
+  task_id: spatial_deconvolution
+  profile_id: reference_fractions
+  name: 空间细胞类型比例
+  domains:
+  - spatial
+  lifecycle: draft
+  core_output: location-by-type proportions with row sum one
+  profile_boundary: Fractions require an explicit sum-to-one definition; do not normalize
+    abundance silently
+  basis:
+  - https://cell2location.readthedocs.io/en/latest/
+  content_validation: not_implemented
+  gaps:
+  - Executable physical schema, content rules and paired positive/negative fixtures
+    required before default execution
+  - No method or runtime acceptance inferred from this survey
+  input_requirements:
+  - role: '1'
+    meaning: spatial counts
+    required: true
+  - role: '2'
+    meaning: labelled scRNA reference or type signature
+    required: true
+  - role: '3'
+    meaning: type IDs
+    required: true
+  inputs:
+  - role: spatial
+    type: spatial_rna_counts
+    format: h5ad
+    required: true
+    cardinality: 1
+  - role: reference
+    type: cell_type_signatures
+    format: h5ad
+    required: true
+    cardinality: 1
+  parameter_schema: &id001
+    type: object
+    properties:
+      reference_kind:
+        const: cell_type_signature
+    required:
+    - reference_kind
+    additionalProperties: false
+  output_format: h5ad
+- contract_id: spatial_deconvolution/reference_abundance@1.0.0
+  task_id: spatial_deconvolution
+  profile_id: reference_abundance
+  name: 空间细胞类型丰度
+  domains:
+  - spatial
+  lifecycle: draft
+  core_output: location-by-type estimated abundance, optional uncertainty
+  profile_boundary: Absolute counts, relative scores and posterior abundance use separate
+    profiles
+  basis:
+  - https://cell2location.readthedocs.io/en/latest/
+  content_validation: not_implemented
+  gaps:
+  - Executable physical schema, content rules and paired positive/negative fixtures
+    required before default execution
+  - No method or runtime acceptance inferred from this survey
+  input_requirements:
+  - role: '1'
+    meaning: spatial counts
+    required: true
+  - role: '2'
+    meaning: type signatures
+    required: true
+  - role: '3'
+    meaning: sample design
+    required: true
+  - role: '4'
+    meaning: capture/count priors
+    required: true
+  inputs:
+  - role: spatial
+    type: spatial_rna_counts
+    format: h5ad
+    required: true
+    cardinality: 1
+  - role: reference
+    type: cell_type_signatures
+    format: h5ad
+    required: true
+    cardinality: 1
+  parameter_schema: *id001
+  output_format: h5ad
+- contract_id: spatial_annotation_projection/type_weights@1.0.0
+  task_id: spatial_annotation_projection
+  profile_id: type_weights
+  name: 空间细胞类型权重投影
+  domains:
+  - spatial
+  lifecycle: draft
+  core_output: location-by-type weights
+  profile_boundary: No probability, fraction or single cell assignment claim without
+    declared transformation
+  basis:
+  - https://github.com/broadinstitute/Tangram
+  content_validation: not_implemented
+  gaps:
+  - Executable physical schema, content rules and paired positive/negative fixtures
+    required before default execution
+  - No method or runtime acceptance inferred from this survey
+  input_requirements:
+  - role: '1'
+    meaning: cell-location mapping
+    required: true
+  - role: '2'
+    meaning: aligned reference labels
+    required: true
+  inputs:
+  - role: mapping
+    type: cell_location_probabilities
+    format: h5ad
+    required: true
+    cardinality: 1
+  - role: labels
+    type: cell_labels
+    format: tsv
+    required: true
+    cardinality: 1
+  parameter_schema:
+    type: object
+    properties:
+      label_column:
+        type: string
+        minLength: 1
+    required:
+    - label_column
+    additionalProperties: false
+  output_format: h5ad
+- contract_id: spatial_neighborhood_enrichment/label_permutation@1.0.0
+  task_id: spatial_neighborhood_enrichment
+  profile_id: label_permutation
+  name: 空间邻域富集
+  domains:
+  - spatial
+  lifecycle: draft
+  core_output: type-pair observed/expected counts, score, null and test status
+  profile_boundary: Biological sample replication not replaced by individual cells
+  basis:
+  - https://squidpy.readthedocs.io/en/stable/api.html
+  content_validation: not_implemented
+  gaps:
+  - Executable physical schema, content rules and paired positive/negative fixtures
+    required before default execution
+  - No method or runtime acceptance inferred from this survey
+  input_requirements:
+  - role: '1'
+    meaning: spatial graph
+    required: true
+  - role: '2'
+    meaning: cell/domain labels
+    required: true
+  - role: '3'
+    meaning: sample-restricted permutation plan
+    required: true
+  inputs:
+  - role: graph
+    type: spatial_graph
+    format: h5ad
+    required: true
+    cardinality: 1
+  - role: labels
+    type: cell_labels
+    format: tsv
+    required: true
+    cardinality: 1
+  parameter_schema:
+    type: object
+    properties:
+      permutations:
+        type: integer
+        minimum: 1
+    required:
+    - permutations
+    additionalProperties: false
+  output_format: tsv
+- contract_id: spatial_cooccurrence/distance_bins@1.0.0
+  task_id: spatial_cooccurrence
+  profile_id: distance_bins
+  name: 空间共现分析
+  domains:
+  - spatial
+  lifecycle: draft
+  core_output: type-pair co-occurrence by distance bin
+  profile_boundary: Distance units and edge/boundary corrections explicitly declared
+  basis:
+  - https://squidpy.readthedocs.io/en/stable/api.html
+  content_validation: not_implemented
+  gaps:
+  - Executable physical schema, content rules and paired positive/negative fixtures
+    required before default execution
+  - No method or runtime acceptance inferred from this survey
+  input_requirements:
+  - role: '1'
+    meaning: coordinates
+    required: true
+  - role: '2'
+    meaning: labels
+    required: true
+  - role: '3'
+    meaning: distance-bin boundaries
+    required: true
+  - role: '4'
+    meaning: sample IDs
+    required: true
+  inputs:
+  - role: coordinates
+    type: spatial_coordinates
+    format: tsv
+    required: true
+    cardinality: 1
+  - role: labels
+    type: cell_labels
+    format: tsv
+    required: true
+    cardinality: 1
+  parameter_schema:
+    type: object
+    properties:
+      distance_bins:
+        type: array
+        items:
+          type: number
+          minimum: 0
+        minItems: 2
+    required:
+    - distance_bins
+    additionalProperties: false
+  output_format: tsv
+- contract_id: spatial_communication/proximity_ligand_receptor@1.0.0
+  task_id: spatial_communication
+  profile_id: proximity_ligand_receptor
+  name: 空间约束通讯
+  domains:
+  - spatial
+  lifecycle: draft
+  core_output: sender/receiver ligand-receptor scores and statistical status
+  profile_boundary: Inferred association, not established communication or causality
+  basis:
+  - https://squidpy.readthedocs.io/en/stable/api.html
+  content_validation: not_implemented
+  gaps:
+  - Executable physical schema, content rules and paired positive/negative fixtures
+    required before default execution
+  - No method or runtime acceptance inferred from this survey
+  input_requirements:
+  - role: '1'
+    meaning: RNA expression
+    required: true
+  - role: '2'
+    meaning: spatial graph
+    required: true
+  - role: '3'
+    meaning: groups
+    required: true
+  - role: '4'
+    meaning: versioned ligand-receptor resource
+    required: true
+  inputs:
+  - role: matrix
+    type: spatial_expression
+    format: h5ad
+    required: true
+    cardinality: 1
+  - role: graph
+    type: spatial_graph
+    format: h5ad
+    required: true
+    cardinality: 1
+  - role: labels
+    type: cell_labels
+    format: tsv
+    required: true
+    cardinality: 1
+  - role: ligand_receptors
+    type: ligand_receptor_database
+    format: tsv
+    required: true
+    cardinality: 1
+  parameter_schema:
+    type: object
+    properties:
+      permutations:
+        type: integer
+        minimum: 1
+    required:
+    - permutations
+    additionalProperties: false
+  output_format: tsv
+- contract_id: spatial_registration/slice_transform@1.0.0
+  task_id: spatial_registration
+  profile_id: slice_transform
+  name: 切片配准
+  domains:
+  - spatial
+  lifecycle: draft
+  core_output: transform plus transformed coordinates and residual diagnostics
+  profile_boundary: Affine/nonrigid and image/point modes separate; no implicit unit
+    conversion
+  basis:
+  - https://spatialdata.scverse.org/en/stable/design_doc.html
+  content_validation: not_implemented
+  gaps:
+  - Executable physical schema, content rules and paired positive/negative fixtures
+    required before default execution
+  - No method or runtime acceptance inferred from this survey
+  input_requirements:
+  - role: '1'
+    meaning: moving/fixed coordinates or images
+    required: true
+  - role: '2'
+    meaning: landmarks when required
+    required: true
+  - role: '3'
+    meaning: coordinate systems
+    required: true
+  inputs:
+  - role: moving
+    type: spatial_coordinates
+    format: tsv
+    required: true
+    cardinality: 1
+  - role: fixed
+    type: spatial_coordinates
+    format: tsv
+    required: true
+    cardinality: 1
+  - role: landmarks
+    type: registration_landmarks
+    format: tsv
+    required: true
+    cardinality: 1
+  parameter_schema:
+    type: object
+    properties:
+      transform_kind:
+        const: affine
+    required:
+    - transform_kind
+    additionalProperties: false
+  output_format: tsv
+- contract_id: spatial_segmentation/image_instances@1.0.0
+  task_id: spatial_segmentation
+  profile_id: image_instances
+  name: 空间图像分割
+  domains:
+  - spatial
+  lifecycle: draft
+  core_output: integer instance mask, object geometry, uncertainty if available
+  profile_boundary: Segmentation does not assign cell types; pretrained model assets
+    must be verified
+  basis:
+  - https://spatialdata.scverse.org/en/stable/design_doc.html
+  content_validation: not_implemented
+  gaps:
+  - Executable physical schema, content rules and paired positive/negative fixtures
+    required before default execution
+  - No method or runtime acceptance inferred from this survey
+  input_requirements:
+  - role: '1'
+    meaning: channel-labelled image
+    required: true
+  - role: '2'
+    meaning: pixel scale
+    required: true
+  - role: '3'
+    meaning: model asset
+    required: true
+  inputs:
+  - role: image
+    type: spatial_image
+    format: ome_tiff
+    required: true
+    cardinality: 1
+  parameter_schema:
+    type: object
+    properties:
+      channel:
+        type: string
+        minLength: 1
+    required:
+    - channel
+    additionalProperties: false
+  output_format: ome_tiff
+- contract_id: spatial_molecule_assignment/points_to_instances@1.0.0
+  task_id: spatial_molecule_assignment
+  profile_id: points_to_instances
+  name: 分子到细胞分配
+  domains:
+  - spatial
+  lifecycle: draft
+  core_output: molecule assignment, cell count matrix, unassigned records
+  profile_boundary: Observed molecule assignment differs from imputed expression;
+    preserve source molecules
+  basis:
+  - https://spatialdata.scverse.org/en/stable/design_doc.html
+  content_validation: not_implemented
+  gaps:
+  - Executable physical schema, content rules and paired positive/negative fixtures
+    required before default execution
+  - No method or runtime acceptance inferred from this survey
+  input_requirements:
+  - role: '1'
+    meaning: molecule coordinates and genes
+    required: true
+  - role: '2'
+    meaning: instance labels
+    required: true
+  - role: '3'
+    meaning: common coordinate transform
+    required: true
+  inputs:
+  - role: molecules
+    type: molecule_points
+    format: parquet
+    required: true
+    cardinality: 1
+  - role: labels
+    type: segmentation_labels
+    format: ome_tiff
+    required: true
+    cardinality: 1
+  parameter_schema:
+    type: object
+    properties:
+      outside_mask:
+        const: unassigned
+    required:
+    - outside_mask
+    additionalProperties: false
+  output_format: tsv
+- contract_id: spatial_multimodal_integration/paired_rna_atac_coordinates@1.0.0
+  task_id: spatial_multimodal_integration
+  profile_id: paired_rna_atac_coordinates
+  name: 空间 RNA+ATAC 联合表征
+  domains:
+  - spatial
+  lifecycle: draft
+  core_output: joint embedding with modality/missingness map
+  profile_boundary: Joint embedding is not a corrected expression matrix; pairing
+    provenance required
+  basis:
+  - https://docs.scvi-tools.org/en/stable/tutorials/notebooks/multimodal/MultiVI_tutorial.html
+  content_validation: not_implemented
+  gaps:
+  - Executable physical schema, content rules and paired positive/negative fixtures
+    required before default execution
+  - No method or runtime acceptance inferred from this survey
+  input_requirements:
+  - role: '1'
+    meaning: RNA
+    required: true
+  - role: '2'
+    meaning: ATAC
+    required: true
+  - role: '3'
+    meaning: explicit same-object mapping
+    required: true
+  - role: '4'
+    meaning: coordinates
+    required: true
+  inputs:
+  - role: rna
+    type: spatial_rna_counts
+    format: h5ad
+    required: true
+    cardinality: 1
+  - role: atac
+    type: atac_count_matrix
+    format: h5ad
+    required: true
+    cardinality: 1
+  - role: pairing
+    type: paired_modalities
+    format: tsv
+    required: true
+    cardinality: 1
+  parameter_schema:
+    type: object
+    properties:
+      n_components:
+        type: integer
+        minimum: 1
+    required:
+    - n_components
+    additionalProperties: false
+  output_format: h5ad
+- contract_id: multimodal_graph_construction/paired_reductions@1.0.0
+  task_id: multimodal_graph_construction
+  profile_id: paired_reductions
+  name: 配对多模态邻接图
+  domains:
+  - rna_atac
+  lifecycle: draft
+  core_output: weighted neighbor graph and modality weights
+  profile_boundary: Graph output separate from joint embedding; unrelated barcodes
+    cannot define pairing
+  basis:
+  - https://satijalab.org/seurat/reference/findmultimodalneighbors
+  content_validation: not_implemented
+  gaps:
+  - Executable physical schema, content rules and paired positive/negative fixtures
+    required before default execution
+  - No method or runtime acceptance inferred from this survey
+  input_requirements:
+  - role: '1'
+    meaning: per-modality embeddings
+    required: true
+  - role: '2'
+    meaning: verified object mapping
+    required: true
+  - role: '3'
+    meaning: neighbor settings
+    required: true
+  inputs:
+  - role: rna_embedding
+    type: embedding
+    format: h5ad
+    required: true
+    cardinality: 1
+  - role: atac_embedding
+    type: embedding
+    format: h5ad
+    required: true
+    cardinality: 1
+  - role: pairing
+    type: paired_modalities
+    format: tsv
+    required: true
+    cardinality: 1
+  parameter_schema:
+    type: object
+    properties:
+      n_neighbors:
+        type: integer
+        minimum: 1
+    required:
+    - n_neighbors
+    additionalProperties: false
+  output_format: h5ad
+- contract_id: spatial_prediction_evaluation/heldout_features@1.0.0
+  task_id: spatial_prediction_evaluation
+  profile_id: heldout_features
+  name: 空间预测留出评测
+  domains:
+  - spatial
+  lifecycle: draft
+  core_output: held-out per-gene metrics and evaluation provenance
+  profile_boundary: Evaluation genes must not be used in fitting or feature selection
+  basis:
+  - https://github.com/broadinstitute/Tangram
+  content_validation: not_implemented
+  gaps:
+  - Executable physical schema, content rules and paired positive/negative fixtures
+    required before default execution
+  - No method or runtime acceptance inferred from this survey
+  input_requirements:
+  - role: '1'
+    meaning: observed spatial RNA
+    required: true
+  - role: '2'
+    meaning: predicted spatial RNA
+    required: true
+  - role: '3'
+    meaning: frozen training/test gene split
+    required: true
+  inputs:
+  - role: observed
+    type: spatial_expression
+    format: h5ad
+    required: true
+    cardinality: 1
+  - role: predicted
+    type: predicted_spatial_expression
+    format: h5ad
+    required: true
+    cardinality: 1
+  - role: gene_split
+    type: heldout_gene_split
+    format: tsv
+    required: true
+    cardinality: 1
+  parameter_schema:
+    type: object
+    properties:
+      metric:
+        enum:
+        - cosine
+        - pearson
+        - rmse
+    required:
+    - metric
+    additionalProperties: false
+  output_format: tsv
+shared_semantics:
+- Unique object/feature IDs and explicit axis direction
+- Observed counts, normalized/log values, estimated counts and predictions distinct
+- Biological samples, technical replicates and individual cells distinct
+- Assembly and interval coordinates mandatory for ATAC
+- Physical coordinate frames, pixel scales and sample boundaries explicit in spatial
+  data
+- Measured pairs distinguished from inferred matches; missing modalities retained
+- Reference/model/database version and checksum recorded
+- Sparse matrices preserved unless original algorithm explicitly requires dense data
+- No default path, field name or file extension establishes biological meaning

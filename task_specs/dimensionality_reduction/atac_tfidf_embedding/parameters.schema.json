@@ -1,0 +1,18 @@
+{
+  "type": "object",
+  "properties": {
+    "n_components": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "seed": {
+      "type": "integer",
+      "minimum": 0
+    }
+  },
+  "required": [
+    "n_components",
+    "seed"
+  ],
+  "additionalProperties": false
+}

@@ -1,0 +1,41 @@
+{
+  "protocol_version": "1.0.0",
+  "contract_id": "functional_enrichment/overrepresentation@1.0.0",
+  "inputs": {
+    "genes": {
+      "path": "genes.tsv",
+      "format": "tsv",
+      "semantic_type": "gene_features",
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+      "species": "Homo sapiens",
+      "feature_namespace": "symbol",
+      "feature_version": "fixture-v1"
+    },
+    "background": {
+      "path": "background.tsv",
+      "format": "tsv",
+      "semantic_type": "gene_features",
+      "sha256": "238979d960c9f82d05d195c7894a438c45868929cb3c72c7616db00da476ac9b",
+      "species": "Homo sapiens",
+      "feature_namespace": "symbol",
+      "feature_version": "fixture-v1"
+    },
+    "gene_sets": {
+      "path": "gene-sets.tsv",
+      "format": "tsv",
+      "semantic_type": "gene_sets",
+      "sha256": "7b4e775c1afa43d42186528c47e9d52963951e0c02e306e1d6ee69d15fb2804c",
+      "species": "Homo sapiens",
+      "feature_namespace": "symbol",
+      "feature_version": "fixture-v1"
+    }
+  },
+  "parameters": {},
+  "execution": {
+    "seed": 17,
+    "cpus": 1,
+    "memory_mb": 2048,
+    "timeout_seconds": 180,
+    "network": false
+  }
+}

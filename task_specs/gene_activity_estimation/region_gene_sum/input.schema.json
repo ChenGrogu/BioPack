@@ -1,0 +1,20 @@
+{
+  "type": "object",
+  "properties": {
+    "matrix": {
+      "$ref": "../../../data_types/atac_count_matrix.schema.json"
+    },
+    "annotation": {
+      "$ref": "../../../data_types/gene_annotation.schema.json"
+    },
+    "links": {
+      "$ref": "../../../data_types/region_gene_map.schema.json"
+    }
+  },
+  "required": [
+    "matrix",
+    "annotation",
+    "links"
+  ],
+  "additionalProperties": false
+}

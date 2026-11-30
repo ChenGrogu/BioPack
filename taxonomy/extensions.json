@@ -1,0 +1,15 @@
+{
+  "specs": [
+    "extensions/gene_identifier_mapping/bijective_counts/spec.json",
+    "extensions/trajectory_inference/rna_counts_unrooted/spec.json",
+    "extensions/gene_module_detection/pseudotime_binned_expression/spec.json",
+    "extensions/grn_refinement/region_motif_filter/spec.json",
+    "extensions/regulatory_module_analysis/signed_tf_targets/spec.json",
+    "extensions/spatial_mapping/reference_populations/spec.json",
+    "extensions/spatial_neighborhood_enrichment/grid_label_permutation/spec.json",
+    "extensions/dimensionality_reduction/pretrained_rna_representation/spec.json",
+    "extensions/genomic_coverage/bulk_paired_read_bins/spec.json",
+    "extensions/multimodal_integration/paired_rna_atac_neighborhood/spec.json"
+  ],
+  "policy": "Trusted reviewed registration only; cannot override existing contracts"
+}

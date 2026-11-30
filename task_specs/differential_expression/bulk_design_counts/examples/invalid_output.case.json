@@ -1,0 +1,17 @@
+{
+  "format": "biopack.validation-example/1.0",
+  "id": "bulk_invalid_output",
+  "contract_id": "differential_expression/bulk_design_counts@1.0.0",
+  "scope": "synthetic_validation_only",
+  "phase": "output",
+  "expected": "rejected",
+  "expected_error_code": "E_OUTPUT",
+  "request": "valid-request.json",
+  "request_sha256": "0cb8ab6184e2bbe386a3860b947a364d6e82cad6fc0e86b40cfb1a982503ec9a",
+  "output": {
+    "path": "invalid-core.tsv",
+    "sha256": "8aa5a48f91fb59a66bc82ac87dbebe2052480f9c5ab5fb1397b92cf1673418b2",
+    "format": "tsv",
+    "semantic_type": "differential_features"
+  }
+}

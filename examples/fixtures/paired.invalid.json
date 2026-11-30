@@ -1,0 +1,60 @@
+{
+  "protocol_version": "1.0.0",
+  "contract_id": "multimodal_integration/paired_rna_atac@1.0.0",
+  "inputs": {
+    "rna": {
+      "path": "rna.h5ad",
+      "format": "h5ad",
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+      "semantic_type": "rna_count_matrix",
+      "axis": "observations_by_features",
+      "layer": "counts",
+      "modality": "rna",
+      "scale": "raw_counts",
+      "unit": "molecule",
+      "observation_unit": "cell",
+      "species": "Homo sapiens",
+      "feature_namespace": "symbol",
+      "feature_version": "fixture-v1",
+      "normalization": "none"
+    },
+    "atac": {
+      "path": "atac.h5ad",
+      "format": "h5ad",
+      "sha256": "8c0aaf318927408d3258d4946d987b9448a87ba2c2d242e573e7bb5b0f99053d",
+      "semantic_type": "atac_count_matrix",
+      "axis": "observations_by_features",
+      "layer": "counts",
+      "modality": "atac",
+      "scale": "raw_counts",
+      "unit": "fragment",
+      "observation_unit": "cell",
+      "species": "Homo sapiens",
+      "feature_namespace": "region_id",
+      "feature_version": "fixture-v1",
+      "normalization": "none",
+      "assembly": "GRCh38",
+      "coordinates": "0-based-half-open",
+      "region_set_version": "fixture-v1"
+    },
+    "pairs": {
+      "path": "pairs.tsv",
+      "format": "tsv",
+      "semantic_type": "paired_modalities",
+      "sha256": "cc4a19d884199a624d15dcbe69585db8b31dab83e50bcc13c5c3e2c42eef272f",
+      "pairing": "user_declared",
+      "source": "synthetic-fixture"
+    }
+  },
+  "parameters": {
+    "n_components": 3,
+    "seed": 17
+  },
+  "execution": {
+    "seed": 17,
+    "cpus": 1,
+    "memory_mb": 2048,
+    "timeout_seconds": 180,
+    "network": false
+  }
+}

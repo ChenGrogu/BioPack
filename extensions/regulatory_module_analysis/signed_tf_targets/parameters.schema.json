@@ -1,0 +1,26 @@
+{
+  "type": "object",
+  "properties": {
+    "minimum_edge_score": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "tf_log_fdr": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 300
+    },
+    "module_fdr": {
+      "type": "number",
+      "minimum": 1e-10,
+      "maximum": 1
+    }
+  },
+  "required": [
+    "minimum_edge_score",
+    "tf_log_fdr",
+    "module_fdr"
+  ],
+  "additionalProperties": false
+}

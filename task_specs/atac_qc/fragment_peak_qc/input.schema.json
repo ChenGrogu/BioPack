@@ -1,0 +1,20 @@
+{
+  "type": "object",
+  "properties": {
+    "fragments": {
+      "$ref": "../../../data_types/atac_fragments.schema.json"
+    },
+    "regions": {
+      "$ref": "../../../data_types/genomic_intervals.schema.json"
+    },
+    "cells": {
+      "$ref": "../../../data_types/cell_metadata.schema.json"
+    }
+  },
+  "required": [
+    "fragments",
+    "regions",
+    "cells"
+  ],
+  "additionalProperties": false
+}

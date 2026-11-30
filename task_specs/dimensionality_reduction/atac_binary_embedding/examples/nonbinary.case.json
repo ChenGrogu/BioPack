@@ -1,0 +1,11 @@
+{
+  "format": "biopack.validation-example/1.0",
+  "id": "atac_nonbinary",
+  "contract_id": "dimensionality_reduction/atac_binary_embedding@1.0.0",
+  "scope": "synthetic_validation_only",
+  "phase": "input",
+  "expected": "rejected",
+  "expected_error_code": "E_SCALE",
+  "request": "invalid-nonbinary.json",
+  "request_sha256": "f9440a0e5e85a85c3453f2d18558b86edc6b69784d8deecd8f329b1293401ca1"
+}

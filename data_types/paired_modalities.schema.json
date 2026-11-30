@@ -1,0 +1,38 @@
+{
+  "type": "object",
+  "properties": {
+    "path": {
+      "type": "string",
+      "minLength": 1
+    },
+    "sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "format": {
+      "const": "tsv"
+    },
+    "semantic_type": {
+      "const": "paired_modalities"
+    },
+    "pairing": {
+      "enum": [
+        "user_declared",
+        "source_verified"
+      ]
+    },
+    "source": {
+      "type": "string",
+      "minLength": 1
+    }
+  },
+  "required": [
+    "path",
+    "format",
+    "semantic_type",
+    "sha256",
+    "pairing",
+    "source"
+  ],
+  "additionalProperties": false
+}

@@ -1,0 +1,19 @@
+{
+  "type": "object",
+  "properties": {
+    "qvalue": {
+      "type": "number",
+      "exclusiveMinimum": 0,
+      "maximum": 0.5
+    },
+    "effective_genome_size": {
+      "type": "integer",
+      "minimum": 1000
+    }
+  },
+  "required": [
+    "qvalue",
+    "effective_genome_size"
+  ],
+  "additionalProperties": false
+}

@@ -1,0 +1,16 @@
+{
+  "type": "object",
+  "properties": {
+    "matrix": {
+      "$ref": "../../../data_types/rna_log_matrix.schema.json"
+    },
+    "tfs": {
+      "$ref": "../../../data_types/gene_features.schema.json"
+    }
+  },
+  "required": [
+    "matrix",
+    "tfs"
+  ],
+  "additionalProperties": false
+}

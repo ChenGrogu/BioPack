@@ -1,0 +1,12 @@
+{
+  "type": "object",
+  "properties": {
+    "matrix": {
+      "$ref": "../../../data_types/atac_insertion_counts.schema.json"
+    }
+  },
+  "required": [
+    "matrix"
+  ],
+  "additionalProperties": false
+}

@@ -1,0 +1,20 @@
+{
+  "type": "object",
+  "properties": {
+    "n_bins": {
+      "type": "integer",
+      "minimum": 4,
+      "maximum": 1000
+    },
+    "n_modules": {
+      "type": "integer",
+      "minimum": 2,
+      "maximum": 100
+    }
+  },
+  "required": [
+    "n_bins",
+    "n_modules"
+  ],
+  "additionalProperties": false
+}

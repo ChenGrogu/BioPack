@@ -1,0 +1,58 @@
+{
+  "type": "object",
+  "properties": {
+    "protocol_version": {
+      "const": "1.0.0"
+    },
+    "contract_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "inputs": {
+      "type": "object"
+    },
+    "parameters": {
+      "type": "object"
+    },
+    "execution": {
+      "type": "object",
+      "properties": {
+        "seed": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "timeout_seconds": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "cpus": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "memory_mb": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "network": {
+          "const": false
+        }
+      },
+      "required": [
+        "seed",
+        "timeout_seconds",
+        "cpus",
+        "memory_mb",
+        "network"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "protocol_version",
+    "contract_id",
+    "inputs",
+    "parameters",
+    "execution"
+  ],
+  "additionalProperties": false
+}

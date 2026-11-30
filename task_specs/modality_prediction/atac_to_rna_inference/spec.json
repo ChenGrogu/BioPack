@@ -1,0 +1,112 @@
+{
+  "task_id": "modality_prediction",
+  "profile_id": "atac_to_rna_inference",
+  "schema_version": "1.0.0",
+  "contract_id": "modality_prediction/atac_to_rna_inference@1.0.0",
+  "name": {
+    "en": "modality prediction",
+    "zh": "RNA↔ATAC 预测"
+  },
+  "aliases": [],
+  "domains": [
+    "rna_atac"
+  ],
+  "priority": "P1",
+  "lifecycle": "draft",
+  "goal": "RNA↔ATAC 预测",
+  "scope": "Frozen compatible model; predicted expression, not observed RNA; training separate",
+  "excludes": "Frozen compatible model; predicted expression, not observed RNA; training separate",
+  "input_schema": "task_specs/modality_prediction/atac_to_rna_inference/input.schema.json",
+  "parameter_schema": "task_specs/modality_prediction/atac_to_rna_inference/parameters.schema.json",
+  "output_schema": "task_specs/modality_prediction/atac_to_rna_inference/output.schema.json",
+  "protocol": "task_specs/protocol.schema.json",
+  "inputs": [
+    {
+      "role": "source",
+      "type": "atac_count_matrix",
+      "cardinality": 1,
+      "required": true,
+      "identity": "Explicit unique obs/feature IDs or typed table IDs; preserve declared order"
+    },
+    {
+      "role": "model",
+      "type": "model_bundle",
+      "cardinality": 1,
+      "required": true,
+      "identity": "Explicit unique obs/feature IDs or typed table IDs; preserve declared order"
+    },
+    {
+      "role": "targets",
+      "type": "gene_features",
+      "cardinality": 1,
+      "required": true,
+      "identity": "Explicit unique obs/feature IDs or typed table IDs; preserve declared order"
+    }
+  ],
+  "outputs": {
+    "core": {
+      "semantic_type": "predicted_rna",
+      "format": "h5ad",
+      "fields": [
+        "obs_names",
+        "var_names",
+        "X",
+        "uns/target_scale",
+        "uns/model_sha256",
+        "uns/estimate_type"
+      ],
+      "order": "Input object/feature order unless ranked; rank ascending with stable ID tie break",
+      "missing": "No silently dropped objects; unavailable statistics nullable only with test_status",
+      "units": "See profile scope and docs/output-semantics.md"
+    }
+  },
+  "semantic_constraints": [
+    "Frozen compatible model; predicted expression, not observed RNA; training separate",
+    "No implicit modality, scale, assembly or identity conversion",
+    "IDs, provenance and reference versions must agree across inputs"
+  ],
+  "assets": {
+    "required_roles": [
+      "model"
+    ],
+    "policy": "Version and SHA256 required; algorithm-specific assets must be resolved by descriptor, never undocumented required extras"
+  },
+  "allowed_conversions": [
+    "Sparse-preserving physical conversion with ID and numerical equality checks"
+  ],
+  "forbidden_conversions": [
+    "Inferring counts from filename/X",
+    "Implicit log1p",
+    "Treating cells as biological replicates",
+    "Treating predicted matches as measured pairing"
+  ],
+  "validators": {
+    "input": null,
+    "output": null
+  },
+  "examples": [],
+  "definition_gaps": [
+    "Task-specific content validator not implemented",
+    "Scientific parameter schema requires review",
+    "Positive and negative executable fixtures not yet implemented",
+    "Core output field semantics require review"
+  ],
+  "validation_gaps": [
+    "Profile has not completed full validated lifecycle review and evidence requirements"
+  ],
+  "basis": [
+    "User requirements 2026-11-23 sections 2-4",
+    "https://www.openproblems.bio/documentation/create_task/design-api/"
+  ],
+  "edam": {
+    "id": null,
+    "reason": "No exact term independently verified"
+  },
+  "history": [
+    {
+      "version": "1.0.0",
+      "change": "Initial draft; no compatibility promise until frozen"
+    }
+  ],
+  "compatibility": "Exact contract_id and content prerequisites only"
+}

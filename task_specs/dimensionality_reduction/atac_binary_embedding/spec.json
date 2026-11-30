@@ -1,0 +1,181 @@
+{
+  "task_id": "dimensionality_reduction",
+  "profile_id": "atac_binary_embedding",
+  "schema_version": "1.0.0",
+  "contract_id": "dimensionality_reduction/atac_binary_embedding@1.0.0",
+  "name": {
+    "en": "Measured binary ATAC regions to cell embedding",
+    "zh": "实测 ATAC 区域存在矩阵到细胞表征"
+  },
+  "aliases": [
+    "binary accessibility embedding"
+  ],
+  "domains": [
+    "scatac"
+  ],
+  "priority": "P0",
+  "lifecycle": "draft",
+  "goal": "Represent cells from measured accessibility presence across fixed regions.",
+  "scope": "Measured region presence (0/1) with fixed genomic feature identity and declared original count unit; all supplied cells receive K latent coordinates.",
+  "excludes": "Raw fragment/insertion magnitude, TF-IDF inputs, predicted accessibility, gene activity, changing peak sets or inferred cross-modal pairing.",
+  "input_schema": "task_specs/dimensionality_reduction/atac_binary_embedding/input.schema.json",
+  "parameter_schema": "task_specs/dimensionality_reduction/atac_binary_embedding/parameters.schema.json",
+  "output_schema": "task_specs/dimensionality_reduction/atac_binary_embedding/output.schema.json",
+  "protocol": "task_specs/protocol.schema.json",
+  "inputs": [
+    {
+      "role": "matrix",
+      "type": "atac_region_presence",
+      "cardinality": 1,
+      "required": true,
+      "format": "h5ad",
+      "organization": "cells x regions, explicit layer; sparse preserved",
+      "unit": "region_presence",
+      "identity": "Unique cells, sample IDs and assembly:chrom:start-end region IDs; region-set SHA256; declared source count unit and >0 binarization."
+    }
+  ],
+  "outputs": {
+    "core": {
+      "semantic_type": "embedding",
+      "format": "h5ad",
+      "fields": [
+        "X",
+        "obs_names",
+        "obs.sample_id",
+        "var_names",
+        "uns.biopack"
+      ],
+      "order": "exact input cell order; dimension_1 ... dimension_K",
+      "units": "method-specific latent coordinates, not normalized accessibility",
+      "range": "finite real values, exactly n_components; no all-zero matrix",
+      "missing": "no missing cells, identities or nonfinite values; no null core coordinates",
+      "field_types": {
+        "X": "finite real n_cells x n_components matrix; no all-zero matrix",
+        "obs_names": "unique strings; exactly input cell order",
+        "obs.sample_id": "nonempty identity values equal to input in order",
+        "var_names": "dimension_1 ... dimension_K strings",
+        "uns.biopack": "required semantic/source fields checked by biopack.atac_representation:validate_output; native method string"
+      }
+    }
+  },
+  "semantic_constraints": [
+    "Values are exactly 0 or 1, derived from measured insertion or fragment counts by >0; never relabel magnitudes or model predictions as observed presence.",
+    "Every nonzero source count becomes presence. Input descriptor and matrix provenance agree on original count unit and binarization.",
+    "Fixed assembly, coordinates, chromosome naming, ordered region identity and region-set checksum are mandatory.",
+    "All supplied cells and regions have nonzero counts; any prior filtering has an explicit receipt.",
+    "No gene activity or RNA substitution; preserve object IDs and K finite native latent coordinates.",
+    "Native preprocessing is declared per method; no implied numerical comparability across algorithms."
+  ],
+  "assets": {
+    "required_roles": [],
+    "policy": "Version and SHA256 required; algorithm-specific assets must be resolved by descriptor, never undocumented required extras"
+  },
+  "allowed_conversions": [
+    "Exact sparse physical interchange",
+    "Declared native weighting/TF-IDF/topic preprocessing on the supplied presence matrix"
+  ],
+  "forbidden_conversions": [
+    "Treating 0/1 as a fragment-count magnitude",
+    "Changing region coordinates or feature identities silently",
+    "Inventing accessibility from predicted RNA or gene activity",
+    "Dropping cells or silently dropping the first embedding component"
+  ],
+  "validators": {
+    "input": "biopack.atac_binary:validate_input",
+    "output": "biopack.atac_representation:validate_output"
+  },
+  "examples": [
+    {
+      "path": "task_specs/dimensionality_reduction/atac_binary_embedding/examples/valid_input.case.json",
+      "sha256": "e70de3a69df01eefa1690a5573b7383c33b3eeeb8ede6379d87cd0edbc6eb920",
+      "kind": "executable_content_example",
+      "scope": "synthetic_validation_only"
+    },
+    {
+      "path": "task_specs/dimensionality_reduction/atac_binary_embedding/examples/nonbinary.case.json",
+      "sha256": "c052ea4498b487524c0085ff0a98b01f1d10c94f7fb8e6287e9c383aea0bdfeb",
+      "kind": "executable_content_example",
+      "scope": "synthetic_validation_only"
+    },
+    {
+      "path": "task_specs/dimensionality_reduction/atac_binary_embedding/examples/region.case.json",
+      "sha256": "42e41fd930163dd8fba135546dd54138df4a4f6b27e83bf1173a339f51ad0b85",
+      "kind": "executable_content_example",
+      "scope": "synthetic_validation_only"
+    },
+    {
+      "path": "task_specs/dimensionality_reduction/atac_binary_embedding/examples/valid_output.case.json",
+      "sha256": "3990ce62ec9c78b93960f883f437606303a4529bab31ea5b9b4b9e0cd549975b",
+      "kind": "executable_content_example",
+      "scope": "synthetic_validation_only"
+    },
+    {
+      "path": "task_specs/dimensionality_reduction/atac_binary_embedding/examples/invalid_output.case.json",
+      "sha256": "f7c778803f7d528df0c95ee35b377536bfbf6081239d92641086bfd7c613becc",
+      "kind": "executable_content_example",
+      "scope": "synthetic_validation_only"
+    }
+  ],
+  "definition_gaps": [],
+  "validation_gaps": [
+    "Lifecycle review remains draft: synthetic installed examples and retained real analyses are separate evidence.",
+    "Source declarations cannot independently certify biological origin, pairing or statistical independence.",
+    "Prospective source-only automatic onboarding and independent human source review remain not_run."
+  ],
+  "basis": [
+    "https://www.10xgenomics.com/support/software/cell-ranger-atac/latest/algorithms-overview/algorithms-overview",
+    "Signac 1.14.0 source R/preprocessing.R and R/dimension_reduction.R",
+    "SnapATAC2 2.8.0 source python/snapatac2/tools/_embedding.py",
+    "https://pycistopic.readthedocs.io/en/latest/api.html",
+    "https://www.10xgenomics.com/support/software/cell-ranger-arc/2.0/analysis/feature-barcode-matrices"
+  ],
+  "edam": {
+    "id": null,
+    "reason": "No exact term independently verified"
+  },
+  "history": [
+    {
+      "version": "1.0.0",
+      "change": "New reusable presence-input mode. Frozen fragment, insertion and TF-IDF interfaces unchanged."
+    },
+    {
+      "version": "1.0.0",
+      "change": "2026-11-29 documentation/portable validation examples only; request, parameter, output schemas and scientific criteria unchanged."
+    }
+  ],
+  "compatibility": "Exact contract_id and content prerequisites only",
+  "error_codes": [
+    "E_ASSEMBLY",
+    "E_ASSET",
+    "E_CHECKSUM",
+    "E_COLUMNS",
+    "E_CONTRAST",
+    "E_COORDINATES",
+    "E_DESIGN",
+    "E_DUPLICATES",
+    "E_EMPTY",
+    "E_FEATURES",
+    "E_FRAGMENTS",
+    "E_ID",
+    "E_INPUT_MISSING",
+    "E_LABELS",
+    "E_LAYER",
+    "E_MISSING",
+    "E_NOT_IMPLEMENTED",
+    "E_OUTPUT",
+    "E_PAIRING",
+    "E_PARAMETER",
+    "E_REGION",
+    "E_REPLICATES",
+    "E_SCALE",
+    "E_SCHEMA",
+    "E_SEMANTICS",
+    "E_SORT",
+    "E_UNIVERSE",
+    "E_VALUES",
+    "E_ZERO_FEATURE",
+    "E_ZERO_LIBRARY"
+  ],
+  "example_policy": "Synthetic fixtures exercise file and semantic checks only. They are never registered as method outputs or scientific/container analysis acceptance.",
+  "error_code_scope": "Shared reader plus profile-specific codes; exact reachable errors are demonstrated by executable examples."
+}

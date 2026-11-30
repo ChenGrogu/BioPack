@@ -1,0 +1,23 @@
+goal: >-
+  Package scikit-learn AgglomerativeClustering for cell clustering from an
+  existing embedding. Preserve the original Ward algorithm. Use the public
+  cell_clustering/embedding_partition@1.0.0 interface and honor n_clusters.
+target:
+  os: linux
+  architecture: amd64
+  device: cpu
+  offline: true
+sources:
+  - id: sklearn
+    kind: repository
+    url: https://github.com/scikit-learn/scikit-learn.git
+    revision: 1.6.1
+    transport: archive
+    include:
+      - README.rst
+      - pyproject.toml
+      - sklearn/cluster/_agglomerative.py
+validation_requests:
+  cell_clustering/embedding_partition@1.0.0:
+    - fixtures/cluster.json
+    - fixtures/cluster-second.json

@@ -1,0 +1,11 @@
+{
+  "url": "https://raw.githubusercontent.com/stuart-lab/signac/12d1ff82774890b08e55b3101f36fab83e674b88/inst/extdata/fragments.tsv.gz",
+  "commit": "12d1ff82774890b08e55b3101f36fab83e674b88",
+  "sha256": "461fc1a0917b0cf10bfb73bdf28436ca6166c18794416718d35143d982c3c65a",
+  "kind": "upstream_test_fixture",
+  "biological_origin": "not_independently_verified",
+  "tn5_shift": "assumed from upstream fragments convention, requires source audit",
+  "region_kind": "fixed windows, not called peaks",
+  "qc_interpretation": "fraction in provided regions only; not biological FRiP acceptance",
+  "real_scientific_acceptance": false
+}

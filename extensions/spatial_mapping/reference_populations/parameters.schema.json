@@ -1,0 +1,27 @@
+{
+  "type": "object",
+  "properties": {
+    "max_epochs": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 10000
+    },
+    "learning_rate": {
+      "type": "number",
+      "exclusiveMinimum": 0,
+      "maximum": 1
+    },
+    "density_prior": {
+      "enum": [
+        "uniform",
+        "rna_count_based"
+      ]
+    }
+  },
+  "required": [
+    "max_epochs",
+    "learning_rate",
+    "density_prior"
+  ],
+  "additionalProperties": false
+}

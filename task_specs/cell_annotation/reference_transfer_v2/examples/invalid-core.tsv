@@ -1,0 +1,13 @@
+object_id	label	assignment_status	score	score_kind
+query_0		unassigned		not_available
+query_1	absent_reference_label	assigned	0.3	synthetic_margin_fixture
+query_2	type_A	assigned	0.3	synthetic_margin_fixture
+query_3	type_A	assigned	0.3	synthetic_margin_fixture
+query_4	type_A	assigned	0.3	synthetic_margin_fixture
+query_5	type_A	assigned	0.3	synthetic_margin_fixture
+query_6	type_A	assigned	0.3	synthetic_margin_fixture
+query_7	type_A	assigned	0.3	synthetic_margin_fixture
+query_8	type_A	assigned	0.3	synthetic_margin_fixture
+query_9	type_A	assigned	0.3	synthetic_margin_fixture
+query_10	type_A	assigned	0.3	synthetic_margin_fixture
+query_11	type_A	assigned	0.3	synthetic_margin_fixture

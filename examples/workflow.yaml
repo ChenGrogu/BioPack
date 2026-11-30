@@ -1,0 +1,11 @@
+nodes:
+  - id: tfidf
+    tool: biopack-tfidf
+    request: fixtures/tfidf.json
+  - id: embedding
+    tool: sklearn-svd
+    request: workflow-embedding.json
+    connections:
+      matrix:
+        from: tfidf
+        output: core

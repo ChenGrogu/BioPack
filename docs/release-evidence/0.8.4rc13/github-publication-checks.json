@@ -1,0 +1,21 @@
+{
+  "version": "0.8.4rc13",
+  "date": "2026-11-30",
+  "pytest": {
+    "passed": 933,
+    "skipped": 2,
+    "warnings": 12,
+    "elapsed_seconds": 112.76
+  },
+  "catalog": {
+    "status": "passed",
+    "profiles": 95,
+    "validated_profiles": 0
+  },
+  "readme_links": "passed",
+  "quickstart_fixture_sha256": "passed",
+  "secrets_pattern_scan": "no_matches",
+  "runtime_installers": "excluded_from_git_documented_separately",
+  "new_scientific_container_tests": 0,
+  "figure1_svg_sha256": "354e72a68450a2f7a84da21aabe41e77df9cd55e1780a01421de0832dc202e32"
+}

@@ -1,0 +1,64 @@
+{
+  "type": "object",
+  "properties": {
+    "matrix": {
+      "$ref": "../../../data_types/rna_count_matrix.schema.json"
+    },
+    "mapping": {
+      "type": "object",
+      "properties": {
+        "path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "species": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source_namespace": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source_version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "target_namespace": {
+          "type": "string",
+          "minLength": 1
+        },
+        "target_version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "format": {
+          "const": "tsv"
+        },
+        "semantic_type": {
+          "const": "gene_id_mapping"
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        }
+      },
+      "required": [
+        "path",
+        "species",
+        "source_namespace",
+        "source_version",
+        "target_namespace",
+        "target_version",
+        "format",
+        "semantic_type",
+        "sha256"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "matrix",
+    "mapping"
+  ],
+  "additionalProperties": false
+}

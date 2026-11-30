@@ -1,0 +1,111 @@
+{
+  "task_id": "gene_identifier_mapping",
+  "profile_id": "bijective_counts",
+  "schema_version": "0.1.0",
+  "contract_id": "gene_identifier_mapping/bijective_counts@0.1.0",
+  "name": {
+    "en": "Bijective RNA gene identifier mapping",
+    "zh": "RNA 基因标识的一对一映射"
+  },
+  "aliases": [
+    "gene namespace mapping"
+  ],
+  "domains": [
+    "scrna"
+  ],
+  "priority": "extension_demo",
+  "lifecycle": "draft",
+  "goal": "Rename gene IDs using an explicit complete bijection while preserving counts and cells exactly",
+  "scope": "Measured raw RNA counts, cell observations, one-to-one feature namespace mapping",
+  "excludes": "Many-to-one aggregation, ortholog inference, feature dropping, abundance conversion",
+  "input_schema": "extensions/gene_identifier_mapping/bijective_counts/input.schema.json",
+  "parameter_schema": "extensions/gene_identifier_mapping/bijective_counts/parameters.schema.json",
+  "output_schema": "extensions/gene_identifier_mapping/bijective_counts/output.schema.json",
+  "protocol": "task_specs/protocol.schema.json",
+  "inputs": [
+    {
+      "role": "matrix",
+      "type": "rna_count_matrix",
+      "cardinality": 1,
+      "required": true,
+      "identity": "Explicit cells by genes, selected raw count layer"
+    },
+    {
+      "role": "mapping",
+      "type": "gene_id_mapping",
+      "cardinality": 1,
+      "required": true,
+      "identity": "TSV source_id,target_id; unique nonempty source and target IDs; complete source gene set"
+    }
+  ],
+  "outputs": {
+    "core": {
+      "format": "h5ad",
+      "semantic_type": "mapped_rna_counts",
+      "fields": [
+        "X",
+        "layers/counts",
+        "obs_names",
+        "var_names",
+        "var/source_feature_id",
+        "uns/mapping"
+      ],
+      "order": "Cells and features retain original order; only feature names change",
+      "units": "Nonnegative integer molecules; values exactly preserved",
+      "missing": "No loss or null IDs permitted"
+    }
+  },
+  "semantic_constraints": [
+    "Species and source namespace/version must match matrix",
+    "Mapping must be a complete bijection; duplicates and missing genes rejected",
+    "Source mapping biological correctness remains user-declared"
+  ],
+  "assets": {
+    "required_roles": [],
+    "policy": "Version and SHA256 required; algorithm-specific assets must be resolved by descriptor, never undocumented required extras"
+  },
+  "allowed_conversions": [
+    "Sparse-preserving bijective rename with exact value checks"
+  ],
+  "forbidden_conversions": [
+    "Implicit dropping",
+    "Summing duplicate target IDs",
+    "Ortholog inference",
+    "Changing count values"
+  ],
+  "validators": {
+    "input": "biopack.gene_mapping:inputs",
+    "output": "biopack.gene_mapping:outputs"
+  },
+  "examples": [
+    {
+      "path": "examples/fixtures/gene-map.json",
+      "expected": "passed",
+      "data": "synthetic"
+    },
+    {
+      "path": "examples/fixtures/gene-map.invalid.json",
+      "expected": "E_CHECKSUM",
+      "data": "synthetic"
+    }
+  ],
+  "definition_gaps": [],
+  "validation_gaps": [
+    "Development extension only; external annotation-resource review and container runtime acceptance not completed"
+  ],
+  "basis": [
+    "User requirements 2026-11-23 sections 2-4",
+    "https://www.openproblems.bio/documentation/create_task/design-api/"
+  ],
+  "edam": {
+    "id": null,
+    "reason": "No exact term independently verified"
+  },
+  "history": [
+    {
+      "version": "0.1.0",
+      "change": "Initial RNA-only extension, independent of 40-family initialization"
+    }
+  ],
+  "compatibility": "Exact contract_id and content prerequisites only"
+}

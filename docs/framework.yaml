@@ -1,0 +1,44 @@
+version: 1.0.0
+system: BioPack
+architecture: version-aware RAG + lightweight relationship store + input/output checks
+scope: [scrna, scatac, spatial, rna_atac, bulk_rna, bulk_atac]
+claim: Traceable source evidence and executable input/output requirements constrain method adaptation and preserve distinct validation states.
+pillars:
+  - id: version_aware_rag
+    name: Version-aware RAG
+    modules: [biopack/packaging/sources.py, biopack/packaging/knowledge.py, biopack/packaging/evidence.py, biopack/packaging/planner.py]
+    mechanisms: [paper-release-to-code alignment, immutable source snapshots, version-filtered lexical retrieval, bounded context, literal citation checks]
+    limits: [per-job captured evidence, not embedding retrieval, no evidence does not establish absent functionality]
+  - id: relationship_store
+    name: Lightweight relationship store
+    modules: [biopack/packaging/evidence.py, biopack/packaging/environments.py]
+    mechanisms: [SQLite typed nodes and edges, evidence-linked claims, bounded read-only neighborhood query, source and graph checksums, installed software inventory]
+    limits: [job graph and environment index remain separate stores, graph edges are not scientific proofs, cross-job graph reasoning not implemented]
+  - id: contract_engine
+    name: Input/output checks
+    modules: [biopack/packaging/contracts.py, biopack/interfaces/registry.py, biopack/interfaces/validation.py, biopack/validation.py, biopack/execution.py]
+    mechanisms: [default or custom contracts, schema and registered content validators, public-to-original field mapping, frozen plan, input preflight, output checks, repair invariants]
+    limits: [content coverage differs by contract, semantic origin may be user-declared, independent fidelity required]
+execution:
+  modules: [biopack/packaging/generator.py, biopack/packaging/controller.py, biopack/packaging/delivery.py, biopack/execution.py]
+  sequence: [match and preflight, generate adapter, reuse or build environment, offline analysis and output checks, OCI archive and native SIF delivery]
+  invariants: [do not change frozen contract, do not alter input bytes, preserve original method, never equate build with scientific success]
+  protocol: [biotool describe, biotool validate, biotool run]
+  receipts: [result.json, provenance.json, logs, checksums, per-runtime acceptance]
+validation_state:
+  software: implemented
+  new_container_execution: passed_scoped_cases
+  host_recovery: WSL storage backup and repair; both shared OCI/SIF deliveries and scoped analysis/reference checks passed
+  original_method_comparison: case_specific_reference_scripts_exist
+  generalized_independent_reference_runner: planned
+  automatic_multiple_capabilities_in_one_image: implemented_with_actual_docker_analysis
+  publication_holdout: not_run
+figure:
+  archetype: schematic-led composite
+  panels: {a: sources and intent, b: three cooperating modules, c: constrained execution and delivery}
+  width_mm: 183
+  height_mm: 222
+  language: [en, zh]
+  formats: [svg, pdf, png, tiff]
+  raster_dpi: 600
+  quantitative_results: none

@@ -1,0 +1,33 @@
+{
+  "protocol_version": "1.0.0",
+  "contract_id": "cell_clustering/embedding_partition@1.0.0",
+  "inputs": {
+    "matrix": {
+      "path": "embedding.h5ad",
+      "format": "h5ad",
+      "sha256": "667863059e4d21354c2b445def9cf7f7e55c90620e27b0eaba71251bbaa27966",
+      "semantic_type": "embedding",
+      "axis": "observations_by_features",
+      "layer": "X",
+      "modality": "derived",
+      "scale": "embedding",
+      "unit": "dimensionless",
+      "observation_unit": "cell",
+      "species": "Homo sapiens",
+      "feature_namespace": "region_id",
+      "feature_version": "fixture-v1",
+      "normalization": "fixture-explicit-v1"
+    }
+  },
+  "parameters": {
+    "n_clusters": 2,
+    "seed": 17
+  },
+  "execution": {
+    "seed": 17,
+    "cpus": 1,
+    "memory_mb": 2048,
+    "timeout_seconds": 180,
+    "network": false
+  }
+}

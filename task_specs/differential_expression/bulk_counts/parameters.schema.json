@@ -1,0 +1,37 @@
+{
+  "type": "object",
+  "properties": {
+    "contrast": {
+      "type": "object",
+      "properties": {
+        "column": {
+          "const": "condition"
+        },
+        "numerator": {
+          "type": "string",
+          "minLength": 1
+        },
+        "denominator": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "column",
+        "numerator",
+        "denominator"
+      ],
+      "additionalProperties": false
+    },
+    "alpha": {
+      "type": "number",
+      "exclusiveMinimum": 0,
+      "exclusiveMaximum": 1
+    }
+  },
+  "required": [
+    "contrast",
+    "alpha"
+  ],
+  "additionalProperties": false
+}

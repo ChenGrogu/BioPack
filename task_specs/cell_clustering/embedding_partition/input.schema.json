@@ -1,0 +1,12 @@
+{
+  "type": "object",
+  "properties": {
+    "matrix": {
+      "$ref": "../../../data_types/embedding.schema.json"
+    }
+  },
+  "required": [
+    "matrix"
+  ],
+  "additionalProperties": false
+}

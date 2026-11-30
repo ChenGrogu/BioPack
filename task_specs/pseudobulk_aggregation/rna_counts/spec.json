@@ -1,0 +1,105 @@
+{
+  "task_id": "pseudobulk_aggregation",
+  "profile_id": "rna_counts",
+  "schema_version": "1.0.0",
+  "contract_id": "pseudobulk_aggregation/rna_counts@1.0.0",
+  "name": {
+    "en": "pseudobulk aggregation",
+    "zh": "伪 bulk 聚合"
+  },
+  "aliases": [],
+  "domains": [
+    "scrna"
+  ],
+  "priority": "P0",
+  "lifecycle": "draft",
+  "goal": "伪 bulk 聚合",
+  "scope": "Sum raw counts by sample_id and cell_type; donor and condition retained; no log sums or pseudoreplication",
+  "excludes": "Sum raw counts by sample_id and cell_type; donor and condition retained; no log sums or pseudoreplication",
+  "input_schema": "task_specs/pseudobulk_aggregation/rna_counts/input.schema.json",
+  "parameter_schema": "task_specs/pseudobulk_aggregation/rna_counts/parameters.schema.json",
+  "output_schema": "task_specs/pseudobulk_aggregation/rna_counts/output.schema.json",
+  "protocol": "task_specs/protocol.schema.json",
+  "inputs": [
+    {
+      "role": "matrix",
+      "type": "rna_count_matrix",
+      "cardinality": 1,
+      "required": true,
+      "identity": "Explicit unique obs/feature IDs or typed table IDs; preserve declared order"
+    }
+  ],
+  "outputs": {
+    "core": {
+      "semantic_type": "pseudobulk_counts",
+      "format": "h5ad",
+      "fields": [
+        "obs_names",
+        "var_names",
+        "layers/counts",
+        "obs/n_cells",
+        "obs/sample_id",
+        "obs/donor_id",
+        "obs/condition",
+        "obs/cell_type",
+        "uns/source_mapping"
+      ],
+      "order": "Input object/feature order unless ranked; rank ascending with stable ID tie break",
+      "missing": "No silently dropped objects; unavailable statistics nullable only with test_status",
+      "units": "See profile scope and docs/output-semantics.md"
+    }
+  },
+  "semantic_constraints": [
+    "Sum raw counts by sample_id and cell_type; donor and condition retained; no log sums or pseudoreplication",
+    "No implicit modality, scale, assembly or identity conversion",
+    "IDs, provenance and reference versions must agree across inputs"
+  ],
+  "assets": {
+    "required_roles": [],
+    "policy": "Version and SHA256 required; algorithm-specific assets must be resolved by descriptor, never undocumented required extras"
+  },
+  "allowed_conversions": [
+    "Sparse-preserving physical conversion with ID and numerical equality checks"
+  ],
+  "forbidden_conversions": [
+    "Inferring counts from filename/X",
+    "Implicit log1p",
+    "Treating cells as biological replicates",
+    "Treating predicted matches as measured pairing"
+  ],
+  "validators": {
+    "input": "biopack.validation:validate_inputs",
+    "output": "biopack.validation:validate_output"
+  },
+  "examples": [
+    {
+      "path": "examples/fixtures/pseudobulk.json",
+      "expected": "passed",
+      "data": "synthetic"
+    },
+    {
+      "path": "examples/fixtures/pseudobulk.invalid.json",
+      "expected": "E_CHECKSUM",
+      "data": "synthetic"
+    }
+  ],
+  "definition_gaps": [],
+  "validation_gaps": [
+    "Profile has not completed full validated lifecycle review and evidence requirements"
+  ],
+  "basis": [
+    "User requirements 2026-11-23 sections 2-4",
+    "https://www.openproblems.bio/documentation/create_task/design-api/"
+  ],
+  "edam": {
+    "id": null,
+    "reason": "No exact term independently verified"
+  },
+  "history": [
+    {
+      "version": "1.0.0",
+      "change": "Initial draft; no compatibility promise until frozen"
+    }
+  ],
+  "compatibility": "Exact contract_id and content prerequisites only"
+}

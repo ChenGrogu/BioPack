@@ -1,0 +1,11 @@
+{
+  "format": "biopack.validation-example/1.0",
+  "id": "atac_region",
+  "contract_id": "dimensionality_reduction/atac_binary_embedding@1.0.0",
+  "scope": "synthetic_validation_only",
+  "phase": "input",
+  "expected": "rejected",
+  "expected_error_code": "E_COORDINATES",
+  "request": "invalid-region.json",
+  "request_sha256": "af342d72bd99b600eb25d8c4e1d2c42bb7363bed898c4e6d62e42d95af9dfd64"
+}

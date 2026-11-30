@@ -1,0 +1,24 @@
+{
+  "type": "object",
+  "properties": {
+    "rna": {
+      "$ref": "../../../data_types/rna_log_matrix.schema.json"
+    },
+    "atac": {
+      "$ref": "../../../data_types/atac_count_matrix.schema.json"
+    },
+    "pairs": {
+      "$ref": "../../../data_types/paired_modalities.schema.json"
+    },
+    "annotation": {
+      "$ref": "../../../data_types/gene_annotation.schema.json"
+    }
+  },
+  "required": [
+    "rna",
+    "atac",
+    "pairs",
+    "annotation"
+  ],
+  "additionalProperties": false
+}

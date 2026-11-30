@@ -1,0 +1,10 @@
+protocol_version: 1.0.0
+agent:
+  provider: null
+  model: null
+  api_key_env: BIOPACK_MODEL_API_KEY
+  max_model_calls: 0
+  max_repairs: 0
+  source_text_bytes: 2000000
+  build_timeout_seconds: 1200
+  note: Model backend and autonomous unseen-adapter generation are not yet implemented.

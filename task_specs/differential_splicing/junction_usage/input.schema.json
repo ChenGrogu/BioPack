@@ -1,0 +1,16 @@
+{
+  "type": "object",
+  "properties": {
+    "junctions": {
+      "$ref": "../../../data_types/junction_counts.schema.json"
+    },
+    "samples": {
+      "$ref": "../../../data_types/sample_design.schema.json"
+    }
+  },
+  "required": [
+    "junctions",
+    "samples"
+  ],
+  "additionalProperties": false
+}

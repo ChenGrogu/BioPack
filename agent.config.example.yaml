@@ -1,0 +1,27 @@
+model:
+  provider: codex
+  # Uses your existing Codex login; generated containers never receive credentials.
+  max_calls: 8
+  timeout_seconds: 420
+  max_prompt_chars: 350000
+  # Alternatively use provider: openai_compatible, model, base_url, api_key_env.
+interfaces:
+  version: 1.0.0
+  mode: auto
+  description: ""
+  contracts: []
+max_repairs: 2
+# Re-run an exact existing capability first; otherwise reuse a live-verified
+# compatible software environment. Set off to force a fresh configured base.
+environment_reuse: compatible
+# Compatible main uses from the same fixed source share one image build.
+# Conflicting requirements/support files are recorded and split into images.
+shared_images: compatible
+build_timeout_seconds: 900
+# Margin only, not an image-size estimate. Checked before generated builds.
+minimum_build_free_bytes: 4294967296
+# Add the daemon's actual storage path for non-default installations.
+storage_probe_paths: []
+base_image: biopack/core:0.1.0
+export: true
+sif_builder_image: biopack/sif-builder:1.5.5

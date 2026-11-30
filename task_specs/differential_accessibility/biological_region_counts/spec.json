@@ -1,0 +1,101 @@
+{
+  "task_id": "differential_accessibility",
+  "profile_id": "biological_region_counts",
+  "schema_version": "1.0.0",
+  "contract_id": "differential_accessibility/biological_region_counts@1.0.0",
+  "name": {
+    "en": "Independent biological-sample ATAC differential accessibility",
+    "zh": "独立生物样本区域差异可及性"
+  },
+  "aliases": [],
+  "domains": [
+    "bulk_atac"
+  ],
+  "priority": "P0",
+  "lifecycle": "draft",
+  "goal": "Estimate a declared condition contrast among independent biological cultures or subjects from measured fixed-region counts.",
+  "scope": "Homogeneous paired-fragment mate-overlap counts on one immutable region set; at least two biological units per modeled condition and estimable additive categorical design.",
+  "excludes": "Technical repeats, cells as replicates, repeated subjects, mixed biological unit types, insertion counts, normalized/binary values, population-level claims from cell-line cultures.",
+  "input_schema": "task_specs/differential_accessibility/biological_region_counts/input.schema.json",
+  "parameter_schema": "task_specs/differential_accessibility/biological_region_counts/parameters.schema.json",
+  "output_schema": "task_specs/differential_accessibility/biological_region_counts/output.schema.json",
+  "protocol": "task_specs/protocol.schema.json",
+  "inputs": [
+    {
+      "role": "matrix",
+      "type": "bulk_atac_paired_region_counts",
+      "format": "h5ad",
+      "cardinality": 1,
+      "required": true,
+      "unit": "paired fragment overlapping at least one aligned mate",
+      "organization": "biological samples by fixed regions, declared raw counts layer",
+      "identity": "Exact sample/region order; unique sample_id, biological_replicate_id, source_unit_id; replicate_type, condition and source evidence in obs; genomic identity in var/uns"
+    }
+  ],
+  "outputs": {
+    "core": {
+      "semantic_type": "differential_features",
+      "format": "tsv",
+      "fields": [
+        "feature_id",
+        "effect",
+        "effect_kind",
+        "statistic",
+        "pvalue",
+        "padj",
+        "test_status"
+      ],
+      "order": "Exactly input region order, one row per feature",
+      "missing": "Nullable statistics require filtered_or_unestimable status; retain all features; do not impute p values",
+      "units": "effect: log2(numerator/denominator); statistic is method-native and identified in provenance; pvalue/padj in [0,1]"
+    }
+  },
+  "semantic_constraints": [
+    "Same region_id, coordinates, assembly and region_set_version across samples; no peak-list row concatenation.",
+    "One replicate_type per request: independent_biological_culture or independent_subject; technical repeats are rejected.",
+    "Subject mode additionally requires unique donor_id; culture mode does not fabricate human donors.",
+    "Source evidence status is producer_metadata or user_declared; unique IDs do not independently prove biological independence.",
+    "Replicate and source-unit IDs unique, all modeled groups have >=2 units, no zero libraries or saturated/confounded design.",
+    "Positive effect is native log2(numerator/denominator); adjusted p values use the declared full input family.",
+    "Region selection using all samples is disclosed in provenance; no empirical FDR or independent biological validation claim follows from this profile."
+  ],
+  "assets": {
+    "required_roles": [],
+    "policy": "Version and SHA256 required; algorithm-specific assets must be resolved by descriptor, never undocumented required extras"
+  },
+  "allowed_conversions": [
+    "Sparse-preserving interchange; explicit dense conversion for original upstream fit only when observations * features <= 20000000."
+  ],
+  "forbidden_conversions": [
+    "Inferring counts from filename/X",
+    "Implicit log1p",
+    "Treating cells as biological replicates",
+    "Treating predicted matches as measured pairing"
+  ],
+  "validators": {
+    "input": "biopack.region_design:validate",
+    "output": "biopack.region_design:validate_output"
+  },
+  "examples": [],
+  "definition_gaps": [],
+  "validation_gaps": [
+    "Standalone real-data positive requests pending completion of the full-BAM count chain.",
+    "Actual Docker/SIF fits and independent original-method comparisons not_run; semantic boundary tests are software checks only."
+  ],
+  "basis": [
+    "https://subread.sourceforge.net/SubreadUsersGuide.pdf",
+    "https://www.encodeproject.org/experiments/ENCSR868FGK/",
+    "https://www.encodeproject.org/experiments/ENCSR095QNB/"
+  ],
+  "edam": {
+    "id": null,
+    "reason": "No exact term independently verified"
+  },
+  "history": [
+    {
+      "version": "1.0.0",
+      "change": "New explicit biological-culture / mate-overlap definition; frozen profiles unchanged."
+    }
+  ],
+  "compatibility": "Exact contract_id and content prerequisites only"
+}

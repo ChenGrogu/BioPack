@@ -1,0 +1,41 @@
+{
+  "protocol_version": "1.0.0",
+  "contract_id": "gene_identifier_mapping/bijective_counts@0.1.0",
+  "inputs": {
+    "matrix": {
+      "path": "rna.h5ad",
+      "format": "h5ad",
+      "sha256": "18142b5ef863bf2cf2c7098fd8be18e664d2c51ab64e2492ac7aa004df30a43d",
+      "semantic_type": "rna_count_matrix",
+      "axis": "observations_by_features",
+      "layer": "counts",
+      "modality": "rna",
+      "scale": "raw_counts",
+      "unit": "molecule",
+      "observation_unit": "cell",
+      "species": "Homo sapiens",
+      "feature_namespace": "symbol",
+      "feature_version": "fixture-v1",
+      "normalization": "none"
+    },
+    "mapping": {
+      "path": "gene-map.tsv",
+      "format": "tsv",
+      "semantic_type": "gene_id_mapping",
+      "sha256": "97fff022b1246e2125705ce1b0a83f23fae7d956dbdb34d8fc34403c07f2702b",
+      "species": "Homo sapiens",
+      "source_namespace": "symbol",
+      "source_version": "fixture-v1",
+      "target_namespace": "fixture_target_gene_id",
+      "target_version": "fixture-v1"
+    }
+  },
+  "parameters": {},
+  "execution": {
+    "seed": 17,
+    "cpus": 1,
+    "memory_mb": 2048,
+    "timeout_seconds": 180,
+    "network": false
+  }
+}

@@ -1,0 +1,47 @@
+{
+  "type": "object",
+  "properties": {
+    "contrast": {
+      "type": "object",
+      "properties": {
+        "column": {
+          "const": "condition"
+        },
+        "numerator": {
+          "type": "string",
+          "minLength": 1
+        },
+        "denominator": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "column",
+        "numerator",
+        "denominator"
+      ],
+      "additionalProperties": false
+    },
+    "alpha": {
+      "type": "number",
+      "exclusiveMinimum": 0,
+      "exclusiveMaximum": 1
+    },
+    "categorical_covariates": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[a-zA-Z][a-zA-Z0-9_]*$"
+      },
+      "uniqueItems": true,
+      "maxItems": 8
+    }
+  },
+  "required": [
+    "contrast",
+    "alpha",
+    "categorical_covariates"
+  ],
+  "additionalProperties": false
+}

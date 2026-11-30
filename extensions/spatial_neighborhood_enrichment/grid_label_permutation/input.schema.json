@@ -1,0 +1,12 @@
+{
+  "type": "object",
+  "properties": {
+    "locations": {
+      "$ref": "../../../data_types/spatial_coordinates.schema.json"
+    }
+  },
+  "required": [
+    "locations"
+  ],
+  "additionalProperties": false
+}

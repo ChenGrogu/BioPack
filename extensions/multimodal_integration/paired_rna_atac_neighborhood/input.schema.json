@@ -1,0 +1,20 @@
+{
+  "type": "object",
+  "properties": {
+    "rna": {
+      "$ref": "../../../data_types/rna_count_matrix.schema.json"
+    },
+    "atac": {
+      "$ref": "../../../data_types/atac_insertion_counts.schema.json"
+    },
+    "pairs": {
+      "$ref": "../../../data_types/paired_modalities.schema.json"
+    }
+  },
+  "required": [
+    "rna",
+    "atac",
+    "pairs"
+  ],
+  "additionalProperties": false
+}

@@ -1,0 +1,23 @@
+# Independent original-package call; never imports a BioPack adapter.
+args <- commandArgs(trailingOnly=TRUE)
+stopifnot(length(args)==6L,
+          as.character(packageVersion('limma'))=='3.62.2',
+          as.character(packageVersion('edgeR'))=='4.4.2')
+suppressPackageStartupMessages(library(limma))
+suppressPackageStartupMessages(library(edgeR))
+counts <- as.matrix(read.delim(args[1],row.names=1,check.names=FALSE))
+samples <- read.delim(args[2],row.names=1,check.names=FALSE,colClasses='character')
+stopifnot(identical(colnames(counts),rownames(samples)))
+covariates <- readLines(args[6])
+for(n in covariates) samples[[n]] <- factor(samples[[n]],levels=sort(unique(samples[[n]])))
+samples$condition <- factor(samples$condition,levels=c(args[4],args[5],sort(setdiff(unique(samples$condition),args[4:5]))))
+design <- model.matrix(reformulate(c(covariates,'condition')),samples)
+stopifnot(qr(design)$rank==ncol(design))
+coefficient <- 2L+sum(vapply(covariates,function(n) nlevels(samples[[n]])-1L,integer(1)))
+y <- edgeR::calcNormFactors(edgeR::DGEList(counts=counts),method='TMM')
+v <- limma::voom(y,design=design,normalize.method='none',span=0.5,plot=FALSE)
+fit <- limma::eBayes(limma::lmFit(v,design),trend=FALSE,robust=FALSE)
+result <- limma::topTable(fit,coef=coefficient,number=Inf,adjust.method='BH',sort.by='none')
+stopifnot(identical(rownames(result),rownames(counts)))
+write.table(result,args[3],sep='\t',quote=FALSE,col.names=NA)
+writeLines(capture.output(sessionInfo()),file.path(dirname(args[3]),'R-session.txt'))

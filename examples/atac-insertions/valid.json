@@ -1,0 +1,42 @@
+{
+  "protocol_version": "1.0.0",
+  "contract_id": "dimensionality_reduction/atac_insertion_embedding@1.0.0",
+  "inputs": {
+    "matrix": {
+      "path": "counts.h5ad",
+      "sha256": "3237d62a9615655d65c186791e01d13c39cd596f532d6760d455828e1e206fee",
+      "layer": "X",
+      "format": "h5ad",
+      "semantic_type": "atac_insertion_counts",
+      "modality": "atac",
+      "scale": "raw_counts",
+      "unit": "insertion",
+      "observation_unit": "cell",
+      "axis": "observations_by_features",
+      "species": "synthetic",
+      "feature_namespace": "assembly:chrom:start-end",
+      "feature_version": "v1",
+      "normalization": "none",
+      "assembly": "test-build",
+      "region_set_version": "test-v1",
+      "coordinates": "0-based-half-open",
+      "chromosome_style": "chr",
+      "region_set_sha256": "0c1ed82786cd26b371a0c6df145acc5d6dd21dfe38531337889487f89d8cb1cb",
+      "source_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+      "counting_rule": "deduplicated_fragment_ends_in_regions",
+      "producer": "synthetic-fixture",
+      "producer_version": "1",
+      "evidence_kind": "measured"
+    }
+  },
+  "parameters": {
+    "n_components": 2
+  },
+  "execution": {
+    "seed": 17,
+    "timeout_seconds": 120,
+    "cpus": 1,
+    "memory_mb": 1024,
+    "network": false
+  }
+}

@@ -1,0 +1,6 @@
+FROM biopack/irena-rna-methods:development
+USER 0
+COPY igraph_1.6.0.tar.gz /tmp/packages/
+RUN MAKEFLAGS=-j2 R CMD INSTALL /tmp/packages/igraph_1.6.0.tar.gz
+RUN Rscript -e 'stopifnot(as.character(packageVersion("igraph"))=="1.6.0"); write.csv(as.data.frame(installed.packages()[,c("Package","Version","Built")]),"/opt/irena-evidence/packages.csv",row.names=FALSE)'
+USER 10001

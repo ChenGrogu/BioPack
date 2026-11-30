@@ -1,0 +1,20 @@
+{
+  "type": "object",
+  "properties": {
+    "alignment": {
+      "$ref": "../../../data_types/alignment.schema.json"
+    },
+    "annotation": {
+      "$ref": "../../../data_types/gene_annotation.schema.json"
+    },
+    "samples": {
+      "$ref": "../../../data_types/sample_metadata.schema.json"
+    }
+  },
+  "required": [
+    "alignment",
+    "annotation",
+    "samples"
+  ],
+  "additionalProperties": false
+}

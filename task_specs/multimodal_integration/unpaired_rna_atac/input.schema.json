@@ -1,0 +1,16 @@
+{
+  "type": "object",
+  "properties": {
+    "rna": {
+      "$ref": "../../../data_types/rna_count_matrix.schema.json"
+    },
+    "atac": {
+      "$ref": "../../../data_types/atac_count_matrix.schema.json"
+    }
+  },
+  "required": [
+    "rna",
+    "atac"
+  ],
+  "additionalProperties": false
+}

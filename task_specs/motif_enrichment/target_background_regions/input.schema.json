@@ -1,0 +1,24 @@
+{
+  "type": "object",
+  "properties": {
+    "targets": {
+      "$ref": "../../../data_types/genomic_intervals.schema.json"
+    },
+    "background": {
+      "$ref": "../../../data_types/genomic_intervals.schema.json"
+    },
+    "reference": {
+      "$ref": "../../../data_types/reference_sequence.schema.json"
+    },
+    "motifs": {
+      "$ref": "../../../data_types/motif_library.schema.json"
+    }
+  },
+  "required": [
+    "targets",
+    "background",
+    "reference",
+    "motifs"
+  ],
+  "additionalProperties": false
+}

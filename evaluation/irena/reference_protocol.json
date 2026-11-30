@@ -1,0 +1,15 @@
+{
+  "frozen_before_comparison": true,
+  "purpose": "Development scientific fidelity checks, not publication holdout",
+  "source_commit": "7441264a37676f6e3e2eb34f6e2419e4eb1007a5",
+  "reference_script": "evaluation/irena/independent_reference.R",
+  "reference_calls_adapter": false,
+  "seed": 20261123,
+  "randomness": "Reset seed separately before trajectory, modules and GENIE3 to match separate public jobs",
+  "rtol": 1e-9,
+  "atol": 1e-10,
+  "identities": "Exact cell/gene IDs; align by IDs for comparison, never by accidental row order",
+  "comparisons": ["pseudotime values and unchanged raw counts", "gene module labels and binned profiles", "all TF candidate weights", "motif-filtered edge identities and preserved weights", "TF/module significance against original Cor_TFs retained statistics"],
+  "cases": ["First 256 PBMC cells, 197 preselected chr20 genes", "Last 192 cells of that fixed subset, identical gene universe"],
+  "known_limits": ["Real PBMC development data, not original paper dataset", "chr20 reference subset", "Original get_tss_region coordinate convention retained", "Original add_regulation_type first-bin behavior retained and documented", "Module input projected to original documented assignment-only format; no statistical formula patch"]
+}

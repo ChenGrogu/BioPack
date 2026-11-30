@@ -1,0 +1,553 @@
+{
+  "version": "0.1.0",
+  "domains": [
+    "scrna",
+    "scatac",
+    "rna_atac",
+    "bulk_rna",
+    "bulk_atac"
+  ],
+  "profiles": [
+    {
+      "contract_id": "read_qc/rna_paired_fastq@1.0.0",
+      "task_id": "read_qc",
+      "domains": [
+        "scrna",
+        "scatac",
+        "bulk_rna",
+        "bulk_atac"
+      ],
+      "priority": "P1",
+      "lifecycle": "draft"
+    },
+    {
+      "contract_id": "read_preprocess/rna_paired_fastq@1.0.0",
+      "task_id": "read_preprocess",
+      "domains": [
+        "scrna",
+        "bulk_rna"
+      ],
+      "priority": "P1",
+      "lifecycle": "draft"
+    },
+    {
+      "contract_id": "sequence_alignment/rna_spliced@1.0.0",
+      "task_id": "sequence_alignment",
+      "domains": [
+        "scrna",
+        "bulk_rna"
+      ],
+      "priority": "P1",
+      "lifecycle": "draft"
+    },
+    {
+      "contract_id": "expression_quantification/bulk_alignment_counts@1.0.0",
+      "task_id": "expression_quantification",
+      "domains": [
+        "bulk_rna"
+      ],
+      "priority": "P1",
+      "lifecycle": "draft"
+    },
+    {
+      "contract_id": "atac_fragment_generation/barcoded_alignment@1.0.0",
+      "task_id": "atac_fragment_generation",
+      "domains": [
+        "scatac"
+      ],
+      "priority": "P1",
+      "lifecycle": "draft"
+    },
+    {
+      "contract_id": "peak_set_construction/interval_union@1.0.0",
+      "task_id": "peak_set_construction",
+      "domains": [
+        "scatac",
+        "bulk_atac"
+      ],
+      "priority": "P0",
+      "lifecycle": "draft"
+    },
+    {
+      "contract_id": "region_quantification/scatac_fragment_counts@1.0.0",
+      "task_id": "region_quantification",
+      "domains": [
+        "scatac"
+      ],
+      "priority": "P0",
+      "lifecycle": "draft"
+    },
+    {
+      "contract_id": "cell_qc/rna_counts@1.0.0",
+      "task_id": "cell_qc",
+      "domains": [
+        "scrna"
+      ],
+      "priority": "P0",
+      "lifecycle": "draft"
+    },
+    {
+      "contract_id": "doublet_detection/rna_counts_per_library@1.0.0",
+      "task_id": "doublet_detection",
+      "domains": [
+        "scrna"
+      ],
+      "priority": "P0",
+      "lifecycle": "draft"
+    },
+    {
+      "contract_id": "ambient_rna_correction/empty_droplet_counts@1.0.0",
+      "task_id": "ambient_rna_correction",
+      "domains": [
+        "scrna"
+      ],
+      "priority": "P1",
+      "lifecycle": "draft"
+    },
+    {
+      "contract_id": "expression_normalization/library_log1p@1.0.0",
+      "task_id": "expression_normalization",
+      "domains": [
+        "scrna"
+      ],
+      "priority": "P0",
+      "lifecycle": "draft"
+    },
+    {
+      "contract_id": "feature_selection/rna_log_hvg@1.0.0",
+      "task_id": "feature_selection",
+      "domains": [
+        "scrna"
+      ],
+      "priority": "P0",
+      "lifecycle": "draft"
+    },
+    {
+      "contract_id": "dimensionality_reduction/atac_tfidf_embedding@1.0.0",
+      "task_id": "dimensionality_reduction",
+      "domains": [
+        "scatac"
+      ],
+      "priority": "P0",
+      "lifecycle": "draft"
+    },
+    {
+      "contract_id": "cell_clustering/embedding_partition@1.0.0",
+      "task_id": "cell_clustering",
+      "domains": [
+        "scrna",
+        "scatac",
+        "rna_atac"
+      ],
+      "priority": "P0",
+      "lifecycle": "draft"
+    },
+    {
+      "contract_id": "batch_integration/rna_embedding@1.0.0",
+      "task_id": "batch_integration",
+      "domains": [
+        "scrna"
+      ],
+      "priority": "P0",
+      "lifecycle": "draft"
+    },
+    {
+      "contract_id": "cell_annotation/reference_transfer@1.0.0",
+      "task_id": "cell_annotation",
+      "domains": [
+        "scrna"
+      ],
+      "priority": "P0",
+      "lifecycle": "draft"
+    },
+    {
+      "contract_id": "marker_detection/rna_group_markers@1.0.0",
+      "task_id": "marker_detection",
+      "domains": [
+        "scrna"
+      ],
+      "priority": "P0",
+      "lifecycle": "draft"
+    },
+    {
+      "contract_id": "pseudobulk_aggregation/rna_counts@1.0.0",
+      "task_id": "pseudobulk_aggregation",
+      "domains": [
+        "scrna"
+      ],
+      "priority": "P0",
+      "lifecycle": "draft"
+    },
+    {
+      "contract_id": "differential_expression/bulk_counts@1.0.0",
+      "task_id": "differential_expression",
+      "domains": [
+        "bulk_rna"
+      ],
+      "priority": "P0",
+      "lifecycle": "draft"
+    },
+    {
+      "contract_id": "differential_splicing/junction_usage@1.0.0",
+      "task_id": "differential_splicing",
+      "domains": [
+        "bulk_rna"
+      ],
+      "priority": "P1",
+      "lifecycle": "draft"
+    },
+    {
+      "contract_id": "differential_abundance/sample_cell_type_counts@1.0.0",
+      "task_id": "differential_abundance",
+      "domains": [
+        "scrna",
+        "scatac"
+      ],
+      "priority": "P1",
+      "lifecycle": "draft"
+    },
+    {
+      "contract_id": "bulk_deconvolution/reference_proportions@1.0.0",
+      "task_id": "bulk_deconvolution",
+      "domains": [
+        "bulk_rna"
+      ],
+      "priority": "P1",
+      "lifecycle": "draft"
+    },
+    {
+      "contract_id": "atac_qc/fragment_peak_qc@1.0.0",
+      "task_id": "atac_qc",
+      "domains": [
+        "scatac"
+      ],
+      "priority": "P0",
+      "lifecycle": "draft"
+    },
+    {
+      "contract_id": "peak_calling/bulk_paired_alignment@1.0.0",
+      "task_id": "peak_calling",
+      "domains": [
+        "bulk_atac"
+      ],
+      "priority": "P0",
+      "lifecycle": "draft"
+    },
+    {
+      "contract_id": "accessibility_normalization/tfidf@1.0.0",
+      "task_id": "accessibility_normalization",
+      "domains": [
+        "scatac"
+      ],
+      "priority": "P0",
+      "lifecycle": "draft"
+    },
+    {
+      "contract_id": "differential_accessibility/bulk_region_counts@1.0.0",
+      "task_id": "differential_accessibility",
+      "domains": [
+        "bulk_atac"
+      ],
+      "priority": "P0",
+      "lifecycle": "draft"
+    },
+    {
+      "contract_id": "motif_enrichment/target_background_regions@1.0.0",
+      "task_id": "motif_enrichment",
+      "domains": [
+        "scatac",
+        "bulk_atac"
+      ],
+      "priority": "P1",
+      "lifecycle": "draft"
+    },
+    {
+      "contract_id": "motif_activity/bias_corrected_deviation@1.0.0",
+      "task_id": "motif_activity",
+      "domains": [
+        "scatac",
+        "bulk_atac"
+      ],
+      "priority": "P1",
+      "lifecycle": "draft"
+    },
+    {
+      "contract_id": "gene_activity_estimation/region_gene_sum@1.0.0",
+      "task_id": "gene_activity_estimation",
+      "domains": [
+        "scatac",
+        "bulk_atac"
+      ],
+      "priority": "P1",
+      "lifecycle": "draft"
+    },
+    {
+      "contract_id": "peak_gene_linking/paired_correlation@1.0.0",
+      "task_id": "peak_gene_linking",
+      "domains": [
+        "rna_atac"
+      ],
+      "priority": "P1",
+      "lifecycle": "draft"
+    },
+    {
+      "contract_id": "multimodal_integration/paired_rna_atac@1.0.0",
+      "task_id": "multimodal_integration",
+      "domains": [
+        "rna_atac"
+      ],
+      "priority": "P0",
+      "lifecycle": "draft"
+    },
+    {
+      "contract_id": "modality_matching/unpaired_matching@1.0.0",
+      "task_id": "modality_matching",
+      "domains": [
+        "rna_atac"
+      ],
+      "priority": "P1",
+      "lifecycle": "draft"
+    },
+    {
+      "contract_id": "modality_prediction/atac_to_rna_inference@1.0.0",
+      "task_id": "modality_prediction",
+      "domains": [
+        "rna_atac"
+      ],
+      "priority": "P1",
+      "lifecycle": "draft"
+    },
+    {
+      "contract_id": "grn_inference/expression_tf_targets@1.0.0",
+      "task_id": "grn_inference",
+      "domains": [
+        "scrna",
+        "bulk_rna"
+      ],
+      "priority": "P0",
+      "lifecycle": "draft"
+    },
+    {
+      "contract_id": "regulon_activity/expression_regulon_scores@1.0.0",
+      "task_id": "regulon_activity",
+      "domains": [
+        "scrna",
+        "bulk_rna"
+      ],
+      "priority": "P1",
+      "lifecycle": "draft"
+    },
+    {
+      "contract_id": "cell_communication/ligand_receptor_groups@1.0.0",
+      "task_id": "cell_communication",
+      "domains": [
+        "scrna"
+      ],
+      "priority": "P1",
+      "lifecycle": "draft"
+    },
+    {
+      "contract_id": "trajectory_inference/rooted_embedding@1.0.0",
+      "task_id": "trajectory_inference",
+      "domains": [
+        "scrna",
+        "scatac"
+      ],
+      "priority": "P1",
+      "lifecycle": "draft"
+    },
+    {
+      "contract_id": "rna_velocity/spliced_unspliced@1.0.0",
+      "task_id": "rna_velocity",
+      "domains": [
+        "scrna"
+      ],
+      "priority": "P1",
+      "lifecycle": "draft"
+    },
+    {
+      "contract_id": "functional_enrichment/overrepresentation@1.0.0",
+      "task_id": "functional_enrichment",
+      "domains": [
+        "scrna",
+        "bulk_rna"
+      ],
+      "priority": "P0",
+      "lifecycle": "draft"
+    },
+    {
+      "contract_id": "gene_set_scoring/expression_scores@1.0.0",
+      "task_id": "gene_set_scoring",
+      "domains": [
+        "scrna",
+        "bulk_rna"
+      ],
+      "priority": "P1",
+      "lifecycle": "draft"
+    },
+    {
+      "contract_id": "dimensionality_reduction/rna_log_embedding@1.0.0",
+      "task_id": "dimensionality_reduction",
+      "domains": [
+        "scrna"
+      ],
+      "priority": "P0",
+      "lifecycle": "draft"
+    },
+    {
+      "contract_id": "feature_selection/atac_frequency@1.0.0",
+      "task_id": "feature_selection",
+      "domains": [
+        "scatac"
+      ],
+      "priority": "P0",
+      "lifecycle": "draft"
+    },
+    {
+      "contract_id": "multimodal_integration/unpaired_rna_atac@1.0.0",
+      "task_id": "multimodal_integration",
+      "domains": [
+        "rna_atac"
+      ],
+      "priority": "P0",
+      "lifecycle": "draft"
+    },
+    {
+      "contract_id": "multimodal_integration/partially_paired_rna_atac@1.0.0",
+      "task_id": "multimodal_integration",
+      "domains": [
+        "rna_atac"
+      ],
+      "priority": "P0",
+      "lifecycle": "draft"
+    },
+    {
+      "contract_id": "functional_enrichment/ranked_list@1.0.0",
+      "task_id": "functional_enrichment",
+      "domains": [
+        "scrna",
+        "bulk_rna"
+      ],
+      "priority": "P0",
+      "lifecycle": "draft"
+    },
+    {
+      "contract_id": "cell_annotation/pretrained_rna@1.0.0",
+      "task_id": "cell_annotation",
+      "domains": [
+        "scrna"
+      ],
+      "priority": "P0",
+      "lifecycle": "draft"
+    },
+    {
+      "contract_id": "cell_annotation/rna_to_atac_transfer@1.0.0",
+      "task_id": "cell_annotation",
+      "domains": [
+        "rna_atac"
+      ],
+      "priority": "P0",
+      "lifecycle": "draft"
+    },
+    {
+      "contract_id": "grn_inference/rna_atac_motif@1.0.0",
+      "task_id": "grn_inference",
+      "domains": [
+        "rna_atac"
+      ],
+      "priority": "P0",
+      "lifecycle": "draft"
+    },
+    {
+      "contract_id": "differential_expression/rna_pseudobulk@1.0.0",
+      "task_id": "differential_expression",
+      "domains": [
+        "scrna"
+      ],
+      "priority": "P0",
+      "lifecycle": "draft"
+    },
+    {
+      "contract_id": "differential_accessibility/atac_pseudobulk@1.0.0",
+      "task_id": "differential_accessibility",
+      "domains": [
+        "scatac"
+      ],
+      "priority": "P0",
+      "lifecycle": "draft"
+    },
+    {
+      "contract_id": "region_quantification/bulk_fragment_counts@1.0.0",
+      "task_id": "region_quantification",
+      "domains": [
+        "bulk_atac"
+      ],
+      "priority": "P0",
+      "lifecycle": "draft"
+    },
+    {
+      "contract_id": "region_quantification/scatac_insertions@1.0.0",
+      "task_id": "region_quantification",
+      "domains": [
+        "scatac"
+      ],
+      "priority": "P0",
+      "lifecycle": "draft"
+    },
+    {
+      "contract_id": "region_quantification/scatac_binary@1.0.0",
+      "task_id": "region_quantification",
+      "domains": [
+        "scatac"
+      ],
+      "priority": "P0",
+      "lifecycle": "draft"
+    },
+    {
+      "contract_id": "expression_quantification/bulk_estimated_counts@1.0.0",
+      "task_id": "expression_quantification",
+      "domains": [
+        "bulk_rna"
+      ],
+      "priority": "P1",
+      "lifecycle": "draft"
+    },
+    {
+      "contract_id": "expression_quantification/scrna_umi_counts@1.0.0",
+      "task_id": "expression_quantification",
+      "domains": [
+        "scrna"
+      ],
+      "priority": "P1",
+      "lifecycle": "draft"
+    },
+    {
+      "contract_id": "sequence_alignment/atac_paired@1.0.0",
+      "task_id": "sequence_alignment",
+      "domains": [
+        "scatac",
+        "bulk_atac"
+      ],
+      "priority": "P1",
+      "lifecycle": "draft"
+    },
+    {
+      "contract_id": "batch_integration/rna_corrected_matrix@1.0.0",
+      "task_id": "batch_integration",
+      "domains": [
+        "scrna"
+      ],
+      "priority": "P0",
+      "lifecycle": "draft"
+    },
+    {
+      "contract_id": "modality_prediction/atac_to_rna_training@1.0.0",
+      "task_id": "modality_prediction",
+      "domains": [
+        "rna_atac"
+      ],
+      "priority": "P1",
+      "lifecycle": "draft"
+    }
+  ]
+}

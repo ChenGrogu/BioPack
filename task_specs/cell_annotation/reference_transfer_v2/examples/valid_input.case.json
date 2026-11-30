@@ -1,0 +1,11 @@
+{
+  "format": "biopack.validation-example/1.0",
+  "id": "annotation_valid_input",
+  "contract_id": "cell_annotation/reference_transfer@2.0.0",
+  "scope": "synthetic_validation_only",
+  "phase": "input",
+  "expected": "accepted",
+  "expected_error_code": null,
+  "request": "valid-request.json",
+  "request_sha256": "d2099b440a5ab87bc0230b016dff3615ade9b6a3677a62239e7f4cdcb69d4a92"
+}

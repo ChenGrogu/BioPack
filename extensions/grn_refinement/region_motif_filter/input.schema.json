@@ -1,0 +1,81 @@
+{
+  "type": "object",
+  "properties": {
+    "network": {
+      "type": "object",
+      "properties": {
+        "path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "format": {
+          "const": "tsv"
+        },
+        "semantic_type": {
+          "const": "network"
+        }
+      },
+      "required": [
+        "path",
+        "sha256",
+        "format",
+        "semantic_type"
+      ],
+      "additionalProperties": false
+    },
+    "regions": {
+      "type": "object",
+      "properties": {
+        "path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "format": {
+          "const": "tsv"
+        },
+        "semantic_type": {
+          "const": "gene_linked_intervals"
+        },
+        "species": {
+          "type": "string",
+          "minLength": 1
+        },
+        "assembly": {
+          "type": "string",
+          "minLength": 1
+        },
+        "feature_namespace": {
+          "type": "string",
+          "minLength": 1
+        },
+        "coordinates": {
+          "const": "0_based_half_open"
+        }
+      },
+      "required": [
+        "path",
+        "sha256",
+        "format",
+        "semantic_type",
+        "species",
+        "assembly",
+        "feature_namespace",
+        "coordinates"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "network",
+    "regions"
+  ],
+  "additionalProperties": false
+}

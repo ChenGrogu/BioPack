@@ -1,0 +1,13 @@
+{
+  "type": "object",
+  "properties": {
+    "target_sum": {
+      "type": "number",
+      "exclusiveMinimum": 0
+    }
+  },
+  "required": [
+    "target_sum"
+  ],
+  "additionalProperties": false
+}

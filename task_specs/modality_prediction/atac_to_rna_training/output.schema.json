@@ -1,0 +1,26 @@
+{
+  "type": "object",
+  "properties": {
+    "path": {
+      "type": "string",
+      "minLength": 1
+    },
+    "format": {
+      "const": "json"
+    },
+    "semantic_type": {
+      "const": "trained_model"
+    },
+    "sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    }
+  },
+  "required": [
+    "path",
+    "format",
+    "semantic_type",
+    "sha256"
+  ],
+  "additionalProperties": false
+}

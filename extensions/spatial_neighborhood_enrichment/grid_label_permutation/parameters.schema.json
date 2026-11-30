@@ -1,0 +1,31 @@
+{
+  "type": "object",
+  "properties": {
+    "cluster_key": {
+      "type": "string",
+      "minLength": 1
+    },
+    "n_neighbors": {
+      "type": "integer",
+      "minimum": 2,
+      "maximum": 12
+    },
+    "n_rings": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 5
+    },
+    "n_perms": {
+      "type": "integer",
+      "minimum": 100,
+      "maximum": 100000
+    }
+  },
+  "required": [
+    "cluster_key",
+    "n_neighbors",
+    "n_rings",
+    "n_perms"
+  ],
+  "additionalProperties": false
+}

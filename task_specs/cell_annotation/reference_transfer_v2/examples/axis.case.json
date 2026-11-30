@@ -1,0 +1,11 @@
+{
+  "format": "biopack.validation-example/1.0",
+  "id": "annotation_axis",
+  "contract_id": "cell_annotation/reference_transfer@2.0.0",
+  "scope": "synthetic_validation_only",
+  "phase": "input",
+  "expected": "rejected",
+  "expected_error_code": "E_SEMANTICS",
+  "request": "invalid-axis.json",
+  "request_sha256": "3f4d4c902deba865dcc4a6961c55017be1b1b546c7da349e0d76a9acfa8e6e05"
+}

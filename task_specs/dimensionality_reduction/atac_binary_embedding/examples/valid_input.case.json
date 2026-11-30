@@ -1,0 +1,11 @@
+{
+  "format": "biopack.validation-example/1.0",
+  "id": "atac_valid_input",
+  "contract_id": "dimensionality_reduction/atac_binary_embedding@1.0.0",
+  "scope": "synthetic_validation_only",
+  "phase": "input",
+  "expected": "accepted",
+  "expected_error_code": null,
+  "request": "valid-request.json",
+  "request_sha256": "09064f759dc6eb56961b1691b57695edc6550ca7b499e5173215976ade200c21"
+}

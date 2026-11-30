@@ -1,0 +1,30 @@
+{
+  "protocol_version": "1.0.0",
+  "contract_id": "regulatory_module_analysis/signed_tf_targets@0.1.0",
+  "inputs": {
+    "network": {
+      "path": "network-fixture.tsv",
+      "sha256": "0dac7d4e237a058c2a40414d47285d64a1cd3300a90e621f092b52d3f00c104a",
+      "format": "tsv",
+      "semantic_type": "network"
+    },
+    "profiles": {
+      "path": "profiles-fixture.h5ad",
+      "sha256": "8b8d2468268f9e82a8989f1b1af7ad1d2fb38b3ee68c5155f0d19317c7849a10",
+      "format": "h5ad",
+      "semantic_type": "pseudotime_binned_expression_profiles"
+    }
+  },
+  "parameters": {
+    "minimum_edge_score": 0.0002,
+    "tf_log_fdr": 2,
+    "module_fdr": 0.05
+  },
+  "execution": {
+    "seed": 20261123,
+    "timeout_seconds": 900,
+    "cpus": 2,
+    "memory_mb": 4096,
+    "network": false
+  }
+}

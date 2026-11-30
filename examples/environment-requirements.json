@@ -1,0 +1,12 @@
+{
+  "python": "3.11",
+  "pip": ["scanpy==1.9.1"],
+  "r_packages": [],
+  "apt_packages": [],
+  "target": {
+    "os": "linux",
+    "architecture": "amd64",
+    "device": "cpu",
+    "python_environment": "isolated"
+  }
+}

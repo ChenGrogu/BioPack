@@ -1,0 +1,12 @@
+{
+  "type": "object",
+  "properties": {
+    "peaks": {
+      "$ref": "../../../data_types/genomic_intervals.schema.json"
+    }
+  },
+  "required": [
+    "peaks"
+  ],
+  "additionalProperties": false
+}

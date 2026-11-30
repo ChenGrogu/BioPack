@@ -1,0 +1,11 @@
+{
+  "format": "biopack.validation-example/1.0",
+  "id": "bulk_valid_input",
+  "contract_id": "differential_expression/bulk_design_counts@1.0.0",
+  "scope": "synthetic_validation_only",
+  "phase": "input",
+  "expected": "accepted",
+  "expected_error_code": null,
+  "request": "valid-request.json",
+  "request_sha256": "0cb8ab6184e2bbe386a3860b947a364d6e82cad6fc0e86b40cfb1a982503ec9a"
+}

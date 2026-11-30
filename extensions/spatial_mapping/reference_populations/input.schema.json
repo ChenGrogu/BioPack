@@ -1,0 +1,216 @@
+{
+  "type": "object",
+  "properties": {
+    "reference": {
+      "type": "object",
+      "properties": {
+        "path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "format": {
+          "const": "h5ad"
+        },
+        "semantic_type": {
+          "const": "rna_count_matrix"
+        },
+        "modality": {
+          "const": "rna"
+        },
+        "scale": {
+          "const": "raw_counts"
+        },
+        "observation_unit": {
+          "const": "cell"
+        },
+        "unit": {
+          "const": "molecule"
+        },
+        "axis": {
+          "const": "observations_by_features"
+        },
+        "layer": {
+          "type": "string",
+          "minLength": 1
+        },
+        "species": {
+          "type": "string",
+          "minLength": 1
+        },
+        "feature_namespace": {
+          "type": "string",
+          "minLength": 1
+        },
+        "feature_version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "normalization": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "path",
+        "format",
+        "semantic_type",
+        "sha256",
+        "modality",
+        "scale",
+        "observation_unit",
+        "unit",
+        "axis",
+        "layer",
+        "species",
+        "feature_namespace",
+        "feature_version",
+        "normalization"
+      ],
+      "additionalProperties": false
+    },
+    "spatial": {
+      "type": "object",
+      "properties": {
+        "path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "format": {
+          "const": "h5ad"
+        },
+        "semantic_type": {
+          "const": "spatial_rna_counts"
+        },
+        "modality": {
+          "const": "rna"
+        },
+        "scale": {
+          "const": "raw_counts"
+        },
+        "observation_unit": {
+          "const": "spatial_location"
+        },
+        "unit": {
+          "const": "molecule"
+        },
+        "axis": {
+          "const": "observations_by_features"
+        },
+        "layer": {
+          "type": "string",
+          "minLength": 1
+        },
+        "species": {
+          "type": "string",
+          "minLength": 1
+        },
+        "feature_namespace": {
+          "type": "string",
+          "minLength": 1
+        },
+        "feature_version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "normalization": {
+          "type": "string",
+          "minLength": 1
+        },
+        "coordinate_units": {
+          "enum": [
+            "micrometer",
+            "image_pixel",
+            "source_coordinate_unit"
+          ]
+        },
+        "coordinate_frame": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "path",
+        "format",
+        "semantic_type",
+        "sha256",
+        "modality",
+        "scale",
+        "observation_unit",
+        "unit",
+        "axis",
+        "layer",
+        "species",
+        "feature_namespace",
+        "feature_version",
+        "normalization",
+        "coordinate_units",
+        "coordinate_frame"
+      ],
+      "additionalProperties": false
+    },
+    "training_features": {
+      "type": "object",
+      "properties": {
+        "path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "format": {
+          "const": "tsv"
+        },
+        "semantic_type": {
+          "const": "training_gene_set"
+        },
+        "species": {
+          "type": "string",
+          "minLength": 1
+        },
+        "feature_namespace": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source": {
+          "type": "string",
+          "minLength": 1
+        },
+        "version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "selection_scope": {
+          "const": "external_reference_not_evaluation_targets"
+        }
+      },
+      "required": [
+        "path",
+        "sha256",
+        "format",
+        "semantic_type",
+        "species",
+        "feature_namespace",
+        "source",
+        "version",
+        "selection_scope"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "reference",
+    "spatial",
+    "training_features"
+  ],
+  "additionalProperties": false
+}

@@ -1,0 +1,40 @@
+{
+  "protocol_version": "1.0.0",
+  "contract_id": "differential_expression/bulk_design_counts@1.0.0",
+  "inputs": {
+    "matrix": {
+      "format": "h5ad",
+      "semantic_type": "bulk_rna_observed_counts",
+      "modality": "rna",
+      "scale": "raw_counts",
+      "observation_unit": "biological_sample",
+      "axis": "observations_by_features",
+      "normalization": "none",
+      "layer": "X",
+      "species": "Homo sapiens",
+      "feature_version": "synthetic-fixture-v1",
+      "unit": "fragment",
+      "feature_namespace": "gene_symbol",
+      "path": "invalid-confounded_batch.h5ad",
+      "sha256": "931d5ef49c3d1e9be8fdce9d53e6289b2da5d8ff8c79506aca6fd6e3f30f21f5"
+    }
+  },
+  "parameters": {
+    "contrast": {
+      "column": "condition",
+      "numerator": "treated",
+      "denominator": "control"
+    },
+    "alpha": 0.05,
+    "categorical_covariates": [
+      "batch"
+    ]
+  },
+  "execution": {
+    "seed": 17,
+    "cpus": 1,
+    "memory_mb": 1024,
+    "timeout_seconds": 60,
+    "network": false
+  }
+}

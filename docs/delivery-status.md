@@ -1,0 +1,248 @@
+# Delivery status — 2026-11-27
+
+**2026-11-29 12:47 CST，工程 0.8.3：** 原方法版本清单误抄现在可在构建前被拒绝；770 项回归通过、2 项跳过，独立 wheel 安装通过。本日第 01 次开发尝试的三次构建通过，但六次执行均在拟合前失败，全部保留。第 02 次完整数据开发尝试已启动，尚未得出科学验收结论；原正式 4/5/3 不变。[修复、证据与后续路径](native-inventory-fix-20261129.md)。
+
+**2026-11-29 工程修复 0.8.2：** 已修复公开执行上下文传递和独立原方法 Python 的依赖归属。758 项回归通过、2 项跳过；另 2 项历史源码检查通过，独立 wheel 安装及真实 Docker/SIF 解释器探测通过。这些是工程证据，新的完整数据自动封装尚待实际终态；旧失败和原正式 4/5/3 不变。[修复与边界](native-environment-fix-20261129.md)。
+
+**2026-11-28 23:45 CST 终态：** 本轮两次完整原方法补验及 39 项独立 wheel 例证检查已完成；两次 pycisTopic 自动开发尝试均失败，未产生成功方法镜像或科学分析。下一轮先修复生成阶段的执行上下文及原方法依赖所属环境，再重新冻结容器验收。原正式 4/5/3 不变。详见[本轮结果与后续路径](next-experiments-20261128.md)。下方时间条目为历史状态。
+
+2026-11-28 23:38 CST 更新：pycisTopic 首次自动开发尝试因输入 token 超预算在构建前失败，记录完整保留。新的独立尝试采用已指定接口的上下文配置，并修正实验工作目录传递；科学条件、预算及验收器不变。740 项软件检查通过、2 项跳过，新尝试尚无交付结论。详见[尝试与失败记录](pycistopic-development-20261128.md)。以下带日期的文字保留其对应检查点。
+
+## 2026-11-28 native follow-up and portable examples
+
+Two complete native calls finished. The unobserved MultiVI repeat matches the retained adapter under the original tolerance but still differs from the historical original result. The second complete pycisTopic input passed native output auditing under the separately declared 7,200-second development limit. A portable bank passed 39 installed-wheel input/output checks; 25 unique evaluator tests passed. Controller 0.8.1, the frozen catalogue and original 4/5/3 outcomes remain unchanged. A separate pycisTopic automatic development attempt has started; it is not yet an accepted method package. See [native evidence](native-followup-20261128.md) and [the separate attempt](pycistopic-development-20261128.md).
+
+
+
+当前版本为0.8.1；完整数据实验、安装命令与分层限制见[本轮交付](release-0.8.1.md)。以下日期条目保留历史状态。
+
+
+
+2026-11-27 arena 补验：scRNA 参考注释与 bulk RNA 差异表达两个方向各形成三方法 × 三输入 × 两运行时的比较。36/36 格接口及原方法一致性通过，其中 20 格本轮新执行、16 格复用既有结果；新增独立原方法拟合 2 次。原正式 12 项结果保持 4/5/3，目录生命周期未提升。MultiVI 完整双入口观察已结束，新观察对通过原容差，但历史参考比较仍失败，观察影响尚未分离。pycisTopic 首份完整输入在新的 7,200 秒预算内完成 150 次采样，耗时 5,829.656 秒；第二输入未运行，旧失败保留。scPred 六组种子检查已全部通过，D 盘挂载失败及新恢复尝试分别保留。见[arena 实际结果](recovered-arena-20261127.md)、[训练诊断](training-recovery-20261127.md)和[后续实施路径](next-experiments-20261127.md)。
+
+
+
+2026-11-27 增量：limma–voom 与 scPred 在新的 Full 开发尝试中各完成两个完整输入的 Docker/SingularityCE 分析和原方法比较，另各通过一次独立启动器分析。两套离线包及版本清单已登记入库，原失败和 bundle 版本保留。MultiVI 与 pycisTopic 仍未关闭完整科学验证缺口；诊断控制进程中断、所属容器清理以及新容器内部超时测试均单列。原正式比较仍为 4 通过、5 失败、3 前提阻塞。见[失败补验与后续实施路径](failure-completion-20261127.md)。
+
+
+
+Latest ongoing full-real-data experiment status (2026-11-26): see [formal-study-progress.md](formal-study-progress.md). Human expert controls are retained but not run. Current source-only classification labels need independent review. Historical records below remain unchanged and are not a cumulative publication success rate.
+
+
+
+## 2026-11-25：scATAC 同请求替换
+
+
+
+Signac 1.14.0 LSI 与 SnapATAC2 2.8.0 谱嵌入在两份公开真实小数据上完成 4 次 Docker、4 个独立原方法对照、8 次原生 SIF helper 与 2 次独立启动器分析。共享一个 OCI 镜像及 SIF，保留 1 次失败构建与 4 次失败参考进程。新增插入位点计数数据检查，旧 TF–IDF/片段接口不变。完整生命周期仍为 draft；开发者适配，不计自动保留集成功。[证据、版本与复跑命令](arena-atac-20261125.md)。
+
+
+
+## SingleR development increment, 2026-11-25
+
+
+
+SingleR 2.8.0 with scran 1.34.0 now has two accepted real-input Docker analyses, two independent direct-original comparisons, two SIF analyses per runtime in non-root offline Docker helpers, and one extra Linux standalone-launcher analysis. Labels, pruning and all scores agree with the independently called original package. The same requests, controller, validators and metric reader were retained. The method bundle and measured software inventory are registered; all 17 prior bundle paths remain. Developer-authored adaptation is not automatic heldout onboarding; direct-host/HPC remains not_run. See [report](arena-singler-20261125.md) and [acceptance](../artifacts/arena-singler-20261125/acceptance.json).
+
+
+
+Engineering release is available. Complete scientific coverage and formal publication experiments remain unfinished.
+
+
+
+## E-drive recovery and completed annotation development experiment, 2026-11-25
+
+
+
+The active BioPack backend is now a separate Ubuntu WSL distro on the internal E drive. The damaged Docker Desktop and old BioPack-Runtime remain stopped and preserved. The original annotation requests, matrices, scientific code and OCI/SIF bytes were retained. Four Docker analyses, four independent direct-sklearn comparisons, and four SIF analyses per runtime (Apptainer 1.5.5 and SingularityCE 4.6.0 in non-root Docker Linux helpers) passed. Eight SIF comparisons reused the four independent outputs and do not add independent fits. These are two fixed baselines, two query donors, one study, and four unique method/input pairs. No heldout or automatic-onboarding claim.
+
+
+
+Cold startup and image-store alignment were checked separately; exact receipts and post-start scientific checks are in [the recovery acceptance](../artifacts/arena-annotation-recovery-20261125/acceptance.json). All failed helper builds and startup attempts remain recorded. Five new targeted evaluator tests passed; unchanged controller code and prior wheel installation checks are carried forward by checksum. Current results, commands and limits: [recovery report](arena-annotation-recovery-20261125.md). Earlier sections below describe their historical state.
+
+
+
+## Donor-separated scRNA annotation preparation, 2026-11-25
+
+
+
+Muraro/GSE85241 public data are now pinned on D:\BioPack\arena-annotation-20261125: 240 reference cells from D28/D29 and two 120-cell query inputs from D30/D31. Published query annotations are evaluator-only assets, absent from method mounts. Fixed ExperimentHub accession-to-fetch-ID resolution and identified the published matrix as Poisson-corrected transcript estimates, preserving both earlier source/preparation failures. Two valid and 22 invalid real-input checks passed. Software regression: 373 passed / 1 existing skip; catalogue and independent wheel installation passed. Catalogue remains 82 draft profiles, 24 with input rules, 0 validated.
+
+
+
+The frozen two-baseline/four-run Docker arena is blocked before scientific execution: one attempted launch returned E_RUNTIME_HOST, and three remaining rows were retained but not launched. Four independent upstream comparisons and both SIF runtimes are not_run. No new image build, annotation accuracy, automatic onboarding or formal heldout result is claimed. A D-drive resume launcher and exact source/data checksums are provided. See [round report](arena-annotation-20261125.md) and [acceptance](../artifacts/arena-annotation-20261125/acceptance.json). Earlier evidence is unchanged.
+
+
+
+## Independent airway study, 2026-11-25 — current host blocked
+
+
+
+Collected pinned public airway 1.26.0 data and original sample/SRA metadata, retaining four donor pairs. Added a separate paired bulk RNA mode and fixed PyDESeq2 0.5.2 / edgeR 4.4.2 adapters, sharing one derived image. The final build passed four Docker analyses and four independent upstream comparisons on two 500-gene inputs. Two valid and sixteen invalid requests behaved as specified. A first successful four-run development attempt was preserved, then replayed after fixing the positive-example registration marker. These are two subsets of one newly added study, not two cohorts or heldout onboarding.
+
+
+
+OCI archive and native SIF were exported to D:\BioPack\arena-airway-20261125\images. SingularityCE inside a non-root Docker helper passed one SIF analysis and its comparison to the frozen reference. The next run failed during image extraction; six subsequent runs could not launch because Docker Desktop lost D bind mounts. Read-only probes then found its containerd metadata filesystem read-only as well. Current container execution is blocked; no daemon restart, unrelated WSL startup, filesystem repair or scientific workaround was attempted. Earlier successful runs remain valid. Direct-host SIF remains separately unverified/blocked.
+
+
+
+Full regression: 336 passed / 1 existing skip; after the example metadata fix, 15 affected tests passed. Catalogue and independent wheel installation passed (82 profiles, 24 with input rules, 0 lifecycle validated). No model calls, algorithm changes, automatic-onboarding or biological-accuracy claim. See [airway evidence and commands](arena-airway-20261125.md) and [acceptance](../artifacts/arena-airway-20261125/acceptance.json). Prior release archives and failure records remain unchanged.
+
+
+
+## Bulk arena continuation, 2026-11-25
+
+
+
+The already-running Docker Desktop backend passed six real analyses (PyDESeq2 and edgeR on three non-overlapping pasilla feature subsets) and six independent direct-upstream comparisons. The third input was added without changing adapters, dispatcher or reader. All inputs share one study and four biological culture samples, not independent cohorts. Native SingularityCE remains blocked by the project WSL configuration read I/O error. No heldout or automatic-onboarding results are claimed.
+
+
+
+Corrected OCI identity resolution: containerd returns an index digest whereas the previous check only accepted a config digest. Content-verified descriptor traversal now links both to the same archived image. This also corrects the previous source-mismatch diagnosis; historical execution failures remain unchanged. One blocked four-row attempt is preserved, followed by a fresh lock and successful execution. Full regression: 322 passed / 1 existing skip; isolated wheel installation and catalogue checks passed after a transient new-venv process launch failure. Details and evidence: [continuation report](arena-continuation-20261125.md). Original release archives and acceptance record remain unchanged.
+
+
+
+## Development arena pilot, 2026-11-25
+
+
+
+Added a small frozen arena runner for existing fixed adapters and a differential-result reader. Full regression passed 321 tests with one existing skip; catalogue integrity passed. Two real pasilla feature subsets passed input validation and six targeted invalid requests were rejected. This is one study, not two independent cohorts. Eight planned Docker/Singularity combinations yielded no successful scientific analysis: Docker was unavailable and native SIF dispatch failed on the damaged WSL host. A direct SIF launch probe confirmed I/O failure reading its configuration. The first attempt, its encoding error, and an OCI/SIF source mismatch are preserved; a corrected source-linked v2 lock is prepared but not rerun. No new images, held-out trials, model calls, fidelity result or algorithm ranking are claimed. See [pilot evidence and continuation](arena-pilot-20261125.md). The 0.8 release archives and acceptance record were not changed.
+
+
+
+
+
+## Engineering handoff, v0.8.0
+
+
+
+The installable web/CLI controller now includes compatible workflows sharing an image, per-workflow evidence, explicit dependency-conflict splitting, WSL transport, native SIF invocation, image-export integrity checks and frozen delivery checkpoints. Existing jobs and images are preserved. Clean source/wheel delivery and operating instructions are in `docs/engineering-release.md`; the manuscript outline and bilingual abstract are in `docs/manuscript-outline.md` and `docs/manuscript-abstract.md`.
+
+
+
+Independent wheel installation, authenticated browser navigation across eight views and 390px layout passed. The baseline full regression passed 300 tests with one pre-existing skip. After export/resume changes, 303 tests passed and two advisor tests exceeded their short polling deadline during disk backup; an unchanged isolated advisor rerun passed all 25 tests. The final full regression passed 311 tests with one pre-existing skip. All 31 export/sharing/packaging checks and the subsequent launcher/library checks passed. These records remain separate, including the failed run.
+
+
+
+Actual baseline Scanpy 1.11.2 QC passed with two real PBMC subsets under Docker 29.1.3 and native SingularityCE 4.6.0 in WSL. Two automatically generated shared images (Scanpy 1.9.1 from paper-version evidence and Scanpy 1.11.2 from GitHub) each passed QC and normalization on both inputs: eight accepted Docker analyses. New shared-image export was interrupted by WSL ext4 I/O errors. After backup and filesystem repair, explicit delivery recovery produced both Docker archives and native SIF files. Eight SIF analyses and eight independent direct-method comparisons passed. Offline launchers passed Docker and Singularity after permission/UID fixes; the original failures remain recorded. A real browser library/queue Docker run passed. Five development attempts, 25 model-call records, repair feedback and manual restarts are retained. These are not frozen holdout results.
+
+
+
+The release includes an existing immutable Docker/SIF QC bundle that was actually rerun during this milestone. The host is currently available after repair; the underlying cause of its I/O failure is not established. Future host readiness remains a separate condition. See `artifacts/engineering-release-acceptance.json` for the latest state. All 81 catalogue profiles remain draft; 23 have registered input rules. None is counted as a fully validated profile.
+
+
+
+## Historical framework and traceable relationships, v0.7.1
+
+
+
+The architecture now has a versioned machine-readable module map, manuscript SVG/PDF/600-dpi PNG/TIFF figures in English and Chinese, editable text, captions and reproducible Python source. The figure separates implemented components from the planned general independent-reference runner. It contains no measured performance claims. The previous spatial-scope statement in the architecture document has been corrected to the user-approved six scenarios.
+
+
+
+Added bounded, read-only relationship queries in the CLI, authenticated API and web job details. New relationship receipts have whole-graph checksums; legacy records remain visibly unverified at that layer, without changing their historical evidence. Full regression: 291 passed / 1 existing skip; subsequent missing-checksum guard: 25 affected tests passed. Production web relationship queries and 390px layout passed. New container analysis remains blocked; no model call or scientific result was added in this update. Evidence: `artifacts/framework-acceptance.json`; figure: `figures/framework/`.
+
+
+
+## Evidence retrieval and frozen contract planning, v0.7.0
+
+
+
+Implemented version-filtered lexical retrieval, a SQLite evidence/relationship index, grounded public-to-original field mappings, frozen transformation plans, real-file preflight before generation/reuse, and plan/input checks across repair and execution. Web job details and the CLI expose evidence queries and independent mapping/input/runtime states. Custom interface configurations can be restored for `plan-check`. This is constrained source interpretation, not a proof of scientific correctness or a new trained graph model.
+
+
+
+Full software regression: 285 passed / 1 existing skip; after adding explicit CLI interface restoration, 41 affected checks passed. Actual gpt-6-astra development replay completed mapping, two real PBMC input checks and syntax/dependency-constrained code generation in 284.093 seconds / 3 calls after one automatic environment-plan repair. A preceding context-budget failure remains recorded. No generated adapter was manually edited or executed on the host. Both attempts retained frozen source/contract records. The production web console is 0.7.0; the imported development record is explicitly blocked for container work, and 390px layout/version-filter queries passed after fixing long-hash overflow.
+
+
+
+Docker remains unavailable. New OCI/SIF build, generated-method execution, original-method fidelity and independent holdout benchmarking are blocked or not_run. Existing images retain their original evidence. See [implementation and boundaries](contract-planning.md) and `artifacts/contract-planning-acceptance.json`.
+
+
+
+## Environment reuse, v0.6.0
+
+
+
+Implemented immutable-image software inventories, a persistent environment index, strict requirement queries, live re-probing and checksum-bound local archive restoration. Matching source/entrypoint/contract/assets/validators permits reuse of an existing adapter with new-input tests and no new image export; otherwise a compatible measured environment can become the base for a new adapter. The latter still creates a new image; automatic multi-function single-image assembly remains unimplemented. The web form offers a per-job reuse override, and the library exposes installed-version queries. Nine historical images and thirteen capability records were indexed without inventing missing package versions.
+
+
+
+Full regression: 265 passed / 1 existing skip; subsequent affected-path regression: 59 passed. Real production browser queries and isolated wheel installation checks passed. New container reuse and inventory probing remain blocked/not_run because Docker storage has not been repaired. No model calls, new images or measured time/cost savings claimed in this milestone. See [reuse policy and limits](environment-reuse.md) and `artifacts/environment-reuse-acceptance.json`.
+
+
+
+## PDF knowledge and application-paper trials, v0.5.0
+
+
+
+The 464-method Excel catalogue now informs PDF method discovery, official documentation/repository lookup, exact historical release/commit resolution and installed-version checks. Two application papers exercised Scanpy 1.9.1 and 1.9.6 using separate generated environments: four Docker archives and four native SIF files exist; eight Docker real-data analyses passed. Independent references passed 5 of 8 planned unique cases; Apptainer and SingularityCE each passed 2 of 8 planned cases. Remaining checks failed or were not run after Docker/WSL data-disk I/O errors and emergency read-only state. Docker Desktop is stopped; the web workbench and downloads remain available. Original VHD and failed attempts are preserved; offline repair requires Windows administrator access unavailable in this terminal.
+
+
+
+Four bundles and byte-identical accepted inputs are registered in one Scanpy workspace with editable tags. Production browser grouping/download/run-dialog checks and mobile layout passed; no new analysis was submitted while Docker was unhealthy. Sixteen migrated historical archives passed SHA256 checks. Software regression: 235 passed, 1 existing scientific skip; installed wheel checked with existing dependencies. The 34 actual gpt-6-astra calls and manual interventions are recorded. These are scoped development trials, not whole-paper reproduction or independent automatic success. See [results and next commands](application-paper-results.md), [method inventory gaps](application-paper-review.md), and `artifacts/paper-knowledge-acceptance.json`.
+
+
+
+## Latest PDF-only browser test
+
+
+
+Tangram cell-to-location mapping passed after a developer repair to generic CPU dependency-source selection. A fresh web job used gpt-6-astra to follow the PDF repository link, pin code, match the spatial contract and generate the adapter without manual adapter edits. Docker and native SIF were built; two synthetic inputs passed Docker, Apptainer 1.5.5 and SingularityCE 4.6.0 helper execution, and two independent original-method comparisons. The first cancelled build remains recorded. This is development evidence, not real spatial data, full-paper reproduction or a frozen independent holdout. See [the exact scope, commands and UI limitations](tangram-web-test.md) and `artifacts/tangram-web-e2e/acceptance.json`.
+
+
+
+Catalogue: 40 initial task families, 58 profiles, all draft; 15 initial profiles have executable content rules. A separately registered RNA gene-ID mapping demo adds one draft extension and a content validator.
+
+
+
+## Automatic agent delivery, v0.2.0
+
+
+
+Actual PDF + fixed GitHub commit discovery, generated Ward-clustering/PCA adapters, bounded build/execution repairs, two Docker archives and native SIF files are recorded in artifacts/agent-run-03. Five original-method comparisons passed using a reference script frozen before generation. Both generated methods passed Docker, native Apptainer and native SingularityCE execution in non-root Docker Linux helpers. Standalone offline launch, a two-node ATAC workflow and independent task-plugin registration also passed. Monetary model cost is unknown; all 11 model calls across three development runs remain in the logs.
+
+
+
+These are development results. Controller code evolved during and between runs; whole-agent freeze enforcement was added afterwards. One early run was blocked after a Git network failure and is not removed from the denominator. Source code installed from the pinned distribution was byte-compared to the captured original entrypoint file. No generated scientific adapter was manually edited. The temporary sparse-to-dense conversion used by Ward is declared; full profile conversion-policy review remains pending.
+
+
+
+The extension task passed Docker on `biopack/core:0.2.0`; the generated methods use their own immutable images. The original `biopack/core:0.1.0` and its evidence remain available.
+
+
+
+## Current scenario evidence
+
+
+
+| Scenario | Executed work | Gap |
+
+|---|---|---|
+
+| scRNA | Real PBMC counts QC/normalization and two reference-transfer classifiers | Full profile lifecycle and independent label-accuracy benchmark |
+
+| scATAC | Published Signac fragment fixture counting/QC; synthetic TF-IDF, SVD/NMF replacement | Verified real data, true peak FRiP/TSS, peak-calling chain |
+
+| RNA+ATAC | Explicit pairing consistency and negative-case validation | Real paired data and joint representation adapter |
+
+| bulk RNA | Real pasilla counts; PyDESeq2 and edgeR with biological replicate design | Full-scale validation, paired/covariate profiles |
+
+| bulk ATAC | Interface and differential adapter registration | Independent real bulk ATAC samples and complete execution |
+
+
+
+## Exact-request substitution
+
+
+
+- `differential_expression/bulk_counts@1.0.0`: pydeseq2-rna, edger-rna; real_subset; SHA256 `aa80660ca29f86b15ef46aab168b62b027da1bd557ac1e31f84cebe55b6ca5ad`
+
+- `cell_annotation/reference_transfer@1.0.0`: sklearn-knn, sklearn-centroid; real_processed_subset; SHA256 `6c61d35d5bca228948c363449a78013a3bf774593d5f801cb9f2e5d11c3d1ac1`
+
+- `dimensionality_reduction/atac_tfidf_embedding@1.0.0`: sklearn-svd, sklearn-nmf; synthetic; SHA256 `b63ba19ded9b1ed609c776b9a3cf380dcd91ada2562fb15b7c62000bea4c5cc8`
+
+
+
+See acceptance.json for every execution, build attempt, image ID, source request hash, failure and unfulfilled criterion. See artifacts/development-interventions.json for engineering changes. Cost and uncollected measurements remain null.
+

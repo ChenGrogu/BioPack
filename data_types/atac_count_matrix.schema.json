@@ -1,0 +1,85 @@
+{
+  "type": "object",
+  "properties": {
+    "path": {
+      "type": "string",
+      "minLength": 1
+    },
+    "sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "format": {
+      "const": "h5ad"
+    },
+    "semantic_type": {
+      "const": "atac_count_matrix"
+    },
+    "modality": {
+      "const": "atac"
+    },
+    "scale": {
+      "const": "raw_counts"
+    },
+    "observation_unit": {
+      "const": "cell"
+    },
+    "unit": {
+      "const": "fragment"
+    },
+    "axis": {
+      "const": "observations_by_features"
+    },
+    "layer": {
+      "type": "string",
+      "minLength": 1
+    },
+    "species": {
+      "type": "string",
+      "minLength": 1
+    },
+    "feature_namespace": {
+      "type": "string",
+      "minLength": 1
+    },
+    "feature_version": {
+      "type": "string",
+      "minLength": 1
+    },
+    "normalization": {
+      "type": "string",
+      "minLength": 1
+    },
+    "assembly": {
+      "type": "string",
+      "minLength": 1
+    },
+    "region_set_version": {
+      "type": "string",
+      "minLength": 1
+    },
+    "coordinates": {
+      "const": "0-based-half-open"
+    }
+  },
+  "required": [
+    "path",
+    "format",
+    "semantic_type",
+    "sha256",
+    "modality",
+    "scale",
+    "observation_unit",
+    "unit",
+    "axis",
+    "layer",
+    "species",
+    "feature_namespace",
+    "feature_version",
+    "normalization",
+    "assembly",
+    "region_set_version",
+    "coordinates"
+  ],
+  "additionalProperties": false
+}

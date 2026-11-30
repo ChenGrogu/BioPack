@@ -1,0 +1,33 @@
+{
+  "protocol_version": "1.0.0",
+  "contract_id": "cell_qc/rna_counts@1.0.0",
+  "inputs": {
+    "matrix": {
+      "path": "rna.h5ad",
+      "format": "h5ad",
+      "sha256": "18142b5ef863bf2cf2c7098fd8be18e664d2c51ab64e2492ac7aa004df30a43d",
+      "semantic_type": "rna_count_matrix",
+      "axis": "observations_by_features",
+      "layer": "counts",
+      "modality": "rna",
+      "scale": "raw_counts",
+      "unit": "molecule",
+      "observation_unit": "cell",
+      "species": "Homo sapiens",
+      "feature_namespace": "symbol",
+      "feature_version": "fixture-v1",
+      "normalization": "none"
+    }
+  },
+  "parameters": {
+    "min_counts": 1,
+    "min_genes": 1
+  },
+  "execution": {
+    "seed": 17,
+    "cpus": 1,
+    "memory_mb": 2048,
+    "timeout_seconds": 180,
+    "network": false
+  }
+}

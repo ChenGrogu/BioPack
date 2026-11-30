@@ -1,0 +1,11 @@
+{
+  "format": "biopack.validation-example/1.0",
+  "id": "bulk_prediction",
+  "contract_id": "differential_expression/bulk_design_counts@1.0.0",
+  "scope": "synthetic_validation_only",
+  "phase": "input",
+  "expected": "rejected",
+  "expected_error_code": "E_SEMANTICS",
+  "request": "invalid-prediction.json",
+  "request_sha256": "54905ed79f2ffccf2c563af3f234bed4f110d5a27ba970458a869f06069bb1a0"
+}

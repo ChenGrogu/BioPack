@@ -1,0 +1,13 @@
+{
+  "type": "object",
+  "properties": {
+    "n_features": {
+      "type": "integer",
+      "minimum": 1
+    }
+  },
+  "required": [
+    "n_features"
+  ],
+  "additionalProperties": false
+}

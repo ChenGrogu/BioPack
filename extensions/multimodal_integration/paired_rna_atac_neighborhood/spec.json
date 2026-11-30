@@ -1,0 +1,111 @@
+{
+  "task_id": "multimodal_integration",
+  "profile_id": "paired_rna_atac_neighborhood",
+  "schema_version": "1.0.0",
+  "contract_id": "multimodal_integration/paired_rna_atac_neighborhood@1.0.0",
+  "name": {
+    "en": "Paired RNA/ATAC joint neighborhood and partition",
+    "zh": "配对RNA/ATAC联合邻域、聚类与可视化"
+  },
+  "aliases": [],
+  "domains": [
+    "rna_atac"
+  ],
+  "priority": "extension",
+  "lifecycle": "draft",
+  "goal": "RNA+ATAC 联合表征",
+  "scope": "Complete measured pairs of raw RNA counts and ATAC insertion counts; joint undirected weighted neighbor graph, cell partition and 2-D joint visualization. All source-filtered objects retained. Method-native preprocessing and dimensions are recorded.",
+  "excludes": "Unpaired modalities, binary presence replacing insertion magnitude, latent coordinates presented as a graph, inferred matches, manual cell-type annotation or motif interpretation.",
+  "input_schema": "extensions/multimodal_integration/paired_rna_atac_neighborhood/input.schema.json",
+  "parameter_schema": "extensions/multimodal_integration/paired_rna_atac_neighborhood/parameters.schema.json",
+  "output_schema": "extensions/multimodal_integration/paired_rna_atac_neighborhood/output.schema.json",
+  "protocol": "task_specs/protocol.schema.json",
+  "inputs": [
+    {
+      "role": "rna",
+      "type": "rna_count_matrix",
+      "cardinality": 1,
+      "required": true,
+      "identity": "Explicit unique obs/feature IDs or typed table IDs; preserve declared order"
+    },
+    {
+      "role": "atac",
+      "type": "atac_insertion_counts",
+      "cardinality": 1,
+      "required": true,
+      "identity": "Explicit unique obs/feature IDs or typed table IDs; preserve declared order"
+    },
+    {
+      "role": "pairs",
+      "type": "paired_modalities",
+      "cardinality": 1,
+      "required": true,
+      "identity": "Explicit unique obs/feature IDs or typed table IDs; preserve declared order"
+    }
+  ],
+  "outputs": {
+    "core": {
+      "semantic_type": "joint_neighborhood_graph",
+      "format": "h5ad",
+      "fields": [
+        "X",
+        "obs/rna_id",
+        "obs/atac_id",
+        "obs/sample_id",
+        "obs/cluster",
+        "obsm/joint_umap",
+        "uns/biopack"
+      ],
+      "order": "RNA object IDs on both sparse graph axes; ATAC identity follows explicit pairing table, never row position.",
+      "units": "Finite nonnegative symmetric affinity weights, arbitrary cluster labels, two visualization coordinates; weights are not calibrated probabilities and UMAP is not a learned biological latent space.",
+      "missing": "No missing pair, graph row, cluster or coordinate; no implicit cell dropping."
+    }
+  },
+  "semantic_constraints": [
+    "Raw observed RNA and measured ATAC insertion counts retain separate feature spaces.",
+    "Pairing requires explicit complete mapping and matching samples, source IDs and captures when available.",
+    "source_verified denotes consistent source metadata, not independent biological authentication.",
+    "Method-specific preprocessing, selected features and native graph meanings must be recorded. No implicit input filtering or count-unit changes.",
+    "Graph degree, cluster identities, and coordinate values may differ between compatible methods; only the common result meaning is promised."
+  ],
+  "assets": {
+    "required_roles": [],
+    "policy": "Version and SHA256 required; algorithm-specific assets must be resolved by descriptor, never undocumented required extras"
+  },
+  "allowed_conversions": [
+    "Sparse axis/format conversion preserving IDs and order.",
+    "Align ATAC columns to explicit RNA mapping.",
+    "Documented method-native normalization, feature selection and reduction."
+  ],
+  "forbidden_conversions": [
+    "Inferring pairs from equal barcodes or row position",
+    "Densifying the complete ATAC matrix",
+    "Relabelling binary values or gene activity as insertion counts",
+    "Replacing cluster labels with cell types",
+    "Changing input objects to force dimensional compatibility"
+  ],
+  "validators": {
+    "input": "biopack.paired_neighborhood:validate_input",
+    "output": "biopack.paired_neighborhood:validate_output"
+  },
+  "examples": [],
+  "definition_gaps": [],
+  "validation_gaps": [
+    "Real complete-input execution and independent reference comparisons pending; lifecycle remains draft."
+  ],
+  "basis": [
+    "https://doi.org/10.1016/j.cell.2021.04.048",
+    "https://github.com/satijalab/seurat/blob/5c0a2665e26e6e0b1b2527a823b526d15d76d5a3/vignettes/weighted_nearest_neighbor_analysis.Rmd"
+  ],
+  "edam": {
+    "id": null,
+    "reason": "No exact term independently verified"
+  },
+  "history": [
+    {
+      "version": "1.0.0",
+      "change": "New joint-neighborhood workflow profile; latent and binary-presence profiles unchanged."
+    }
+  ],
+  "compatibility": "Exact contract_id and content prerequisites only"
+}

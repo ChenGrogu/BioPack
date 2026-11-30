@@ -1,0 +1,46 @@
+{
+  "protocol_version": "1.0.0",
+  "contract_id": "cell_annotation/reference_transfer@1.0.0",
+  "inputs": {
+    "query": {
+      "path": "rna-log.h5ad",
+      "format": "h5ad",
+      "sha256": "16e39abf3436be061a8590af260c977ebf75bcc36a459b4e4e807728b0404d19",
+      "semantic_type": "rna_log_matrix",
+      "axis": "observations_by_features",
+      "layer": "X",
+      "modality": "rna",
+      "scale": "log1p_normalized",
+      "unit": "log_expression",
+      "observation_unit": "cell",
+      "species": "Homo sapiens",
+      "feature_namespace": "symbol",
+      "feature_version": "fixture-v1",
+      "normalization": "fixture-explicit-v1"
+    },
+    "reference": {
+      "path": "reference.h5ad",
+      "format": "h5ad",
+      "sha256": "4d74ed1ec7ed342f9a03ba5c2f973f7ee526b94675d8ab933979e40024b18a61",
+      "semantic_type": "rna_log_matrix",
+      "axis": "observations_by_features",
+      "layer": "X",
+      "modality": "rna",
+      "scale": "log1p_normalized",
+      "unit": "log_expression",
+      "observation_unit": "cell",
+      "species": "Homo sapiens",
+      "feature_namespace": "symbol",
+      "feature_version": "fixture-v1",
+      "normalization": "fixture-explicit-v1"
+    }
+  },
+  "parameters": {},
+  "execution": {
+    "seed": 17,
+    "cpus": 1,
+    "memory_mb": 2048,
+    "timeout_seconds": 180,
+    "network": false
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "type": "object",
+  "properties": {
+    "genes": {
+      "$ref": "../../../data_types/gene_features.schema.json"
+    },
+    "background": {
+      "$ref": "../../../data_types/gene_features.schema.json"
+    },
+    "gene_sets": {
+      "$ref": "../../../data_types/gene_sets.schema.json"
+    }
+  },
+  "required": [
+    "genes",
+    "background",
+    "gene_sets"
+  ],
+  "additionalProperties": false
+}

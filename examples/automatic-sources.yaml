@@ -1,0 +1,34 @@
+goal: >-
+  Package two separate complete capabilities from the supplied scikit-learn source:
+  AgglomerativeClustering for cell clustering from an existing embedding, and PCA
+  for dimensionality reduction of already transformed ATAC TF-IDF values.
+  Preserve these original algorithms; do not substitute KMeans, TruncatedSVD or NMF.
+  Use the existing public contracts if compatible. Expose only shared parameters;
+  n_clusters or n_components and seed must be honored where applicable.
+target:
+  os: linux
+  architecture: amd64
+  device: cpu
+  offline: true
+sources:
+  - id: sklearn
+    kind: repository
+    url: https://github.com/scikit-learn/scikit-learn.git
+    revision: 1.6.1
+    transport: archive
+    include:
+      - README.rst
+      - pyproject.toml
+      - sklearn/cluster/_agglomerative.py
+      - sklearn/decomposition/_pca.py
+  - id: sklearn_paper
+    kind: pdf
+    url: https://www.jmlr.org/papers/volume12/pedregosa11a/pedregosa11a.pdf
+validation_requests:
+  cell_clustering/embedding_partition@1.0.0:
+    - fixtures/cluster.json
+    - fixtures/cluster-second.json
+    - data/real/cluster.json
+  dimensionality_reduction/atac_tfidf_embedding@1.0.0:
+    - fixtures/embedding.json
+    - fixtures/embedding-second.json

@@ -1,0 +1,46 @@
+{
+  "protocol_version": "1.0.0",
+  "contract_id": "cell_annotation/reference_transfer@2.0.0",
+  "inputs": {
+    "query": {
+      "format": "h5ad",
+      "semantic_type": "rna_log_matrix",
+      "modality": "rna",
+      "scale": "log1p_normalized",
+      "observation_unit": "cell",
+      "unit": "log_expression",
+      "axis": "observations_by_features",
+      "layer": "X",
+      "species": "Homo sapiens",
+      "feature_version": "synthetic-fixture-v1",
+      "normalization": "library_size_10000_log1p",
+      "feature_namespace": "gene_symbol",
+      "path": "invalid-prediction.h5ad",
+      "sha256": "a71e5806ce6fff817860b221ecb60a28fda4a0ab634497ee44c0ff4fdbe6ac15"
+    },
+    "reference": {
+      "format": "h5ad",
+      "semantic_type": "rna_log_matrix",
+      "modality": "rna",
+      "scale": "log1p_normalized",
+      "observation_unit": "cell",
+      "unit": "log_expression",
+      "axis": "observations_by_features",
+      "layer": "X",
+      "species": "Homo sapiens",
+      "feature_version": "synthetic-fixture-v1",
+      "normalization": "library_size_10000_log1p",
+      "feature_namespace": "gene_symbol",
+      "path": "reference.h5ad",
+      "sha256": "15736b49ec89f7c85284917ffae68c002a9a2f381dfd02e4ea2f1c1c23fd377c"
+    }
+  },
+  "parameters": {},
+  "execution": {
+    "seed": 17,
+    "cpus": 1,
+    "memory_mb": 1024,
+    "timeout_seconds": 60,
+    "network": false
+  }
+}

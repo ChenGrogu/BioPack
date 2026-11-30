@@ -1,0 +1,16 @@
+{
+  "type": "object",
+  "properties": {
+    "matrix": {
+      "$ref": "../../../data_types/rna_log_matrix.schema.json"
+    },
+    "regulons": {
+      "$ref": "../../../data_types/gene_sets.schema.json"
+    }
+  },
+  "required": [
+    "matrix",
+    "regulons"
+  ],
+  "additionalProperties": false
+}

@@ -1,0 +1,115 @@
+{
+  "task_id": "sequence_alignment",
+  "profile_id": "rna_spliced",
+  "schema_version": "1.0.0",
+  "contract_id": "sequence_alignment/rna_spliced@1.0.0",
+  "name": {
+    "en": "sequence alignment",
+    "zh": "参考比对"
+  },
+  "aliases": [],
+  "domains": [
+    "scrna",
+    "bulk_rna"
+  ],
+  "priority": "P1",
+  "lifecycle": "draft",
+  "goal": "参考比对",
+  "scope": "Splice-aware RNA alignment; ATAC alignment is a different profile",
+  "excludes": "Splice-aware RNA alignment; ATAC alignment is a different profile",
+  "input_schema": "task_specs/sequence_alignment/rna_spliced/input.schema.json",
+  "parameter_schema": "task_specs/sequence_alignment/rna_spliced/parameters.schema.json",
+  "output_schema": "task_specs/sequence_alignment/rna_spliced/output.schema.json",
+  "protocol": "task_specs/protocol.schema.json",
+  "inputs": [
+    {
+      "role": "reads",
+      "type": "paired_fastq",
+      "cardinality": 1,
+      "required": true,
+      "identity": "Explicit unique obs/feature IDs or typed table IDs; preserve declared order"
+    },
+    {
+      "role": "reference",
+      "type": "reference_sequence",
+      "cardinality": 1,
+      "required": true,
+      "identity": "Explicit unique obs/feature IDs or typed table IDs; preserve declared order"
+    },
+    {
+      "role": "annotation",
+      "type": "gene_annotation",
+      "cardinality": 1,
+      "required": true,
+      "identity": "Explicit unique obs/feature IDs or typed table IDs; preserve declared order"
+    }
+  ],
+  "outputs": {
+    "core": {
+      "semantic_type": "alignments",
+      "format": "tsv",
+      "fields": [
+        "sample_id",
+        "alignment_path",
+        "index_path",
+        "assembly",
+        "mapped_reads",
+        "total_reads",
+        "splice_aware"
+      ],
+      "order": "Input object/feature order unless ranked; rank ascending with stable ID tie break",
+      "missing": "No silently dropped objects; unavailable statistics nullable only with test_status",
+      "units": "See profile scope and docs/output-semantics.md"
+    }
+  },
+  "semantic_constraints": [
+    "Splice-aware RNA alignment; ATAC alignment is a different profile",
+    "No implicit modality, scale, assembly or identity conversion",
+    "IDs, provenance and reference versions must agree across inputs"
+  ],
+  "assets": {
+    "required_roles": [
+      "reference",
+      "annotation"
+    ],
+    "policy": "Version and SHA256 required; algorithm-specific assets must be resolved by descriptor, never undocumented required extras"
+  },
+  "allowed_conversions": [
+    "Sparse-preserving physical conversion with ID and numerical equality checks"
+  ],
+  "forbidden_conversions": [
+    "Inferring counts from filename/X",
+    "Implicit log1p",
+    "Treating cells as biological replicates",
+    "Treating predicted matches as measured pairing"
+  ],
+  "validators": {
+    "input": null,
+    "output": null
+  },
+  "examples": [],
+  "definition_gaps": [
+    "Task-specific content validator not implemented",
+    "Scientific parameter schema requires review",
+    "Positive and negative executable fixtures not yet implemented",
+    "Core output field semantics require review"
+  ],
+  "validation_gaps": [
+    "Profile has not completed full validated lifecycle review and evidence requirements"
+  ],
+  "basis": [
+    "User requirements 2026-11-23 sections 2-4",
+    "https://www.openproblems.bio/documentation/create_task/design-api/"
+  ],
+  "edam": {
+    "id": null,
+    "reason": "No exact term independently verified"
+  },
+  "history": [
+    {
+      "version": "1.0.0",
+      "change": "Initial draft; no compatibility promise until frozen"
+    }
+  ],
+  "compatibility": "Exact contract_id and content prerequisites only"
+}

@@ -1,0 +1,16 @@
+{
+  "type": "object",
+  "properties": {
+    "alignment": {
+      "$ref": "../../../data_types/alignment.schema.json"
+    },
+    "cells": {
+      "$ref": "../../../data_types/cell_metadata.schema.json"
+    }
+  },
+  "required": [
+    "alignment",
+    "cells"
+  ],
+  "additionalProperties": false
+}

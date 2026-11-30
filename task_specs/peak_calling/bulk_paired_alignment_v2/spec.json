@@ -1,0 +1,107 @@
+{
+  "task_id": "peak_calling",
+  "profile_id": "bulk_paired_alignment",
+  "schema_version": "2.0.0",
+  "contract_id": "peak_calling/bulk_paired_alignment@2.0.0",
+  "name": {
+    "en": "Bulk ATAC paired-alignment peak calling",
+    "zh": "bulk ATAC 成对比对片段峰识别"
+  },
+  "aliases": [],
+  "domains": [
+    "bulk_atac"
+  ],
+  "priority": "P0",
+  "lifecycle": "draft",
+  "goal": "可及性峰识别",
+  "scope": "One measured biological sample, proper paired primary duplicate-removed ATAC BAM, explicit reference lengths and native q-value selection; paired-fragment signal.",
+  "excludes": "Single-read or shifted insertion-site calling, RNA peaks, pooled replicate inference, fixed-region counting and consensus peak-set construction.",
+  "input_schema": "task_specs/peak_calling/bulk_paired_alignment_v2/input.schema.json",
+  "parameter_schema": "task_specs/peak_calling/bulk_paired_alignment_v2/parameters.schema.json",
+  "output_schema": "task_specs/peak_calling/bulk_paired_alignment_v2/output.schema.json",
+  "protocol": "task_specs/protocol.schema.json",
+  "inputs": [
+    {
+      "role": "alignment",
+      "type": "bulk_atac_paired_alignment",
+      "required": true,
+      "cardinality": 1,
+      "format": "bam",
+      "identity": "Explicit sample/biological replicate, assembly and included chromosome domain; filtering source and source version declared"
+    },
+    {
+      "role": "genome_sizes",
+      "type": "reference_chromosome_sizes",
+      "required": true,
+      "cardinality": 1,
+      "format": "tsv",
+      "identity": "Unique chromosome and positive length, headerless two columns; source/version/SHA256"
+    }
+  ],
+  "outputs": {
+    "core": {
+      "format": "tsv",
+      "semantic_type": "atac_peaks",
+      "fields": [
+        "peak_id",
+        "chrom",
+        "start",
+        "end",
+        "score",
+        "score_kind",
+        "pvalue",
+        "qvalue",
+        "assembly"
+      ],
+      "order": "Lexical chromosome then start/end; unique stable IDs",
+      "units": "0-based half-open intervals, native raw score and score_kind; p/q in [0,1]",
+      "missing": "Nullable native p-value/score with documented meaning; selected peaks need native q-value. Empty native peak set is legitimate only with real execution and independent fidelity evidence."
+    }
+  },
+  "semantic_constraints": [
+    "No Tn5 coordinate shift is applied for this fragment-mode interface.",
+    "Same reference assembly/species and chromosome lengths; included chromosome list defines signal domain.",
+    "Technical libraries are not independent biological replicates; this single-sample task makes no differential inference.",
+    "Raw native score meaning retained; q-values apply within native peak-calling procedure, not across samples.",
+    "Full input checksum, BAM EOF/reference dictionary and first 1000 alignment records checked; producer filtering beyond probe is a declaration and separate whole-BAM flagstat evidence."
+  ],
+  "assets": {
+    "required_roles": [],
+    "policy": "Version and SHA256 required; algorithm-specific assets must be resolved by descriptor, never undocumented required extras"
+  },
+  "allowed_conversions": [
+    "Native BAM paired-fragment parsing",
+    "Explicit native peak coordinate/statistic field mapping"
+  ],
+  "forbidden_conversions": [
+    "Implicit Tn5 shifts",
+    "Relabeling read counts or insertion-site signal as fragment signal",
+    "Changing assembly/chromosome identity",
+    "Calling pooled technical libraries biological replicates"
+  ],
+  "validators": {
+    "input": "biopack.atac_bam:validate_input",
+    "output": "biopack.atac_bam:validate_output"
+  },
+  "examples": [],
+  "definition_gaps": [],
+  "validation_gaps": [
+    "Whole real-BAM analyses and independent original comparisons pending.",
+    "Filtering beyond bounded probe remains producer-declared; full validation lifecycle not asserted."
+  ],
+  "basis": [
+    "https://macs3-project.github.io/MACS/docs/callpeak.html",
+    "https://samtools.github.io/hts-specs/SAMv1.pdf"
+  ],
+  "edam": {
+    "id": null,
+    "reason": "No exact term independently verified"
+  },
+  "history": [
+    {
+      "version": "2.0.0",
+      "change": "New explicit paired-fragment BAM/reference/threshold interface; original draft v1 unchanged."
+    }
+  ],
+  "compatibility": "Exact contract_id and content prerequisites only"
+}

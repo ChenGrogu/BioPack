@@ -1,0 +1,12 @@
+{
+  "type": "object",
+  "properties": {
+    "matrix": {
+      "$ref": "../../../data_types/bulk_atac_paired_region_counts.schema.json"
+    }
+  },
+  "required": [
+    "matrix"
+  ],
+  "additionalProperties": false
+}

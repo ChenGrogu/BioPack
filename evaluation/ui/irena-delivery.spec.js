@@ -1,0 +1,22 @@
+const {test,expect}=require('@playwright/test');
+const fs=require('node:fs/promises');
+const path=require('node:path');
+const os=require('node:os');
+test('complete offline archive is available through a scoped signed download',async({page})=>{
+  const connection=JSON.parse(await fs.readFile(path.join(os.homedir(),'.biopack/connection.json'),'utf8'));
+  const errors=[];page.on('pageerror',e=>errors.push(e.message));
+  await page.addInitScript(token=>sessionStorage.setItem('biopack-token',token),connection.token);
+  await page.goto('/');
+  await expect(page.locator('#connection-status')).toHaveText('本地服务已连接');
+  await page.locator('.nav[data-view=library]').click();
+  const card=page.locator('.workflow-card').filter({hasText:'IReNA'});
+  await card.locator('[data-workflow-files]').click();
+  await expect(card.locator('.workflow-files')).toContainText('irena-scrna-offline.tar');
+  const ticket=await page.request.post('/api/download-ticket?'+new URLSearchParams({owner:'workflow:irena-scrna-chr20-development',file:'irena-scrna-offline.tar'}),{headers:{Authorization:'Bearer '+connection.token}});
+  expect(ticket.ok()).toBeTruthy();
+  const download=await page.request.get((await ticket.json()).url,{headers:{Range:'bytes=0-1023'}});
+  expect(download.status()).toBe(206);
+  expect((await download.body()).length).toBe(1024);
+  expect(errors).toEqual([]);
+  await page.screenshot({path:path.resolve(__dirname,'../../artifacts/irena-web-library-delivery.png'),fullPage:true});
+});

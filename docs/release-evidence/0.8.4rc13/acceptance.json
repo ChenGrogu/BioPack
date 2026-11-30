@@ -1,0 +1,45 @@
+{
+  "status": "passed_engineering_checks",
+  "version": "0.8.4rc13",
+  "regression": {
+    "passed": 933,
+    "skipped": 2
+  },
+  "catalog": {
+    "status": "passed",
+    "task_families": 40,
+    "extension_families": 22,
+    "profiles": 95,
+    "P0": 20,
+    "P1": 20,
+    "validated_profiles": 0,
+    "input_rule_profiles": 37
+  },
+  "independent_install": {
+    "status": "passed",
+    "steps": [
+      {
+        "name": "venv",
+        "returncode": 0,
+        "elapsed_seconds": 0.09399999999732245
+      },
+      {
+        "name": "install",
+        "returncode": 0,
+        "elapsed_seconds": 8.125
+      },
+      {
+        "name": "installed_catalog",
+        "returncode": 0,
+        "elapsed_seconds": 17.156000000002678
+      },
+      {
+        "name": "installed_version",
+        "returncode": 0,
+        "elapsed_seconds": 0.7029999999940628
+      }
+    ]
+  },
+  "production_unchanged": "0.8.3",
+  "scientific_validation": "separate per-attempt reports"
+}

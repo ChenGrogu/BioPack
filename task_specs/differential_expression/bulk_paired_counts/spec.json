@@ -1,0 +1,112 @@
+{
+  "task_id": "differential_expression",
+  "profile_id": "bulk_paired_counts",
+  "schema_version": "1.0.0",
+  "contract_id": "differential_expression/bulk_paired_counts@1.0.0",
+  "name": {
+    "en": "Paired bulk RNA differential expression",
+    "zh": "配对样本 bulk RNA 差异表达"
+  },
+  "aliases": [
+    "paired differential expression",
+    "donor-blocked two-condition RNA comparison"
+  ],
+  "domains": [
+    "bulk_rna"
+  ],
+  "priority": "P0",
+  "lifecycle": "draft",
+  "goal": "Estimate a common condition effect while retaining biological donor pairing.",
+  "scope": "Raw integer RNA fragment counts; at least three donors, exactly one sample per donor per each of two conditions; fixed additive donor + condition model.",
+  "excludes": "Independent unpaired samples, incomplete pairs, technical replicates, additional covariates/interactions, estimated/transformed counts, ATAC counts, and cell-level tests.",
+  "input_schema": "task_specs/differential_expression/bulk_paired_counts/input.schema.json",
+  "parameter_schema": "task_specs/differential_expression/bulk_paired_counts/parameters.schema.json",
+  "output_schema": "task_specs/differential_expression/bulk_paired_counts/output.schema.json",
+  "protocol": "task_specs/protocol.schema.json",
+  "inputs": [
+    {
+      "role": "matrix",
+      "type": "bulk_rna_counts",
+      "cardinality": 1,
+      "required": true,
+      "identity": "obs_names == obs.sample_id in order; unique features; obs.donor_id, condition and source_subject_id required",
+      "organization": "h5ad observations by genes; explicitly named counts layer",
+      "unit": "fragment",
+      "format": "h5ad"
+    }
+  ],
+  "outputs": {
+    "core": {
+      "semantic_type": "differential_features",
+      "format": "tsv",
+      "fields": [
+        "feature_id",
+        "effect",
+        "effect_kind",
+        "statistic",
+        "pvalue",
+        "padj",
+        "test_status"
+      ],
+      "order": "Exactly input gene order, one row per feature",
+      "missing": "Nullable statistics require filtered_or_unestimable status; retain all features; do not impute p values",
+      "units": "effect: log2(numerator/denominator); statistic is method-native and identified in provenance; pvalue/padj in [0,1]"
+    }
+  },
+  "semantic_constraints": [
+    "Raw integer RNA fragment counts; at least three donors, exactly one sample per donor per each of two conditions; fixed additive donor + condition model.",
+    "Contrast is numerator versus denominator; positive effect means higher expression in numerator.",
+    "Each donor maps bijectively to one supplied source_subject_id; identity checks establish metadata consistency, not independently proven biological pairing.",
+    "Exactly two observed conditions; reject missing/duplicate pairs, conflicting source identity, additional varying batch, zero libraries or rank-deficient model.",
+    "Counts are measured raw nonnegative integers, not estimates, normalized values, log values or pseudobulk.",
+    "Gene IDs, declared species, namespace, reference version, sample IDs and count layer must agree with file metadata."
+  ],
+  "assets": {
+    "required_roles": [],
+    "policy": "Version and SHA256 required; algorithm-specific assets must be resolved by descriptor, never undocumented required extras"
+  },
+  "allowed_conversions": [
+    "Sparse-preserving interchange; explicit dense conversion for original upstream fit only when observations * features <= 20000000."
+  ],
+  "forbidden_conversions": [
+    "Inferring counts from filename/X",
+    "Implicit log1p",
+    "Treating cells as biological replicates",
+    "Treating predicted matches as measured pairing"
+  ],
+  "validators": {
+    "input": "biopack.paired_de:validate",
+    "output": "biopack.validation:validate_output"
+  },
+  "examples": [
+    {
+      "path": "examples/fixtures/paired-bulk/request.json",
+      "expected": "passed"
+    },
+    {
+      "path": "examples/fixtures/paired-bulk/invalid-read-unit.json",
+      "expected": "E_SCHEMA"
+    }
+  ],
+  "definition_gaps": [],
+  "validation_gaps": [
+    "Complete lifecycle review and independently curated cross-study validation remain pending.",
+    "Pilot evidence is development-only; native SIF analysis and frozen automatic onboarding remain untested."
+  ],
+  "basis": [
+    "https://bioconductor.org/help/course-materials/2015/BioC2015/bioc2015rnaseq.html",
+    "https://bioconductor.org/packages/devel/bioc/vignettes/DESeq2/inst/doc/DESeq2.html",
+    "https://github.com/bioc/airway/tree/c823b73eae3bd60497d5054924a417097406932a"
+  ],
+  "edam": {
+    "id": null,
+    "reason": "No exact term independently verified"
+  },
+  "history": [
+    {
+      "version": "1.0.0",
+      "change": "New draft paired biological design; independent bulk_counts@1.0.0 unchanged."
+    }
+  ],
+  "compatibility": "Exact contract_id and content prerequisites only"
+}

@@ -1,0 +1,108 @@
+{
+  "task_id": "multimodal_integration",
+  "profile_id": "paired_rna_atac_presence",
+  "schema_version": "1.0.0",
+  "contract_id": "multimodal_integration/paired_rna_atac_presence@1.0.0",
+  "name": {
+    "en": "Paired measured RNA and ATAC presence integration",
+    "zh": "配对实测 RNA 与 ATAC 区域存在矩阵联合表征"
+  },
+  "aliases": [],
+  "domains": [
+    "rna_atac"
+  ],
+  "priority": "P0",
+  "lifecycle": "draft",
+  "goal": "RNA+ATAC 联合表征",
+  "scope": "All measured RNA-count cells explicitly paired one-to-one to measured binary ATAC presence; native joint latent representation training.",
+  "excludes": "Fragment/insertion magnitudes, estimated gene activity, predictions, inferred pairing, incomplete modalities and treating embeddings as corrected expression.",
+  "input_schema": "task_specs/multimodal_integration/paired_rna_atac_presence/input.schema.json",
+  "parameter_schema": "task_specs/multimodal_integration/paired_rna_atac_presence/parameters.schema.json",
+  "output_schema": "task_specs/multimodal_integration/paired_rna_atac_presence/output.schema.json",
+  "protocol": "task_specs/protocol.schema.json",
+  "inputs": [
+    {
+      "role": "rna",
+      "type": "rna_count_matrix",
+      "cardinality": 1,
+      "required": true,
+      "identity": "Explicit unique obs/feature IDs or typed table IDs; preserve declared order"
+    },
+    {
+      "role": "atac",
+      "type": "atac_region_presence",
+      "cardinality": 1,
+      "required": true,
+      "identity": "Explicit unique obs/feature IDs or typed table IDs; preserve declared order"
+    },
+    {
+      "role": "pairs",
+      "type": "paired_modalities",
+      "cardinality": 1,
+      "required": true,
+      "identity": "Explicit unique obs/feature IDs or typed table IDs; preserve declared order"
+    }
+  ],
+  "outputs": {
+    "core": {
+      "semantic_type": "joint_embedding",
+      "format": "h5ad",
+      "fields": [
+        "obs_names",
+        "X",
+        "obs/rna_id",
+        "obs/atac_id"
+      ],
+      "order": "RNA observation order x dimension_1..K, explicit paired ATAC IDs",
+      "missing": "No missing identities or nonfinite coordinates",
+      "units": "Joint latent coordinates, not corrected counts or probabilities"
+    }
+  },
+  "semantic_constraints": [
+    "RNA raw integer molecule counts; measured binary region presence with declared source unit.",
+    "Complete explicit RNA-to-ATAC IDs and sample agreement; reject inconsistent capture/source identity even for user declarations.",
+    "source_verified means metadata consistency, not independently proven biological pairing; otherwise preserve user_declared.",
+    "Gene and region feature spaces remain separate; declared nonzero-cell prevalence filtering independently applied to each modality.",
+    "All cells retained; training/validation split is not a reduced input cohort; all input cells receive latent coordinates."
+  ],
+  "assets": {
+    "required_roles": [],
+    "policy": "Version and SHA256 required; algorithm-specific assets must be resolved by descriptor, never undocumented required extras"
+  },
+  "allowed_conversions": [
+    "Exact sparse conversion and explicit mapping reorder",
+    "Declared native prevalence feature filtering with retained-feature lists",
+    "Native model preprocessing and minibatch tensor conversion"
+  ],
+  "forbidden_conversions": [
+    "Pair by row or barcode equality without an explicit map",
+    "Use predicted accessibility as observed",
+    "Implicit RNA log/count substitution",
+    "Call latent coordinates corrected counts"
+  ],
+  "validators": {
+    "input": "biopack.paired_presence:validate_input",
+    "output": "biopack.paired_presence:validate_output"
+  },
+  "examples": [],
+  "definition_gaps": [],
+  "validation_gaps": [
+    "Real full-data analyses and independent comparisons pending; lifecycle review not complete."
+  ],
+  "basis": [
+    "https://docs.scvi-tools.org/en/1.4.2/tutorials/notebooks/multimodal/MultiVI_tutorial.html",
+    "https://docs.scvi-tools.org/en/stable/tutorials/notebooks/use_cases/preprocessing.html",
+    "https://www.10xgenomics.com/support/software/cell-ranger-arc/2.0/analysis/feature-barcode-matrices"
+  ],
+  "edam": {
+    "id": null,
+    "reason": "No exact term independently verified"
+  },
+  "history": [
+    {
+      "version": "1.0.0",
+      "change": "Separate RNA counts + measured ATAC presence mode; original fragment-input mode unchanged."
+    }
+  ],
+  "compatibility": "Exact contract_id and content prerequisites only"
+}

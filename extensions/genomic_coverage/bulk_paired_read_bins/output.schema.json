@@ -1,0 +1,25 @@
+{
+  "type": "object",
+  "properties": {
+    "path": {
+      "const": "coverage.tsv"
+    },
+    "sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "format": {
+      "const": "tsv"
+    },
+    "semantic_type": {
+      "const": "aligned_read_coverage"
+    }
+  },
+  "required": [
+    "path",
+    "sha256",
+    "format",
+    "semantic_type"
+  ],
+  "additionalProperties": false
+}

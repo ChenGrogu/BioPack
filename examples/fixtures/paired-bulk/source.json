@@ -1,0 +1,12 @@
+{
+  "source_url": "https://github.com/bioc/airway/tree/c823b73eae3bd60497d5054924a417097406932a",
+  "package_version": "1.26.0",
+  "accession": "GSE52778",
+  "citation_doi": "10.1371/journal.pone.0099625",
+  "package_license": "LGPL",
+  "counts_sha256": "8a40a3d5571662a1a1137e5e99bb65bdd6606036d8bfd486dc6bc6ab0677e08a",
+  "selection": "8 original samples; >=10 fragments in >=3 samples; first 500 retained genes in source order",
+  "preparation": "evaluation/airway_export.R and evaluation/airway_prepare.py",
+  "purpose": "Small public real-data development example; not biological ground truth",
+  "license_evidence": "Exact License field in pinned airway DESCRIPTION; no version qualifier supplied"
+}

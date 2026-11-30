@@ -1,0 +1,15 @@
+{
+  "version": "1.0.0",
+  "rules": [
+    {
+      "id": "pytorch_cpu",
+      "target": {"os": "linux", "device": "cpu"},
+      "packages": ["torch", "torchvision", "torchaudio"],
+      "index_url": "https://download.pytorch.org/whl/cpu",
+      "local_version": "cpu",
+      "forbidden_distribution_prefixes": ["nvidia-", "triton"],
+      "basis": "https://pytorch.org/get-started/previous-versions/",
+      "checked": "2026-11-23"
+    }
+  ]
+}

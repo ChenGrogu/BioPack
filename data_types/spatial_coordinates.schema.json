@@ -1,0 +1,82 @@
+{
+  "type": "object",
+  "properties": {
+    "path": {
+      "type": "string",
+      "minLength": 1
+    },
+    "sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "format": {
+      "const": "h5ad"
+    },
+    "semantic_type": {
+      "const": "spatial_coordinates"
+    },
+    "modality": {
+      "const": "spatial"
+    },
+    "scale": {
+      "const": "coordinates"
+    },
+    "observation_unit": {
+      "const": "spatial_location"
+    },
+    "unit": {
+      "const": "pixel"
+    },
+    "axis": {
+      "const": "observations_by_features"
+    },
+    "layer": {
+      "const": "X"
+    },
+    "species": {
+      "type": "string",
+      "minLength": 1
+    },
+    "feature_namespace": {
+      "const": "cartesian_axis"
+    },
+    "feature_version": {
+      "const": "1"
+    },
+    "normalization": {
+      "const": "none"
+    },
+    "coordinate_system": {
+      "type": "string",
+      "minLength": 1
+    },
+    "source_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "label_source": {
+      "type": "string",
+      "minLength": 1
+    }
+  },
+  "required": [
+    "path",
+    "sha256",
+    "format",
+    "semantic_type",
+    "modality",
+    "scale",
+    "observation_unit",
+    "unit",
+    "axis",
+    "layer",
+    "species",
+    "feature_namespace",
+    "feature_version",
+    "normalization",
+    "coordinate_system",
+    "source_id",
+    "label_source"
+  ],
+  "additionalProperties": false
+}

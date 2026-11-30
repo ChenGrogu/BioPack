@@ -1,0 +1,11 @@
+{
+  "format": "biopack.validation-example/1.0",
+  "id": "bulk_repeated_subject",
+  "contract_id": "differential_expression/bulk_design_counts@1.0.0",
+  "scope": "synthetic_validation_only",
+  "phase": "input",
+  "expected": "rejected",
+  "expected_error_code": "E_ID",
+  "request": "invalid-repeated_subject.json",
+  "request_sha256": "63aab3f43b8bd48cf0d645932d85fed86ed0caa0b97a68c820546ac54b296364"
+}

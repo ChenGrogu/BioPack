@@ -1,0 +1,6 @@
+const {chromium}=require('@playwright/test');
+const {default:AxeBuilder}=require('@axe-core/playwright');
+const fs=require('node:fs/promises');
+const os=require('node:os');
+const path=require('node:path');
+(async()=>{const c=JSON.parse(await fs.readFile(path.join(os.homedir(),'.biopack/connection.json'),'utf8'));const browser=await chromium.launch();try{const context=await browser.newContext({reducedMotion:'reduce'});const page=await context.newPage();await page.goto(c.url+'/#token='+c.token);await page.getByText('本地服务已连接',{exact:true}).waitFor();const result=await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa']).analyze();await fs.writeFile('../../artifacts/console-accessibility.json',JSON.stringify({scope:'automated WCAG 2 A/AA checks, initial desktop form only; not a complete accessibility certification',violations:result.violations,incomplete:result.incomplete.map(x=>({id:x.id,description:x.description})),passes:result.passes.length},null,2));console.log(result.violations.map(v=>({id:v.id,nodes:v.nodes.map(n=>({target:n.target,summary:n.failureSummary}))})));process.exitCode=result.violations.length?1:0;}finally{await browser.close();}})().catch(e=>{console.error(e);process.exitCode=1;});

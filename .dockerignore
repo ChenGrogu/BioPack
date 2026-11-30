@@ -1,0 +1,11 @@
+*
+!requirements.lock
+!pyproject.toml
+!biopack/**
+!task_specs/**
+!data_types/**
+!taxonomy/**
+!tools/**
+!extensions/**
+!interfaces/**
+!agent/**

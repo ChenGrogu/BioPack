@@ -1,0 +1,101 @@
+{
+  "task_id": "multimodal_integration",
+  "profile_id": "unpaired_rna_atac",
+  "schema_version": "1.0.0",
+  "contract_id": "multimodal_integration/unpaired_rna_atac@1.0.0",
+  "name": {
+    "en": "multimodal integration",
+    "zh": "RNA+ATAC 联合表征"
+  },
+  "aliases": [],
+  "domains": [
+    "rna_atac"
+  ],
+  "priority": "P0",
+  "lifecycle": "draft",
+  "goal": "RNA+ATAC 联合表征",
+  "scope": "No observed pairing; retain modality and source identity",
+  "excludes": "No observed pairing; retain modality and source identity",
+  "input_schema": "task_specs/multimodal_integration/unpaired_rna_atac/input.schema.json",
+  "parameter_schema": "task_specs/multimodal_integration/unpaired_rna_atac/parameters.schema.json",
+  "output_schema": "task_specs/multimodal_integration/unpaired_rna_atac/output.schema.json",
+  "protocol": "task_specs/protocol.schema.json",
+  "inputs": [
+    {
+      "role": "rna",
+      "type": "rna_count_matrix",
+      "cardinality": 1,
+      "required": true,
+      "identity": "Explicit unique obs/feature IDs or typed table IDs; preserve declared order"
+    },
+    {
+      "role": "atac",
+      "type": "atac_count_matrix",
+      "cardinality": 1,
+      "required": true,
+      "identity": "Explicit unique obs/feature IDs or typed table IDs; preserve declared order"
+    }
+  ],
+  "outputs": {
+    "core": {
+      "semantic_type": "joint_embedding",
+      "format": "h5ad",
+      "fields": [
+        "obs_names",
+        "X",
+        "obs/rna_id",
+        "obs/atac_id"
+      ],
+      "order": "Input object/feature order unless ranked; rank ascending with stable ID tie break",
+      "missing": "No silently dropped objects; unavailable statistics nullable only with test_status",
+      "units": "See profile scope and docs/output-semantics.md"
+    }
+  },
+  "semantic_constraints": [
+    "No observed pairing; retain modality and source identity",
+    "No implicit modality, scale, assembly or identity conversion",
+    "IDs, provenance and reference versions must agree across inputs"
+  ],
+  "assets": {
+    "required_roles": [],
+    "policy": "Version and SHA256 required; algorithm-specific assets must be resolved by descriptor, never undocumented required extras"
+  },
+  "allowed_conversions": [
+    "Sparse-preserving physical conversion with ID and numerical equality checks"
+  ],
+  "forbidden_conversions": [
+    "Inferring counts from filename/X",
+    "Implicit log1p",
+    "Treating cells as biological replicates",
+    "Treating predicted matches as measured pairing"
+  ],
+  "validators": {
+    "input": null,
+    "output": null
+  },
+  "examples": [],
+  "definition_gaps": [
+    "Task-specific content validator not implemented",
+    "Scientific parameter schema requires review",
+    "Positive and negative executable fixtures not yet implemented",
+    "Core output field semantics require review"
+  ],
+  "validation_gaps": [
+    "Profile has not completed full validated lifecycle review and evidence requirements"
+  ],
+  "basis": [
+    "User requirements 2026-11-23 sections 2-4",
+    "https://www.openproblems.bio/documentation/create_task/design-api/"
+  ],
+  "edam": {
+    "id": null,
+    "reason": "No exact term independently verified"
+  },
+  "history": [
+    {
+      "version": "1.0.0",
+      "change": "Initial draft; no compatibility promise until frozen"
+    }
+  ],
+  "compatibility": "Exact contract_id and content prerequisites only"
+}

@@ -1,0 +1,13 @@
+{
+  "acceptance.json": "60a52c6dc36ccab0a5cd024548e8c9e1d6133e2151f83c4fb954f853546051ff",
+  "biopack-0.8.4rc13-source.zip": "d5451587c2b253c76031248cc59fa424b6f39dd78a2a580d1d2ff214bae4af0b",
+  "biopack_rna_atac-0.8.4rc13-py3-none-any.whl": "c18794abfe1c52eab3f41c1ee486841b47e5cda9690e9d7d9d78f62235fd4d51",
+  "catalog.log": "42d6caa7491d4ea0a05e9456bad9a1ce84c7c618829bcba3eaf9c038b6161339",
+  "delivery.json": "1fe81612943dc704e248b0f2778138964d5fc818828c2e963eab8522edd3c320",
+  "independent-install.json": "a0cd20b4d509ea0aaccfff5d13ada5efa814b9b817518630f0fcbf0daa535aba",
+  "INSTALL.md": "afeb4295bffb3f177f2ec8e2e4ef0500f2d3aa818e8d774ce05e21098b26c8ef",
+  "installed_version.log": "e94ac5c8bcdf4fef2a7e97d9f724195b0c2518c37e8ca22727c37d89a767905d",
+  "pytest.log": "fe6ecbe2135e07f1776974a7c3a82c16525a2900647d03428e75b2a145ce2984",
+  "report.json": "649bd0d7a9e97bb8ecfac459cffb21e50901028581accdf6e94a6576966d5c5c",
+  "source-manifest.json": "98f5b516c421844a3272e52e949729ee1ce439a534f6e4979f963578ea540b20"
+}

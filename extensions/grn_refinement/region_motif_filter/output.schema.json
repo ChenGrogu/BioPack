@@ -1,0 +1,26 @@
+{
+  "type": "object",
+  "properties": {
+    "path": {
+      "type": "string",
+      "minLength": 1
+    },
+    "sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "format": {
+      "const": "tsv"
+    },
+    "semantic_type": {
+      "const": "network"
+    }
+  },
+  "required": [
+    "path",
+    "sha256",
+    "format",
+    "semantic_type"
+  ],
+  "additionalProperties": false
+}

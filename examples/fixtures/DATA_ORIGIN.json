@@ -1,0 +1,5 @@
+{
+  "kind": "synthetic",
+  "seed": 17,
+  "purpose": "structure, semantics, boundary and deterministic regression only; not real-data acceptance"
+}

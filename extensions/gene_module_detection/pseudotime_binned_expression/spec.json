@@ -1,0 +1,112 @@
+{
+  "task_id": "gene_module_detection",
+  "profile_id": "pseudotime_binned_expression",
+  "schema_version": "0.1.0",
+  "contract_id": "gene_module_detection/pseudotime_binned_expression@0.1.0",
+  "name": {
+    "en": "Gene modules from pseudotime-binned RNA",
+    "zh": "伪时间分箱 RNA 的基因模块"
+  },
+  "aliases": [],
+  "domains": [
+    "scrna"
+  ],
+  "priority": "rna_workflow_extension",
+  "lifecycle": "draft",
+  "goal": "Gene modules from pseudotime-binned RNA",
+  "scope": "Log-normalized observed RNA and explicit cell-aligned inferred pseudotime. Output bins are not biological samples or pseudobulk replicates. Rows are bins, columns genes, values row-standardized profiles; empty bins may be dropped and must be counted.",
+  "excludes": "Unrelated modalities, causal effects, inferred pairing, biological-replicate condition tests and generic arbitrary-file workflows",
+  "input_schema": "extensions/gene_module_detection/pseudotime_binned_expression/input.schema.json",
+  "parameter_schema": "extensions/gene_module_detection/pseudotime_binned_expression/parameters.schema.json",
+  "output_schema": "extensions/gene_module_detection/pseudotime_binned_expression/output.schema.json",
+  "protocol": "task_specs/protocol.schema.json",
+  "inputs": [
+    {
+      "role": "matrix",
+      "type": "rna_log_matrix.schema.json",
+      "cardinality": 1,
+      "required": true,
+      "identity": "Explicit identity and checksum; see input schema and content validator"
+    },
+    {
+      "role": "pseudotime",
+      "type": "rna_count_matrix.schema.json",
+      "cardinality": 1,
+      "required": true,
+      "identity": "Explicit identity and checksum; see input schema and content validator"
+    }
+  ],
+  "outputs": {
+    "core": {
+      "format": "h5ad",
+      "semantic_type": "pseudotime_binned_expression_profiles",
+      "fields": [
+        "X",
+        "obs_names",
+        "var_names",
+        "var/module_id",
+        "var/gene_symbol"
+      ],
+      "order": "Trajectory cells and module-profile genes retain input order; networks ranked; association lists preserve original statistical result order",
+      "units": "Log-normalized observed RNA and explicit cell-aligned inferred pseudotime. Output bins are not biological samples or pseudobulk replicates. Rows are bins, columns genes, values row-standardized profiles; empty bins may be dropped and must be counted.",
+      "missing": "No missing identities or fabricated scores. Module lists may be empty after a real test; log-p underflow represented as null and documented."
+    }
+  },
+  "semantic_constraints": [
+    "Log-normalized observed RNA and explicit cell-aligned inferred pseudotime. Output bins are not biological samples or pseudobulk replicates. Rows are bins, columns genes, values row-standardized profiles; empty bins may be dropped and must be counted.",
+    "File checksums, unique IDs, matrix scales, cell correspondence and network membership are checked",
+    "No implicit transformation or redefinition of statistical units"
+  ],
+  "assets": {
+    "required_roles": [],
+    "policy": "Version and SHA256 required; algorithm-specific assets must be resolved by descriptor, never undocumented required extras"
+  },
+  "allowed_conversions": [
+    "Declared sparse MatrixMarket bridge to original R functions; bounded original densification recorded",
+    "Explicit mapping of original fields; retain original intermediate statistics"
+  ],
+  "forbidden_conversions": [
+    "Counts inferred from filename",
+    "Pseudotime used as real time",
+    "Binned profiles called biological pseudobulk",
+    "Predicted edges called causal effects"
+  ],
+  "validators": {
+    "input": "biopack.irena:inputs",
+    "output": "biopack.irena:outputs"
+  },
+  "examples": [
+    {
+      "path": "examples/irena/modules.json",
+      "expected": "passed",
+      "data_origin": "Real PBMC development subset; intermediate fixtures from original method"
+    },
+    {
+      "path": "examples/irena/invalid-modules.json",
+      "expected": "failed",
+      "error_code": "E_PARAMETER"
+    }
+  ],
+  "definition_gaps": [
+    "Independent cross-method scientific review and broader boundary coverage pending; lifecycle remains draft"
+  ],
+  "validation_gaps": [
+    "Full validated lifecycle review incomplete; see per-capability real-data/runtime/fidelity evidence, not profile-wide support",
+    "Full genome and independent publication holdout not validated"
+  ],
+  "basis": [
+    "Pinned IReNA source and tutorials at commit 7441264a37676f6e3e2eb34f6e2419e4eb1007a5",
+    "User RNA/ATAC scope and explicit scRNA-only route"
+  ],
+  "edam": {
+    "id": null,
+    "reason": "No exact term independently verified"
+  },
+  "history": [
+    {
+      "version": "0.1.0",
+      "change": "Initial reusable scientific mode; developer-authored extension, not autonomous unseen-task success"
+    }
+  ],
+  "compatibility": "Exact contract_id and content prerequisites only"
+}

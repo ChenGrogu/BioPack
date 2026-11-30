@@ -1,0 +1,16 @@
+{
+  "type": "object",
+  "properties": {
+    "reads": {
+      "$ref": "../../../data_types/paired_fastq.schema.json"
+    },
+    "samples": {
+      "$ref": "../../../data_types/sample_metadata.schema.json"
+    }
+  },
+  "required": [
+    "reads",
+    "samples"
+  ],
+  "additionalProperties": false
+}

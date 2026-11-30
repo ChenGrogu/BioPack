@@ -1,0 +1,114 @@
+{
+  "task_id": "dimensionality_reduction",
+  "profile_id": "pretrained_rna_representation",
+  "schema_version": "1.0.0",
+  "contract_id": "dimensionality_reduction/pretrained_rna_representation@1.0.0",
+  "name": {
+    "zh": "预训练RNA模型的细胞表示",
+    "en": "Fixed pretrained RNA cell representation"
+  },
+  "aliases": [
+    "pretrained cell embedding"
+  ],
+  "domains": [
+    "scrna"
+  ],
+  "priority": "extension",
+  "lifecycle": "draft",
+  "goal": "Extract one fixed pretrained representation per input cell using measured RNA counts and versioned model assets.",
+  "scope": "Human source-filtered raw UMI counts, gene-symbol namespace; no fitting on the evaluation input. All cells retained.",
+  "excludes": "Cell annotation, model training, fine tuning, modality prediction, gene activity, bulk RNA, inferred RNA counts.",
+  "input_schema": "extensions/dimensionality_reduction/pretrained_rna_representation/input.schema.json",
+  "parameter_schema": "extensions/dimensionality_reduction/pretrained_rna_representation/parameters.schema.json",
+  "output_schema": "extensions/dimensionality_reduction/pretrained_rna_representation/output.schema.json",
+  "protocol": "task_specs/protocol.schema.json",
+  "inputs": [
+    {
+      "role": "matrix",
+      "type": "rna_count_matrix",
+      "cardinality": 1,
+      "required": true
+    }
+  ],
+  "outputs": {
+    "core": {
+      "format": "h5ad",
+      "semantic_type": "pretrained_cell_embedding",
+      "fields": [
+        "X",
+        "obs.sample_id",
+        "var_names",
+        "uns.biopack",
+        "uns.input_feature_used"
+      ],
+      "order": "all input cells in original order; dimension_1 through dimension_D",
+      "units": "model_coordinate",
+      "range": "finite signed real values; D fixed by selected checkpoint and pooling, not caller-selected or forced equal across models",
+      "missing": "No absent cells, NaN or infinite output; omitted/unmapped genes recorded individually",
+      "metadata_fields": {
+        "semantic_type": "pretrained_cell_embedding",
+        "modality": "rna",
+        "scale": "embedding",
+        "observation_unit": "cell",
+        "unit": "model_coordinate",
+        "evidence_kind": "model_estimate",
+        "axis": "observations_by_dimensions",
+        "dimensions": "integer equal to X.shape[1]",
+        "input_sha256": "exact request.inputs.matrix.sha256",
+        "model_name": "nonempty string",
+        "model_version": "nonempty string",
+        "pooling": "nonempty string describing native pooling",
+        "preprocessing_summary": "nonempty string naming exact upstream transformations and truncation",
+        "asset_sha256": "dict: checkpoint and every used auxiliary asset name -> lowercase 64-character SHA256"
+      },
+      "feature_audit": "uns.input_feature_used is a pandas DataFrame with ordered columns feature_id (all source genes in input order), used (Boolean vocabulary/mapping inclusion), mapped_id (model gene ID, empty allowed only when unused), reason (nonempty mapping/omission explanation). Per-cell token truncation is separately declared; used is not a claim each gene is in every cell sequence."
+    }
+  },
+  "semantic_constraints": [
+    "Human raw UMI molecules; no inferred counts or hidden repeated normalization.",
+    "Checkpoint, vocabulary and normalization assets belong to versioned tool bundle, not extra mandatory request fields.",
+    "batch_size is an upper bound; a native single-cell API may use one. No implicit cell subsampling.",
+    "Coordinate width and meaning depend on checkpoint; a common reader reads declared dimensions, never compares axes between unrelated models.",
+    "All model-specific normalization/tokenization, vocabulary filtering, truncation and mapping loss are recorded.",
+    "Output is a learned model estimate, not a label, measured expression or uncertainty probability."
+  ],
+  "assets": {
+    "policy": "Checkpoint and auxiliary vocabulary/normalization assets pinned by URL, digest, license and model compatibility; all local at execution. No runtime downloads."
+  },
+  "allowed_conversions": [
+    "Declared upstream normalization/tokenization",
+    "Declared gene-symbol to model identifier mapping with per-input-feature audit",
+    "Return native embeddings in input-cell order"
+  ],
+  "forbidden_conversions": [
+    "Change pretrained weights or fine-tune",
+    "Pad or truncate embedding width to imitate another model",
+    "Drop cells because the native extractor defaults to a sample",
+    "Invent missing genes or normalization assets"
+  ],
+  "validators": {
+    "input": "biopack.pretrained_representation:validate_inputs",
+    "output": "biopack.pretrained_representation:validate_output"
+  },
+  "examples": [],
+  "definition_gaps": [],
+  "validation_gaps": [
+    "Draft until method/container and positive/negative evidence is independently reviewed."
+  ],
+  "basis": [
+    "https://github.com/bowang-lab/scGPT",
+    "https://huggingface.co/ctheodoris/Geneformer",
+    "https://github.com/biomap-research/scFoundation/tree/main/model"
+  ],
+  "edam": {
+    "id": null,
+    "reason": "No exact mapping verified"
+  },
+  "compatibility": "Identical interface ID and prerequisites; same request, independent method-specific checkpoints; dimensions need not be equal.",
+  "changelog": [
+    {
+      "version": "1.0.0",
+      "change": "New fixed-model inference mode; existing dimensionality reduction and annotation definitions unchanged."
+    }
+  ]
+}

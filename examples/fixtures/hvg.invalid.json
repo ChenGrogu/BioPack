@@ -1,0 +1,32 @@
+{
+  "protocol_version": "1.0.0",
+  "contract_id": "feature_selection/rna_log_hvg@1.0.0",
+  "inputs": {
+    "matrix": {
+      "path": "rna-log.h5ad",
+      "format": "h5ad",
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+      "semantic_type": "rna_log_matrix",
+      "axis": "observations_by_features",
+      "layer": "X",
+      "modality": "rna",
+      "scale": "log1p_normalized",
+      "unit": "log_expression",
+      "observation_unit": "cell",
+      "species": "Homo sapiens",
+      "feature_namespace": "symbol",
+      "feature_version": "fixture-v1",
+      "normalization": "fixture-explicit-v1"
+    }
+  },
+  "parameters": {
+    "n_features": 6
+  },
+  "execution": {
+    "seed": 17,
+    "cpus": 1,
+    "memory_mb": 2048,
+    "timeout_seconds": 180,
+    "network": false
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "status": "passed",
+  "steps": [
+    {
+      "name": "venv",
+      "returncode": 0,
+      "elapsed_seconds": 0.09399999999732245
+    },
+    {
+      "name": "install",
+      "returncode": 0,
+      "elapsed_seconds": 8.125
+    },
+    {
+      "name": "installed_catalog",
+      "returncode": 0,
+      "elapsed_seconds": 17.156000000002678
+    },
+    {
+      "name": "installed_version",
+      "returncode": 0,
+      "elapsed_seconds": 0.7029999999940628
+    }
+  ]
+}

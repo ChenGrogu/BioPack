@@ -1,0 +1,26 @@
+{
+  "type": "object",
+  "properties": {
+    "bin_size": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 100000
+    },
+    "normalization": {
+      "const": "none"
+    },
+    "extend_reads": {
+      "const": false
+    },
+    "tn5_shift": {
+      "const": "not_applied"
+    }
+  },
+  "required": [
+    "bin_size",
+    "normalization",
+    "extend_reads",
+    "tn5_shift"
+  ],
+  "additionalProperties": false
+}

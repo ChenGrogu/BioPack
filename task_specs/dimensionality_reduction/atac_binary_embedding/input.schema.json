@@ -1,0 +1,12 @@
+{
+  "type": "object",
+  "properties": {
+    "matrix": {
+      "$ref": "../../../data_types/atac_region_presence.schema.json"
+    }
+  },
+  "required": [
+    "matrix"
+  ],
+  "additionalProperties": false
+}

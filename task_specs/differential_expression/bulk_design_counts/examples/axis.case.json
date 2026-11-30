@@ -1,0 +1,11 @@
+{
+  "format": "biopack.validation-example/1.0",
+  "id": "bulk_axis",
+  "contract_id": "differential_expression/bulk_design_counts@1.0.0",
+  "scope": "synthetic_validation_only",
+  "phase": "input",
+  "expected": "rejected",
+  "expected_error_code": "E_SEMANTICS",
+  "request": "invalid-axis.json",
+  "request_sha256": "07b7b76daec0ada02de8e641c6c57d299330d897f5661811f86227e05c6d5933"
+}

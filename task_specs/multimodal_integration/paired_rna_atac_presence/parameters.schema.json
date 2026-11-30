@@ -1,0 +1,26 @@
+{
+  "type": "object",
+  "properties": {
+    "n_components": {
+      "type": "integer",
+      "minimum": 2,
+      "maximum": 100
+    },
+    "max_epochs": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 2000
+    },
+    "feature_min_cell_fraction": {
+      "type": "number",
+      "exclusiveMinimum": 0,
+      "maximum": 0.5
+    }
+  },
+  "required": [
+    "n_components",
+    "max_epochs",
+    "feature_min_cell_fraction"
+  ],
+  "additionalProperties": false
+}

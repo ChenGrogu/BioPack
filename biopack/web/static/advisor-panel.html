@@ -1,0 +1,28 @@
+<section id="view-advisor" class="view" hidden>
+ <div class="section-header"><div><p class="eyebrow">FROM YOUR DATA TO THE RIGHT METHOD</p><h1>方法顾问</h1><p class="intro">说说你有什么数据、想回答什么问题。一起找到合适的方法与下一步。</p></div><button id="advisor-new" class="secondary">＋ 新咨询</button></div>
+ <div class="advisor-corpus"><span class="live-dot"></span><span id="advisor-corpus-label">正在读取方法目录…</span><span>文献适用性与镜像可运行性分别核实</span></div>
+ <div class="advisor-layout">
+  <div class="advisor-main">
+   <div id="advisor-transcript" class="advisor-transcript" aria-live="polite"><div class="advisor-welcome"><span class="eyebrow">LET'S START WITH A QUESTION</span><h2>数据已经在手，下一步做什么？</h2><p>可以直接描述数据，不必先知道方法名。你也可以追问某个候选的输入、参考资源和使用区别。</p><div class="advisor-examples"><button type="button" data-advisor-example="我有 scRNA 的 h5ad，想做细胞类型注释，Linux CPU，不能联网运行。应该选哪些方法？">scRNA · 细胞注释 ↗</button><button type="button" data-advisor-example="我有 bulk RNA 原始 counts，每组3个独立生物学重复，要做处理组与对照组的差异表达，偏好R。">bulk RNA · 条件差异 ↗</button><button type="button" data-advisor-example="我有空间转录组表达和空间坐标，还有单细胞参考，想做空间去卷积或细胞定位。">空间组 · 映射与去卷积 ↗</button></div></div></div>
+   <form id="advisor-form" class="advisor-composer">
+    <label for="advisor-message">描述数据，或继续追问</label><textarea id="advisor-message" rows="3" maxlength="6000" required placeholder="例如：3个供体的 scATAC fragments 和 peak 矩阵，想比较两组可及性；只有CPU。"></textarea>
+    <div class="advisor-compose-controls"><label for="advisor-mode" class="sr-label">咨询方式</label><select id="advisor-mode"><option value="llm">智能对话 · 使用已配置模型</option><option value="local">本地目录匹配 · 不调用模型</option></select><button id="advisor-send" type="submit" class="primary">发送咨询 ↗</button></div>
+    <p class="hint">智能对话发送你的文字、所选数据的结构摘要和候选文献。不会发送表达矩阵数值或细胞 ID；模型选择沿用“大模型 API”。</p>
+    <p id="advisor-error" class="form-error" role="alert"></p><p id="advisor-pending" class="hint" role="status" hidden>正在理解数据条件并比较方法，可离开此页面，稍后继续查看。</p>
+   </form>
+   <div id="advisor-results"></div>
+  </div>
+  <aside class="advisor-context">
+   <div class="paper-panel advisor-facts"><span class="eyebrow">YOUR DATA, YOUR CONSTRAINTS</span><h2>已知条件</h2><p class="hint">可选填。未选项由对话澄清；明确选择优先于模型推断。</p>
+    <label for="advisor-domain">数据场景</label><select id="advisor-domain"><option value="">交给对话澄清</option value="scrna">scRNA / snRNA</option><option value="scatac">scATAC</option><option value="spatial">空间 RNA / ATAC</option><option value="rna_atac">scMultiome RNA+ATAC</option><option value="bulk_rna">bulk RNA</option><option value="bulk_atac">bulk ATAC</option></select>
+    <label for="advisor-scale">数据表示</label><select id="advisor-scale"><option value="">尚不确定</option><option value="raw_counts">原始 counts</option><option value="estimated_counts">估计计数</option><option value="normalized">归一化表达</option><option value="log1p">log / log1p</option><option value="gene_activity">ATAC gene activity</option><option value="predicted">预测 RNA</option><option value="embedding">低维嵌入</option></select>
+    <div class="advisor-field-pair"><div><label for="advisor-device">计算设备</label><select id="advisor-device"><option value="">未指定</option><option value="cpu">只有CPU</option><option value="gpu">有GPU</option></select></div><div><label for="advisor-offline">运行环境</label><select id="advisor-offline"><option value="">未指定</option><option value="yes">必须离线</option><option value="no">可以联网</option></select></div></div>
+    <label for="advisor-platform">平台偏好</label><select id="advisor-platform"><option value="">不限</option><option value="R">R</option><option value="Python">Python</option><option value="CLI">CLI</option></select>
+    <details><summary>附加结构摘要（可选）</summary><label for="advisor-files">h5ad / CSV / TSV</label><input id="advisor-files" type="file" accept=".h5ad,.csv,.tsv" multiple><p class="hint">最多3份文件，仅检查结构，不进行转换。无需上传也可咨询。</p><div id="advisor-uploads"></div></details>
+    <div id="advisor-profile" class="advisor-profile"></div>
+   </div>
+   <details class="paper-panel advisor-history" open><summary>最近咨询</summary><div id="advisor-history-list"></div></details>
+   <button id="advisor-export" class="text-button" hidden>导出本次咨询与依据 ↓</button>
+  </aside>
+ </div>
+</section>

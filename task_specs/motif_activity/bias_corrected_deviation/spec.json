@@ -1,0 +1,110 @@
+{
+  "task_id": "motif_activity",
+  "profile_id": "bias_corrected_deviation",
+  "schema_version": "1.0.0",
+  "contract_id": "motif_activity/bias_corrected_deviation@1.0.0",
+  "name": {
+    "en": "motif activity",
+    "zh": "motif 活性估计"
+  },
+  "aliases": [],
+  "domains": [
+    "scatac",
+    "bulk_atac"
+  ],
+  "priority": "P1",
+  "lifecycle": "draft",
+  "goal": "motif 活性估计",
+  "scope": "Bias-corrected deviations; not TF abundance or proven TF binding",
+  "excludes": "Bias-corrected deviations; not TF abundance or proven TF binding",
+  "input_schema": "task_specs/motif_activity/bias_corrected_deviation/input.schema.json",
+  "parameter_schema": "task_specs/motif_activity/bias_corrected_deviation/parameters.schema.json",
+  "output_schema": "task_specs/motif_activity/bias_corrected_deviation/output.schema.json",
+  "protocol": "task_specs/protocol.schema.json",
+  "inputs": [
+    {
+      "role": "matrix",
+      "type": "atac_count_matrix",
+      "cardinality": 1,
+      "required": true,
+      "identity": "Explicit unique obs/feature IDs or typed table IDs; preserve declared order"
+    },
+    {
+      "role": "matches",
+      "type": "motif_matches",
+      "cardinality": 1,
+      "required": true,
+      "identity": "Explicit unique obs/feature IDs or typed table IDs; preserve declared order"
+    },
+    {
+      "role": "background",
+      "type": "background_regions",
+      "cardinality": 1,
+      "required": true,
+      "identity": "Explicit unique obs/feature IDs or typed table IDs; preserve declared order"
+    }
+  ],
+  "outputs": {
+    "core": {
+      "semantic_type": "motif_deviations",
+      "format": "h5ad",
+      "fields": [
+        "obs_names",
+        "var_names",
+        "X",
+        "uns/score_kind",
+        "uns/motif_version"
+      ],
+      "order": "Input object/feature order unless ranked; rank ascending with stable ID tie break",
+      "missing": "No silently dropped objects; unavailable statistics nullable only with test_status",
+      "units": "See profile scope and docs/output-semantics.md"
+    }
+  },
+  "semantic_constraints": [
+    "Bias-corrected deviations; not TF abundance or proven TF binding",
+    "No implicit modality, scale, assembly or identity conversion",
+    "IDs, provenance and reference versions must agree across inputs"
+  ],
+  "assets": {
+    "required_roles": [],
+    "policy": "Version and SHA256 required; algorithm-specific assets must be resolved by descriptor, never undocumented required extras"
+  },
+  "allowed_conversions": [
+    "Sparse-preserving physical conversion with ID and numerical equality checks"
+  ],
+  "forbidden_conversions": [
+    "Inferring counts from filename/X",
+    "Implicit log1p",
+    "Treating cells as biological replicates",
+    "Treating predicted matches as measured pairing"
+  ],
+  "validators": {
+    "input": null,
+    "output": null
+  },
+  "examples": [],
+  "definition_gaps": [
+    "Task-specific content validator not implemented",
+    "Scientific parameter schema requires review",
+    "Positive and negative executable fixtures not yet implemented",
+    "Core output field semantics require review"
+  ],
+  "validation_gaps": [
+    "Profile has not completed full validated lifecycle review and evidence requirements"
+  ],
+  "basis": [
+    "User requirements 2026-11-23 sections 2-4",
+    "https://www.openproblems.bio/documentation/create_task/design-api/"
+  ],
+  "edam": {
+    "id": null,
+    "reason": "No exact term independently verified"
+  },
+  "history": [
+    {
+      "version": "1.0.0",
+      "change": "Initial draft; no compatibility promise until frozen"
+    }
+  ],
+  "compatibility": "Exact contract_id and content prerequisites only"
+}

@@ -1,0 +1,30 @@
+{
+  "protocol_version": "1.0.0",
+  "contract_id": "trajectory_inference/rna_counts_unrooted@0.1.0",
+  "inputs": {
+    "matrix": {
+      "path": "counts.h5ad",
+      "sha256": "42dd81b819971197639e9efef4c6294b9387896f3d9ca5ed385f6613f1604e0b",
+      "format": "h5ad",
+      "semantic_type": "rna_count_matrix",
+      "feature_namespace": "ensembl_gene",
+      "feature_version": "unversioned_ids_from_pbmc3k",
+      "modality": "rna",
+      "normalization": "none",
+      "observation_unit": "cell",
+      "scale": "raw_counts",
+      "species": "Homo sapiens",
+      "unit": "molecule",
+      "axis": "observations_by_features",
+      "layer": "X"
+    }
+  },
+  "parameters": {},
+  "execution": {
+    "seed": 20261123,
+    "timeout_seconds": 900,
+    "cpus": 2,
+    "memory_mb": 4096,
+    "network": false
+  }
+}

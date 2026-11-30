@@ -1,0 +1,20 @@
+{
+  "type": "object",
+  "properties": {
+    "matrix": {
+      "$ref": "../../../data_types/atac_count_matrix.schema.json"
+    },
+    "matches": {
+      "$ref": "../../../data_types/motif_matches.schema.json"
+    },
+    "background": {
+      "$ref": "../../../data_types/background_regions.schema.json"
+    }
+  },
+  "required": [
+    "matrix",
+    "matches",
+    "background"
+  ],
+  "additionalProperties": false
+}

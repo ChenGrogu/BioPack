@@ -1,0 +1,15 @@
+# Replace with a real immutable image ID available on the selected Linux runtime.
+# This example contains no credentials and does not claim a runnable image here.
+base_image: "sha256:REPLACE_WITH_VERIFIED_64_HEX_IMAGE_ID"
+native_python_executable: /opt/reference-env/bin/python
+shared_images: "off"
+environment_reuse: "off"
+model:
+  provider: codex
+  model: gpt-6-astra
+  max_calls: 12
+  timeout_seconds: 360
+interfaces:
+  version: 1.0.0
+  mode: defaults
+  contracts: []

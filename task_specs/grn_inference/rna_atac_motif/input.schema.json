@@ -1,0 +1,28 @@
+{
+  "type": "object",
+  "properties": {
+    "rna": {
+      "$ref": "../../../data_types/rna_log_matrix.schema.json"
+    },
+    "atac": {
+      "$ref": "../../../data_types/atac_count_matrix.schema.json"
+    },
+    "motifs": {
+      "$ref": "../../../data_types/motif_matches.schema.json"
+    },
+    "tfs": {
+      "$ref": "../../../data_types/gene_features.schema.json"
+    },
+    "pairs": {
+      "$ref": "../../../data_types/paired_modalities.schema.json"
+    }
+  },
+  "required": [
+    "rna",
+    "atac",
+    "motifs",
+    "tfs",
+    "pairs"
+  ],
+  "additionalProperties": false
+}

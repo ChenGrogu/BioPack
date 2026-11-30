@@ -1,0 +1,29 @@
+nodes:
+- id: trajectory
+  tool: irena-trajectory-inference
+  request: trajectory.json
+  connections: {}
+- id: modules
+  tool: irena-gene-module-detection
+  request: modules.json
+  connections:
+    pseudotime:
+      from: trajectory
+- id: grn
+  tool: irena-grn-inference
+  request: grn.json
+  connections: {}
+- id: refinement
+  tool: irena-grn-refinement
+  request: refinement.json
+  connections:
+    network:
+      from: grn
+- id: module_network
+  tool: irena-regulatory-module-analysis
+  request: module_network.json
+  connections:
+    network:
+      from: refinement
+    profiles:
+      from: modules

@@ -1,0 +1,114 @@
+{
+  "task_id": "spatial_mapping",
+  "profile_id": "reference_populations",
+  "schema_version": "1.0.0",
+  "contract_id": "spatial_mapping/reference_populations@1.0.0",
+  "name": {
+    "en": "Reference RNA populations to spatial locations",
+    "zh": "参考 RNA 群体到空间位置映射"
+  },
+  "aliases": [
+    "reference cluster spatial mapping"
+  ],
+  "domains": [
+    "spatial",
+    "scrna"
+  ],
+  "priority": "extension",
+  "lifecycle": "draft",
+  "goal": "Map reference RNA populations to measured spatial RNA locations as population-conditional probabilities.",
+  "scope": "Raw measured RNA molecule counts with supplied reference labels, coordinates and an external versioned training-gene set; all supplied populations and locations retained.",
+  "excludes": "Individual-cell mapping, spot composition fractions, spatial prediction, inferred coordinates, population labels learned from evaluation truth.",
+  "input_schema": "extensions/spatial_mapping/reference_populations/input.schema.json",
+  "parameter_schema": "extensions/spatial_mapping/reference_populations/parameters.schema.json",
+  "output_schema": "extensions/spatial_mapping/reference_populations/output.schema.json",
+  "protocol": "task_specs/protocol.schema.json",
+  "inputs": [
+    {
+      "role": "reference",
+      "type": "rna_count_matrix",
+      "cardinality": 1,
+      "required": true,
+      "identity": "Cells x genes, counts layer, unique IDs, sample_id and label"
+    },
+    {
+      "role": "spatial",
+      "type": "spatial_rna_counts",
+      "cardinality": 1,
+      "required": true,
+      "identity": "Locations x genes, counts layer, unique IDs, sample_id and x/y coordinates with declared frame and units"
+    },
+    {
+      "role": "training_features",
+      "type": "training_gene_set",
+      "cardinality": 1,
+      "required": true,
+      "identity": "Unique feature_id TSV, present and nonzero in both inputs; source/version and external-selection scope"
+    }
+  ],
+  "outputs": {
+    "core": {
+      "format": "h5ad",
+      "semantic_type": "population_location_probability",
+      "fields": [
+        "X",
+        "obs_names",
+        "obs.n_reference_cells",
+        "var_names",
+        "uns.biopack"
+      ],
+      "order": "Lexicographic reference labels x exact spatial input order",
+      "units": "Probability of location conditional on reference population; not within-spot composition",
+      "range": "Finite [0,1], each row sums to 1 within absolute 1e-5",
+      "missing": "No absent populations, locations or probabilities"
+    }
+  },
+  "semantic_constraints": [
+    "Same species, gene namespace and version; distinct observation units are explicit.",
+    "Measured raw integer molecules only; no implicit normalization or lowercase gene remapping.",
+    "Reference grouping uses supplied labels, source counts and all cells.",
+    "Coordinates are source-declared; values checked, biological spatial validity not independently proven.",
+    "Mapping probabilities are conditional on populations; do not report as cell abundance or composition.",
+    "Feature selection from reference/literature is recorded and excludes hidden evaluation targets."
+  ],
+  "assets": {
+    "required_roles": [],
+    "policy": "Version and SHA256 required; algorithm-specific assets must be resolved by descriptor, never undocumented required extras"
+  },
+  "allowed_conversions": [
+    "Sparse physical conversion with identical values",
+    "Declared native aggregation of reference cells within supplied labels",
+    "Native model tensor allocation on training features",
+    "Deterministic sorting of training genes and output population IDs"
+  ],
+  "forbidden_conversions": [
+    "Relabeling normalized expression as counts",
+    "Silently changing case or resolving duplicate symbols",
+    "Using hidden evaluation truth as training features",
+    "Calling mapping probabilities composition fractions"
+  ],
+  "validators": {
+    "input": "biopack.spatial_clusters:validate_input",
+    "output": "biopack.spatial_clusters:validate_output"
+  },
+  "examples": [],
+  "definition_gaps": [],
+  "validation_gaps": [
+    "Full real-data runtime and original-method comparison pending; complete lifecycle review pending."
+  ],
+  "basis": [
+    "https://www.nature.com/articles/s41592-021-01264-7",
+    "https://github.com/broadinstitute/Tangram/blob/4c68995a418f41dc8caef567598c4d9b47781a13/tangram/mapping_utils.py"
+  ],
+  "edam": {
+    "id": null,
+    "reason": "No exact term independently verified"
+  },
+  "history": [
+    {
+      "version": "1.0.0",
+      "change": "Reusable supplied-population mode; individual-cell mapping interface unchanged."
+    }
+  ],
+  "compatibility": "Exact contract_id and content prerequisites only"
+}

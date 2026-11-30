@@ -1,0 +1,14 @@
+{
+  "type": "object",
+  "properties": {
+    "n_components": {
+      "type": "integer",
+      "minimum": 2,
+      "maximum": 100
+    }
+  },
+  "required": [
+    "n_components"
+  ],
+  "additionalProperties": false
+}

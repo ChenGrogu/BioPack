@@ -1,0 +1,16 @@
+{
+  "type": "object",
+  "properties": {
+    "spliced": {
+      "$ref": "../../../data_types/spliced_counts.schema.json"
+    },
+    "unspliced": {
+      "$ref": "../../../data_types/unspliced_counts.schema.json"
+    }
+  },
+  "required": [
+    "spliced",
+    "unspliced"
+  ],
+  "additionalProperties": false
+}

@@ -1,0 +1,22 @@
+sources:
+  - id: reviewed-development-reference
+    path: ../evaluation/direct_reference.py
+    version: local-sha256-snapshot
+    relationships:
+      - kind: development_fixture
+        note: This is authored evaluation code, not an unseen scientific repository.
+    capability_hints:
+      - entrypoint: scanpy.pp.calculate_qc_metrics
+        contract_id: cell_qc/rna_counts@1.0.0
+        input_semantics_verified: true
+        evidence: Explicit selected raw count layer; direct upstream QC call.
+      - entrypoint: pydeseq2.dds.DeseqDataSet
+        contract_id: differential_expression/bulk_counts@1.0.0
+        input_semantics_verified: true
+        evidence: Integer bulk counts, independent replicate condition design.
+  - id: design-paper-reference
+    url: https://www.openproblems.bio/documentation/create_task/design-api/
+    version: snapshot
+    relationships:
+      - kind: design_reference
+        note: No executable scientific entry is implied by a documentation page.

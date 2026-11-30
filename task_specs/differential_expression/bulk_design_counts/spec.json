@@ -1,0 +1,193 @@
+{
+  "task_id": "differential_expression",
+  "profile_id": "bulk_design_counts",
+  "schema_version": "1.0.0",
+  "contract_id": "differential_expression/bulk_design_counts@1.0.0",
+  "name": {
+    "en": "Independent bulk RNA with additive categorical design",
+    "zh": "独立生物样本 bulk RNA 多因素差异分析"
+  },
+  "aliases": [
+    "covariate-adjusted bulk differential expression"
+  ],
+  "domains": [
+    "bulk_rna"
+  ],
+  "priority": "P0",
+  "lifecycle": "draft",
+  "goal": "Estimate a specified condition contrast adjusted for explicitly declared categorical nuisance factors.",
+  "scope": "Homogeneous measured integer gene counts, read or fragment unit explicitly declared; independent biological samples with at least two samples per modeled condition; full-rank additive categorical design.",
+  "excludes": "Paired/repeated subjects, technical replicates, cell-level inference, pseudobulk, continuous covariates, interactions, estimated counts, mixed counting units and transformed expression.",
+  "input_schema": "task_specs/differential_expression/bulk_design_counts/input.schema.json",
+  "parameter_schema": "task_specs/differential_expression/bulk_design_counts/parameters.schema.json",
+  "output_schema": "task_specs/differential_expression/bulk_design_counts/output.schema.json",
+  "protocol": "task_specs/protocol.schema.json",
+  "inputs": [
+    {
+      "role": "matrix",
+      "type": "bulk_rna_observed_counts",
+      "cardinality": 1,
+      "required": true,
+      "identity": "Exact obs/sample order; unique sample_id, donor_id and source_subject_id; condition and declared categorical covariates.",
+      "organization": "h5ad observations by genes; explicitly named counts layer",
+      "unit": "read or fragment, homogeneous in a dataset",
+      "format": "h5ad"
+    }
+  ],
+  "outputs": {
+    "core": {
+      "semantic_type": "differential_features",
+      "format": "tsv",
+      "fields": [
+        "feature_id",
+        "effect",
+        "effect_kind",
+        "statistic",
+        "pvalue",
+        "padj",
+        "test_status"
+      ],
+      "order": "Exactly input gene order, one row per feature",
+      "missing": "Nullable statistics require filtered_or_unestimable status; retain all features; do not impute p values",
+      "units": "effect: log2(numerator/denominator); statistic is method-native and identified in provenance; pvalue/padj in [0,1]",
+      "field_types": {
+        "feature_id": "nonempty string; exact input var_names order",
+        "effect": "finite real or empty; log2 numerator/denominator",
+        "effect_kind": "constant log2_fold_change",
+        "statistic": "finite real or empty; native statistic identified in provenance",
+        "pvalue": "finite real in [0,1] or empty",
+        "padj": "finite real in [0,1] or empty; correction scope recorded",
+        "test_status": "tested | filtered_or_unestimable"
+      }
+    }
+  },
+  "semantic_constraints": [
+    "Homogeneous measured integer gene counts, read or fragment unit explicitly declared; independent biological samples with at least two samples per modeled condition; full-rank additive categorical design.",
+    "Count layer and file metadata must agree; no estimating counts from normalized values.",
+    "Condition contrast is numerator/denominator; positive log2 effect is greater expression in numerator.",
+    "At least two distinct independent source subjects per observed condition; no complete biological truth implied by source metadata.",
+    "Known varying batch must appear in categorical_covariates; reject confounding and saturated designs.",
+    "All supplied condition levels participate in fitting; unused contrast levels are not discarded.",
+    "No arbitrary formula or shell; design uses intercept, ordered nuisance factors then condition, with explicitly recorded reference levels."
+  ],
+  "assets": {
+    "required_roles": [],
+    "policy": "Version and SHA256 required; algorithm-specific assets must be resolved by descriptor, never undocumented required extras"
+  },
+  "allowed_conversions": [
+    "Sparse-preserving interchange; explicit dense conversion for original upstream fit only when observations * features <= 20000000."
+  ],
+  "forbidden_conversions": [
+    "Inferring counts from filename/X",
+    "Implicit log1p",
+    "Treating cells as biological replicates",
+    "Treating predicted matches as measured pairing"
+  ],
+  "validators": {
+    "input": "biopack.bulk_design:validate",
+    "output": "biopack.bulk_design:validate_output"
+  },
+  "examples": [
+    {
+      "path": "task_specs/differential_expression/bulk_design_counts/examples/valid_input.case.json",
+      "sha256": "51228d9bf38c463eb104a88ad9d86739324bff59dd60accde64e615f0f06c28a",
+      "kind": "executable_content_example",
+      "scope": "synthetic_validation_only"
+    },
+    {
+      "path": "task_specs/differential_expression/bulk_design_counts/examples/axis.case.json",
+      "sha256": "bc561632f79e2b83b9bec9d3f6fdd723492aeda4e055d2bd2e9487990213e264",
+      "kind": "executable_content_example",
+      "scope": "synthetic_validation_only"
+    },
+    {
+      "path": "task_specs/differential_expression/bulk_design_counts/examples/prediction.case.json",
+      "sha256": "00b667140b2b38943ceb1c9c6150a29c04188f0a95c7c7618b0fb6598a940701",
+      "kind": "executable_content_example",
+      "scope": "synthetic_validation_only"
+    },
+    {
+      "path": "task_specs/differential_expression/bulk_design_counts/examples/repeated_subject.case.json",
+      "sha256": "9b833683e08d824d82859b5d5008dd600bb4547bbcd2474243de44d94f6075dd",
+      "kind": "executable_content_example",
+      "scope": "synthetic_validation_only"
+    },
+    {
+      "path": "task_specs/differential_expression/bulk_design_counts/examples/confounded_batch.case.json",
+      "sha256": "82db5571ad8d6776838452dee98db20ae00fb61769a2c760c893ac76ec6be1e2",
+      "kind": "executable_content_example",
+      "scope": "synthetic_validation_only"
+    },
+    {
+      "path": "task_specs/differential_expression/bulk_design_counts/examples/valid_output.case.json",
+      "sha256": "55d1b62db5dc6b9a2ed90f6d62b375719a2cbb2c5fb768d8b37db7b8d101e11b",
+      "kind": "executable_content_example",
+      "scope": "synthetic_validation_only"
+    },
+    {
+      "path": "task_specs/differential_expression/bulk_design_counts/examples/invalid_output.case.json",
+      "sha256": "37cbe2004e620f2d651ec6abaa18797dbd70929174edb3909bcbc04d60328c23",
+      "kind": "executable_content_example",
+      "scope": "synthetic_validation_only"
+    }
+  ],
+  "definition_gaps": [],
+  "validation_gaps": [
+    "Lifecycle review remains draft: synthetic installed examples and retained real analyses are separate evidence.",
+    "Source declarations cannot independently certify biological origin, pairing or statistical independence.",
+    "Prospective source-only automatic onboarding and independent human source review remain not_run."
+  ],
+  "basis": [
+    "https://bioconductor.posit.co/packages/3.20/bioc/vignettes/DESeq2/inst/doc/DESeq2.html",
+    "https://bioinf.wehi.edu.au/edgeR/MiMB2016/index.html"
+  ],
+  "edam": {
+    "id": null,
+    "reason": "No exact term independently verified"
+  },
+  "history": [
+    {
+      "version": "1.0.0",
+      "change": "New additive independent-sample mode; frozen independent two-condition and paired interfaces are unchanged."
+    },
+    {
+      "version": "1.0.0",
+      "change": "2026-11-29 documentation/portable validation examples only; request, parameter, output schemas and scientific criteria unchanged."
+    }
+  ],
+  "compatibility": "Exact contract_id and content prerequisites only",
+  "example_policy": "Synthetic fixtures exercise file and semantic checks only. They are never registered as method outputs or scientific/container analysis acceptance.",
+  "error_codes": [
+    "E_ASSEMBLY",
+    "E_ASSET",
+    "E_CHECKSUM",
+    "E_COLUMNS",
+    "E_CONTRAST",
+    "E_COORDINATES",
+    "E_DESIGN",
+    "E_DUPLICATES",
+    "E_EMPTY",
+    "E_FEATURES",
+    "E_FRAGMENTS",
+    "E_ID",
+    "E_INPUT_MISSING",
+    "E_LABELS",
+    "E_LAYER",
+    "E_MISSING",
+    "E_NOT_IMPLEMENTED",
+    "E_OUTPUT",
+    "E_PAIRING",
+    "E_PARAMETER",
+    "E_REGION",
+    "E_REPLICATES",
+    "E_RESOURCE",
+    "E_SCALE",
+    "E_SCHEMA",
+    "E_SEMANTICS",
+    "E_SORT",
+    "E_UNIVERSE",
+    "E_VALUES",
+    "E_ZERO_LIBRARY"
+  ],
+  "error_code_scope": "Shared reader plus profile-specific codes; exact reachable errors are demonstrated by executable examples."
+}

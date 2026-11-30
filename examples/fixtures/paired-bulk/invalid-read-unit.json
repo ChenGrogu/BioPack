@@ -1,0 +1,37 @@
+{
+  "protocol_version": "1.0.0",
+  "contract_id": "differential_expression/bulk_paired_counts@1.0.0",
+  "inputs": {
+    "matrix": {
+      "path": "counts.h5ad",
+      "sha256": "8a40a3d5571662a1a1137e5e99bb65bdd6606036d8bfd486dc6bc6ab0677e08a",
+      "format": "h5ad",
+      "semantic_type": "bulk_rna_counts",
+      "axis": "observations_by_features",
+      "layer": "counts",
+      "modality": "rna",
+      "scale": "raw_counts",
+      "unit": "read",
+      "observation_unit": "biological_sample",
+      "species": "Homo sapiens",
+      "feature_namespace": "Ensembl",
+      "feature_version": "GRCh37.Ensembl75",
+      "normalization": "none"
+    }
+  },
+  "parameters": {
+    "contrast": {
+      "column": "condition",
+      "numerator": "trt",
+      "denominator": "untrt"
+    },
+    "alpha": 0.05
+  },
+  "execution": {
+    "seed": 17,
+    "cpus": 1,
+    "memory_mb": 4096,
+    "timeout_seconds": 300,
+    "network": false
+  }
+}

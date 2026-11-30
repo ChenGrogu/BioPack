@@ -1,0 +1,38 @@
+{
+  "type": "object",
+  "properties": {
+    "n_components": {
+      "type": "integer",
+      "minimum": 3,
+      "maximum": 100
+    },
+    "n_rna_features": {
+      "type": "integer",
+      "minimum": 100,
+      "maximum": 10000
+    },
+    "n_neighbors": {
+      "type": "integer",
+      "minimum": 2,
+      "maximum": 100
+    },
+    "clustering_resolution": {
+      "type": "number",
+      "exclusiveMinimum": 0,
+      "maximum": 10
+    },
+    "umap_min_dist": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    }
+  },
+  "required": [
+    "n_components",
+    "n_rna_features",
+    "n_neighbors",
+    "clustering_resolution",
+    "umap_min_dist"
+  ],
+  "additionalProperties": false
+}

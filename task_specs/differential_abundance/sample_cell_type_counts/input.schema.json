@@ -1,0 +1,16 @@
+{
+  "type": "object",
+  "properties": {
+    "matrix": {
+      "$ref": "../../../data_types/cell_type_counts.schema.json"
+    },
+    "samples": {
+      "$ref": "../../../data_types/sample_design.schema.json"
+    }
+  },
+  "required": [
+    "matrix",
+    "samples"
+  ],
+  "additionalProperties": false
+}

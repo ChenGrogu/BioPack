@@ -1,0 +1,10 @@
+FROM biopack/core:0.2.0
+USER 0
+RUN apt-get update -qq && apt-get install -y --no-install-recommends \
+    r-cran-seurat r-bioc-monocle r-bioc-tfbstools r-cran-ddrtree \
+    r-cran-reshape2 r-cran-pheatmap r-cran-pbapply r-cran-rocr \
+    r-cran-biocmanager r-cran-jsonlite r-cran-remotes r-base-dev \
+    libgsl-dev libxml2-dev libcurl4-openssl-dev libssl-dev \
+    && rm -rf /var/lib/apt/lists/*
+RUN mkdir -p /opt/irena-evidence && Rscript -e 'write.csv(as.data.frame(installed.packages()[,c("Package","Version","Built")]),"/opt/irena-evidence/packages.csv",row.names=FALSE)'
+USER 10001

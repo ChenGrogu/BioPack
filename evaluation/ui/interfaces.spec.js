@@ -1,0 +1,26 @@
+const {test,expect}=require('@playwright/test');
+const fs=require('node:fs/promises');
+const path=require('node:path');
+test.use({baseURL:'http://127.0.0.1:8766'});
+test('interface defaults, custom YAML, rejection and persisted job snapshot',async({page})=>{
+  const errors=[];page.on('pageerror',e=>errors.push(e.message));
+  await page.addInitScript(()=>sessionStorage.setItem('biopack-token','fixture-console-model-ui'));
+  await page.goto('/');await expect(page.locator('#connection-status')).toHaveText('本地服务已连接');
+  await page.locator('#interface-settings summary').click();
+  await expect(page.locator('#interface-mode')).toHaveValue('auto');
+  const config=await fs.readFile(path.resolve(__dirname,'../../examples/interfaces/custom-annotation.yaml'),'utf8');
+  await page.locator('#interface-definition').fill(config);await page.locator('#interface-mode').selectOption('custom');
+  await page.locator('#check-interface').click();await expect(page.locator('#interface-feedback')).toContainText('1 个用户接口');
+  await page.locator('#interface-definition').fill('version: invalid');await page.locator('#check-interface').click();
+  await expect(page.locator('#interface-feedback')).toContainText('配置未通过');
+  await page.locator('#interface-definition').fill(config);
+  await page.locator('#repo-url').fill('https://github.com/example/interface-fixture');
+  await page.locator('#goal').fill('Browser-only configuration snapshot; worker disabled in this isolated fixture.');
+  await page.locator('#mode').selectOption('classify');
+  const response=page.waitForResponse(r=>r.url().endsWith('/api/jobs')&&r.request().method()==='POST');
+  await page.locator('#submit-job').click();const result=await response;expect(result.status()).toBe(201);
+  const job=await result.json();expect(job.payload.interfaces.contracts[0].output.filename).toBe('labels.tsv');
+  await page.locator('.nav[data-view=new]').click();await page.locator('#interface-settings').evaluate(el=>el.open=true);
+  await page.screenshot({path:path.resolve(__dirname,'../../artifacts/interfaces-ui-fixture.png'),fullPage:true});
+  expect(errors).toEqual([]);
+});

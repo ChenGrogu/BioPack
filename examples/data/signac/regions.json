@@ -1,0 +1,44 @@
+{
+  "protocol_version": "1.0.0",
+  "contract_id": "region_quantification/scatac_fragment_counts@1.0.0",
+  "inputs": {
+    "fragments": {
+      "path": "fragments.tsv",
+      "format": "tsv",
+      "semantic_type": "atac_fragments",
+      "sha256": "ca3ca04d9e31d79df72426807e225ec7c6b365f86c5140cfbd8b0f16508f7c54",
+      "assembly": "signac-upstream-fixture-reference-unverified",
+      "coordinates": "0-based-half-open",
+      "chromosome_style": "chr",
+      "barcode_namespace": "signac-test-fixture",
+      "sorted": true,
+      "index": null,
+      "duplicates": "collapsed",
+      "tn5_shift": "applied"
+    },
+    "regions": {
+      "path": "regions.bed",
+      "format": "bed",
+      "semantic_type": "genomic_intervals",
+      "sha256": "ec9fdf016191d4939026a742769c49499b47729575dc7d45f2a5323d8da1d322",
+      "assembly": "signac-upstream-fixture-reference-unverified",
+      "coordinates": "0-based-half-open",
+      "chromosome_style": "chr",
+      "region_set_version": "fixture-fixed50kb-v1"
+    },
+    "cells": {
+      "path": "cells.tsv",
+      "format": "tsv",
+      "semantic_type": "cell_metadata",
+      "sha256": "d9713993ddf21a154498d41a5bb06151e7258d3958257751423e2f1edc55eded"
+    }
+  },
+  "parameters": {},
+  "execution": {
+    "seed": 17,
+    "cpus": 1,
+    "memory_mb": 2048,
+    "timeout_seconds": 180,
+    "network": false
+  }
+}

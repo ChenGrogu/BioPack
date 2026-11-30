@@ -1,0 +1,113 @@
+{
+  "task_id": "grn_refinement",
+  "profile_id": "region_motif_filter",
+  "schema_version": "0.1.0",
+  "contract_id": "grn_refinement/region_motif_filter@0.1.0",
+  "name": {
+    "en": "Region motif evidence filtering of TF-target edges",
+    "zh": "按区域 motif 证据筛选 TF-target 边"
+  },
+  "aliases": [],
+  "domains": [
+    "scrna"
+  ],
+  "priority": "rna_workflow_extension",
+  "lifecycle": "draft",
+  "goal": "Region motif evidence filtering of TF-target edges",
+  "scope": "Filter an existing TF-target network by motif binding evidence in explicitly gene-linked regions. Preserve original scores and score kinds; genomic regions are used as declared, not silently reinterpreted as promoters. Motif and compatible reference assets belong to implementation descriptors.",
+  "excludes": "Unrelated modalities, causal effects, inferred pairing, biological-replicate condition tests and generic arbitrary-file workflows",
+  "input_schema": "extensions/grn_refinement/region_motif_filter/input.schema.json",
+  "parameter_schema": "extensions/grn_refinement/region_motif_filter/parameters.schema.json",
+  "output_schema": "extensions/grn_refinement/region_motif_filter/output.schema.json",
+  "protocol": "task_specs/protocol.schema.json",
+  "inputs": [
+    {
+      "role": "network",
+      "type": "network",
+      "cardinality": 1,
+      "required": true,
+      "identity": "Explicit identity and checksum; see input schema and content validator"
+    },
+    {
+      "role": "regions",
+      "type": "gene_linked_intervals",
+      "cardinality": 1,
+      "required": true,
+      "identity": "Explicit identity and checksum; see input schema and content validator"
+    }
+  ],
+  "outputs": {
+    "core": {
+      "format": "tsv",
+      "semantic_type": "network",
+      "fields": [
+        "tf_id",
+        "target_id",
+        "score",
+        "score_kind",
+        "rank",
+        "effect_sign"
+      ],
+      "order": "Trajectory cells and module-profile genes retain input order; networks ranked; association lists preserve original statistical result order",
+      "units": "Filter an existing TF-target network by motif binding evidence in explicitly gene-linked regions. Preserve original scores and score kinds; genomic regions are used as declared, not silently reinterpreted as promoters. Motif and compatible reference assets belong to implementation descriptors.",
+      "missing": "No missing identities or fabricated scores. Module lists may be empty after a real test; log-p underflow represented as null and documented."
+    }
+  },
+  "semantic_constraints": [
+    "Filter an existing TF-target network by motif binding evidence in explicitly gene-linked regions. Preserve original scores and score kinds; genomic regions are used as declared, not silently reinterpreted as promoters. Motif and compatible reference assets belong to implementation descriptors.",
+    "File checksums, unique IDs, matrix scales, cell correspondence and network membership are checked",
+    "No implicit transformation or redefinition of statistical units"
+  ],
+  "assets": {
+    "required_roles": [],
+    "policy": "Version and SHA256 required; algorithm-specific assets must be resolved by descriptor, never undocumented required extras"
+  },
+  "allowed_conversions": [
+    "Declared sparse MatrixMarket bridge to original R functions; bounded original densification recorded",
+    "Explicit mapping of original fields; retain original intermediate statistics"
+  ],
+  "forbidden_conversions": [
+    "Counts inferred from filename",
+    "Pseudotime used as real time",
+    "Binned profiles called biological pseudobulk",
+    "Predicted edges called causal effects"
+  ],
+  "validators": {
+    "input": "biopack.irena:inputs",
+    "output": "biopack.irena:outputs"
+  },
+  "examples": [
+    {
+      "path": "examples/irena/refinement.json",
+      "expected": "passed",
+      "data_origin": "Real PBMC development subset; intermediate fixtures from original method"
+    },
+    {
+      "path": "examples/irena/invalid-refinement.json",
+      "expected": "failed",
+      "error_code": "E_COORDINATES"
+    }
+  ],
+  "definition_gaps": [
+    "Independent cross-method scientific review and broader boundary coverage pending; lifecycle remains draft"
+  ],
+  "validation_gaps": [
+    "Full validated lifecycle review incomplete; see per-capability real-data/runtime/fidelity evidence, not profile-wide support",
+    "Full genome and independent publication holdout not validated"
+  ],
+  "basis": [
+    "Pinned IReNA source and tutorials at commit 7441264a37676f6e3e2eb34f6e2419e4eb1007a5",
+    "User RNA/ATAC scope and explicit scRNA-only route"
+  ],
+  "edam": {
+    "id": null,
+    "reason": "No exact term independently verified"
+  },
+  "history": [
+    {
+      "version": "0.1.0",
+      "change": "Initial reusable scientific mode; developer-authored extension, not autonomous unseen-task success"
+    }
+  ],
+  "compatibility": "Exact contract_id and content prerequisites only"
+}

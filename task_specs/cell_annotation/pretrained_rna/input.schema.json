@@ -1,0 +1,16 @@
+{
+  "type": "object",
+  "properties": {
+    "query": {
+      "$ref": "../../../data_types/rna_log_matrix.schema.json"
+    },
+    "model": {
+      "$ref": "../../../data_types/model_bundle.schema.json"
+    }
+  },
+  "required": [
+    "query",
+    "model"
+  ],
+  "additionalProperties": false
+}

@@ -1,0 +1,60 @@
+{
+  "version": "0.2.0",
+  "status": "experiment_design_not_executed",
+  "domains": [
+    "scrna",
+    "scatac",
+    "rna_atac",
+    "bulk_rna",
+    "bulk_atac"
+  ],
+  "splits": {
+    "development": "Current authored fixtures and selected packages",
+    "holdout": null,
+    "gap": "Two independent unseen method sources and independently adjudicated labels not yet frozen"
+  },
+  "seed": 17,
+  "budgets": {
+    "model_calls": 8,
+    "build_seconds": 900,
+    "repairs": 2,
+    "job_seconds": 180
+  },
+  "arms": [
+    "container_only",
+    "common_command_no_semantics",
+    "full_system"
+  ],
+  "ablations": [
+    "remove_catalogue",
+    "remove_semantic_validation",
+    "remove_execution_feedback"
+  ],
+  "denominators": {
+    "classification": "All independently labeled source capabilities, including missed capabilities",
+    "correct_rejection": "All independently labeled invalid/incompatible/out-of-scope cases",
+    "build": "All attempted source environments",
+    "substitution": "All frozen contract/request/data/tool-pair cases",
+    "scientific_fidelity": "All attempted direct-reference comparisons",
+    "unseen_automatic_success": "All held-out attempts with no human modifications"
+  },
+  "metrics": [
+    "classification",
+    "profile_match",
+    "correct_rejection",
+    "build",
+    "semantic_conformance",
+    "same_request_substitution",
+    "scientific_fidelity",
+    "unseen_automatic_success",
+    "human_modifications",
+    "elapsed_seconds",
+    "available_model_cost",
+    "image_size_bytes"
+  ],
+  "metrics_collected": null,
+  "stopping_rule": "Record first failure stage; do not remove failed attempts; do not alter frozen tests or reference outputs to obtain a pass",
+  "human_reference_preparation_cost": null,
+  "development_evidence": "artifacts/agent-deliveries.json",
+  "publication_metrics_collected": false
+}

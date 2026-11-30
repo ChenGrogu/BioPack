@@ -1,0 +1,14 @@
+{
+  "type": "object",
+  "properties": {
+    "motif_p_value": {
+      "type": "number",
+      "minimum": 1e-10,
+      "maximum": 0.1
+    }
+  },
+  "required": [
+    "motif_p_value"
+  ],
+  "additionalProperties": false
+}

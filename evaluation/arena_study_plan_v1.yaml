@@ -1,0 +1,258 @@
+# Prospective design only. This is not an arena runtime manifest or an executable workflow.
+study_id: biopack_research_and_arena_v1
+date: '2026-11-24'
+status: proposed
+result_status: not_run
+executable_workflow: false
+formal_experiments_started: false
+development_pilot:
+  started: true
+  date: '2026-11-25'
+  evidence: artifacts/arena-airway-20261125/progress.json
+  previous_evidence: artifacts/arena-continuation-20261125/progress.json
+  initial_evidence: artifacts/arena-pilot-20261125/progress.json
+  status: bulk_and_annotation_development_recorded_atac_pending
+  latest_evidence: artifacts/arena-singler-20261125/acceptance.json
+  annotation_recovery_evidence: artifacts/arena-annotation-recovery-20261125/acceptance.json
+  dedicated_annotation_method: SingleR_2.8.0
+  dedicated_annotation_onboarding: developer_authored_not_heldout
+  additional_development_profile: differential_expression/bulk_paired_counts@1.0.0
+  original_independent_sample_profile_unchanged: true
+  heldout_used: false
+frozen: false
+manuscript: docs/manuscript-outline.md
+analysis_plan: docs/arena-experimental-plan.md
+historical_protocol_not_activated: evaluation/paper_protocol_v1.yaml
+
+scope:
+  domains: [scrna, scatac, spatial_rna_atac, rna_atac, bulk_rna, bulk_atac]
+  starting_materials: [matrices, fragments, alignments, region_sets, annotations]
+  raw_fastq_pipeline_in_primary_evaluation: false
+  target_platform: linux_cpu
+  offline_analysis_required: true
+
+selection:
+  unit: independent_method_family
+  total_families: 12
+  development_families: 8
+  heldout_families: 4
+  initial_arena_families: 6
+  heldout_arena_additions: 3
+  supplemental_families: 3
+  supplemental_development: 2
+  supplemental_heldout: 1
+  minimum_heldout_task_families: 2
+  minimum_validated_task_families_target: 6
+  principal_workflow_real_inputs_per_family: 2
+  additional_workflows_need_independent_validation: true
+  family_list: null
+  frozen_source_manifest: null
+  dataset_manifest: null
+  selection_status: pending_source_and_scientific_review
+  heldout_definition: no_project_adapter_or_method_specific_generation_template
+  claims_model_has_never_seen_sources: false
+  independent_curator_required: true
+  exclude_failures_after_freeze: false
+
+arenas:
+  - id: rna_reference_annotation
+    domain: scrna
+    task: cell_annotation
+    candidate_interface: cell_annotation/reference_transfer@1.0.0
+    current_interface_status: draft
+    final_interface: null
+    candidate_pool: [SingleR, scmap, scPred]
+    candidate_compatibility_verified: false
+    initial_methods: 2
+    heldout_additions: 1
+    initial_datasets: 2
+    added_datasets: 1
+    primary_scientific_metric: macro_f1_all_query_objects
+    additional_metrics: [balanced_accuracy, assignment_coverage, accuracy_on_assigned]
+    split_policy: donor_or_study_level_reference_query_separation
+    hidden_labels: evaluator_only
+  - id: bulk_rna_differential_expression
+    domain: bulk_rna
+    task: differential_expression
+    candidate_interface: differential_expression/bulk_counts@1.0.0
+    current_interface_status: draft
+    final_interface: null
+    candidate_pool: [PyDESeq2, edgeR, limma_voom]
+    candidate_compatibility_verified: false
+    initial_methods: 2
+    heldout_additions: 1
+    initial_datasets: 2
+    added_datasets: 1
+    design: independent_biological_replicates_two_conditions
+    real_data_has_complete_ground_truth: false
+    additional_semisynthetic_design_required_for_fdr_tpr: true
+    semisynthetic_generator_manifest: null
+    semisynthetic_fdr_threshold: 0.05
+    primary_scientific_metric_on_real_data: null
+    real_data_summary: exploratory_effect_and_ranking_agreement_not_truth
+    semisynthetic_metrics: [empirical_fdr, true_positive_rate, discoveries]
+  - id: scatac_fixed_region_representation
+    domain: scatac
+    task: dimensionality_reduction
+    candidate_interface: null
+    current_interface_status: needs_scientific_definition
+    final_interface: null
+    candidate_pool: [Signac_LSI, cisTopic]
+    third_candidate: null
+    candidate_compatibility_verified: false
+    initial_methods: 2
+    heldout_additions: 1
+    initial_datasets: 2
+    added_datasets: 1
+    existing_interface_not_to_broaden: dimensionality_reduction/atac_tfidf_embedding@1.0.0
+    proposed_boundary: fixed_region_raw_counts_to_cell_embedding
+    counting_unit_to_freeze: null
+    requirement: preserve_documented_method_native_preprocessing
+    scientific_metrics_to_freeze: [fixed_reader_macro_f1_or_ari, biological_structure, resource_cost]
+    label_provenance_must_be_independent_of_tested_method: true
+
+onboarding:
+  correct_target_interface_provided_to_all_arms: true
+  source_only_classification_is_separate: true
+  automated_arms: [full, generic_agent, no_internal_semantic_checks]
+  attempts_per_family_per_arm: 1
+  planned_automated_attempts: 12
+  human_reference_cases: 4
+  primary_comparison: [full, generic_agent]
+  ablation: no_internal_semantic_checks
+  unchanged_external_judge: true
+  equal_official_images_locks_public_docs_and_assets: true
+  generic_may_write_its_own_checks: true
+  identical_visible_feedback: true
+  no_hidden_labels_or_reference_outputs_in_repair: true
+  fresh_state_per_attempt: true
+  run_order: randomized_or_rotated_before_execution
+  optional_external_systems: [Paper2Agent_shared_scope_only, Repo2Run_environment_scope_only]
+
+budget_initial_proposal:
+  calibration: development_only_then_freeze
+  requested_model: gpt-6-astra
+  actual_model_identifier: null
+  reasoning_configuration: null
+  max_model_calls: 24
+  max_total_input_tokens: 120000
+  max_total_output_tokens: 30000
+  max_attempt_wall_minutes: 120
+  max_execution_repair_rounds: 3
+  max_analysis_wall_minutes: 30
+  requested_cpu: 4
+  requested_memory_gib: 16
+  enforced_limits: null
+  external_judge_cost_accounted_separately: true
+  measured_cost: null
+
+primary_endpoint:
+  unit: heldout_method_family
+  denominator_per_automated_arm: 4
+  requires:
+    - correct_interface_and_scientific_prerequisites
+    - two_distinct_real_valid_inputs
+    - valid_output_structure_and_semantics
+    - independent_original_implementation_comparison
+    - offline_docker_analysis
+    - offline_native_singularityce_analysis
+    - no_method_level_manual_intervention
+  independent_comparison_rules_and_tolerances: null
+  do_not_relax_after_failure: true
+  result: null
+
+input_challenges:
+  main_comparison: fixed_validated_components_with_internal_semantic_checks_on_or_off
+  conditions: [semantic_checks_on, semantic_checks_off]
+  families:
+    - expression_scale_and_provenance
+    - modality_and_observed_vs_estimated
+    - identity_and_genomic_coordinates
+    - biological_replicates_and_design
+    - pairing_and_source_consistency
+    - assets_and_versions
+  pairs_per_family: 3
+  total_pairs: 18
+  total_requests: 36
+  total_check_invocations: 72
+  one_mutation_per_pair: true
+  labels_with_evidence: null
+  report_unavailable_capabilities_as_not_run: true
+  generated_arm_challenge_results_separate_with_capability_coverage: true
+  execution_crash_is_not_correct_input_rejection: true
+
+classification_challenges:
+  matched_in_scope: 6
+  ambiguous_profile: 2
+  missing_assets: 2
+  out_of_scope: 2
+  total_records: 12
+  independent_labels_and_source_evidence: null
+  separate_from_method_delivery_denominator: true
+
+runtime_validation:
+  count_scope: full_system_showcase_only
+  baseline_ablation_expert_and_reference_runs_accounted_separately: true
+  primary_runtimes: [docker, native_singularityce]
+  optional_runtimes: [apptainer]
+  main_workflow_method_input_pairs: 24
+  minimum_primary_runtime_analysis_runs: 48
+  unique_evidence_ids_not_double_counted: true
+  runtime_and_host_versions: null
+  network_isolation_evidence: null
+  wsl_not_equivalent_to_target_hpc: true
+
+arena_lifecycle:
+  operations: [assemble_initial_components, add_heldout_method, add_dataset, rerun_other_runtime]
+  initial_assembly_cost: warm_component_assembly_with_source_preparation_cost_separate
+  cold_start_advantage_claim_requires_additional_comparison: true
+  paired_incremental_comparison_arms: [full, generic_agent, expert]
+  onboarding_evidence_reused_without_double_counting: true
+  same_request_and_inputs_per_dataset: byte_identical
+  only_external_method_image_selector_changes: true
+  no_dispatcher_or_shared_reader_changes: true
+  deterministic_repeats: 1
+  stochastic_seeds: [17, 29, 43]
+  initial_max_analysis_runs_primary_runtime: 54
+  added_dataset_max_analysis_runs_primary_runtime: 27
+  runtime_migration_seed: 17
+  runtime_migration_analysis_runs: 18
+  excludes_from_these_counts: [semisynthetic_de, direct_references, negative_cases, retries]
+  environment_and_asset_reuse: true
+  reuse_scientific_results_as_new_runs: false
+  rerun_on_input_parameter_software_model_or_asset_change: true
+  reevaluate_on_metric_change: true
+
+routine_use:
+  application_papers: 2
+  kinds: [computational_analysis, experimental_with_computational_analysis]
+  selected_steps_per_paper: [1, 2]
+  reuse_development_methods: true
+  at_least_one_versioned_reference_or_model: true
+  at_least_one_shared_multiworkflow_image: true
+  claim_whole_paper_reproduction: false
+  final_paper_list: null
+
+analysis:
+  independent_unit_system: method_family
+  independent_unit_biology: study_or_donor_as_defined_per_dataset
+  descriptive_paired_results_for_small_sample: true
+  primary_metric: fully_automated_valid_delivery_count_over_4
+  cumulative_and_conditional_stage_denominators: true
+  report_false_accepts_and_false_rejections: true
+  report_all_initial_candidates_and_failures: true
+  technical_failure_is_algorithm_score_zero: false
+  rank_only_predeclared_common_valid_comparison_sets: true
+  rank_across_tasks: false
+  statuses: [passed, failed, blocked, not_run]
+  assisted_recovery_preserves_original_automatic_status: true
+  unavailable_measurements: null
+
+freeze_blockers:
+  - final_method_families_and_development_heldout_partition
+  - independently_validated_shared_interfaces_including_atac_input_semantics
+  - real_dataset_manifests_splits_and_ground_truth_provenance
+  - semisynthetic_design_if_claiming_fdr_or_tpr
+  - independent_references_tolerances_and_hidden_validation
+  - implemented_arena_manifest_runner_metrics_and_failure_report
+  - budget_calibration_and_actual_host_model_runtime_freeze

@@ -1,0 +1,121 @@
+{
+  "task_id": "region_quantification",
+  "profile_id": "bulk_paired_fragment_overlaps",
+  "schema_version": "1.0.0",
+  "contract_id": "region_quantification/bulk_paired_fragment_overlaps@1.0.0",
+  "name": {
+    "en": "Fixed-region paired-fragment mate-overlap counts",
+    "zh": "固定区域的双端片段重叠计数"
+  },
+  "aliases": [],
+  "domains": [
+    "bulk_atac"
+  ],
+  "priority": "P0",
+  "lifecycle": "draft",
+  "goal": "Count retained paired fragments against a fixed genomic region set, counting aligned-mate overlap.",
+  "scope": "Declared coordinate-sorted primary properly paired, producer-deduplicated ATAC BAM; one sample, fixed regions and explicit chromosome lengths.",
+  "excludes": "Peak calling, insertion counts, whole unsequenced insert-span coverage, Tn5 shifting, automatic region construction or fractionally weighted multi-region counts.",
+  "input_schema": "task_specs/region_quantification/bulk_paired_fragment_overlaps/input.schema.json",
+  "parameter_schema": "task_specs/region_quantification/bulk_paired_fragment_overlaps/parameters.schema.json",
+  "output_schema": "task_specs/region_quantification/bulk_paired_fragment_overlaps/output.schema.json",
+  "protocol": "task_specs/protocol.schema.json",
+  "inputs": [
+    {
+      "role": "alignment",
+      "type": "bulk_atac_paired_alignment",
+      "format": "bam",
+      "cardinality": 1,
+      "required": true,
+      "unit": "paired fragment",
+      "identity": "sample_id, biological_replicate_id, reference dictionary, producer/source version",
+      "organization": "coordinate-sorted BAM"
+    },
+    {
+      "role": "regions",
+      "type": "genomic_intervals",
+      "format": "bed",
+      "cardinality": 1,
+      "required": true,
+      "unit": "0-based half-open interval",
+      "identity": "unique region_id plus assembly, coordinates and region_set_version",
+      "organization": "BED4 in immutable requested order"
+    },
+    {
+      "role": "genome_sizes",
+      "type": "reference_chromosome_sizes",
+      "format": "tsv",
+      "cardinality": 1,
+      "required": true,
+      "unit": "base pairs",
+      "identity": "assembly and species must match BAM/regions",
+      "organization": "chromosome and integer length, headerless"
+    }
+  ],
+  "outputs": {
+    "core": {
+      "semantic_type": "region_counts",
+      "format": "h5ad",
+      "fields": [
+        "counts",
+        "sample_id",
+        "biological_replicate_id",
+        "chrom",
+        "start",
+        "end",
+        "assignment_summary"
+      ],
+      "order": "One sample by every supplied region in exact input order",
+      "missing": "Zero counts retained; missing identities, null/negative/fractional counts rejected",
+      "units": "Integer paired fragment once per overlapping region; at least one aligned mate overlaps; assignment summary counts fragments, not summed overlaps"
+    }
+  },
+  "semantic_constraints": [
+    "No new Tn5 shift, duplicate filtering or MAPQ threshold beyond declared producer filtering.",
+    "One paired fragment contributes at most once per region and may contribute once to each overlapping region.",
+    "An unsequenced interval between mates is not itself aligned coverage.",
+    "BED start+1/end to SAF Start/End, exact identity/order retained.",
+    "BAM checksum, BGZF EOF/dictionary and bounded first-read probe validated; complete per-read producer audit is separate evidence.",
+    "Native unassigned reasons and Assigned count preserved in output uns.assignment_summary.",
+    "Counting library/method version and preprocessing recorded; counts alone do not imply independent biological replicates."
+  ],
+  "assets": {
+    "required_roles": [],
+    "policy": "Version and SHA256 required; algorithm-specific assets must be resolved by descriptor, never undocumented required extras"
+  },
+  "allowed_conversions": [
+    "BED0 half-open to SAF1 closed: start+1, unchanged end/ID/order; sparse count matrix output."
+  ],
+  "forbidden_conversions": [
+    "Implicit Tn5 shift",
+    "Converting read counts or insertions to fragments by renaming",
+    "Counting the entire unsequenced insert span",
+    "Implicit peak calling or sample-specific feature reordering"
+  ],
+  "validators": {
+    "input": "biopack.atac_region_counts:validate_input",
+    "output": "biopack.atac_region_counts:validate_output"
+  },
+  "examples": [],
+  "definition_gaps": [],
+  "validation_gaps": [
+    "Standalone real-data positive requests pending completion of the full-BAM count chain.",
+    "Actual Docker/SIF fits and independent original-method comparisons not_run; semantic boundary tests are software checks only."
+  ],
+  "basis": [
+    "https://subread.sourceforge.net/SubreadUsersGuide.pdf",
+    "https://www.encodeproject.org/experiments/ENCSR868FGK/",
+    "https://www.encodeproject.org/experiments/ENCSR095QNB/"
+  ],
+  "edam": {
+    "id": null,
+    "reason": "No exact term independently verified"
+  },
+  "history": [
+    {
+      "version": "1.0.0",
+      "change": "New explicit biological-culture / mate-overlap definition; frozen profiles unchanged."
+    }
+  ],
+  "compatibility": "Exact contract_id and content prerequisites only"
+}

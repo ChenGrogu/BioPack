@@ -1,0 +1,2 @@
+# Preserve frozen requests, fixtures and source hashes across Windows/Linux.
+* -text

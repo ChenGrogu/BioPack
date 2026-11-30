@@ -1,0 +1,34 @@
+[
+  {
+    "file": "01-model.jpg",
+    "source_capture": "artifacts/library-ui-review/model-1440.jpg",
+    "sha256": "78425a827d25b9fff1f342215e66fd13c6e361a7c5a080beec39156246e74f53",
+    "type": "unaltered_recorded_application_screenshot",
+    "displayed_ui_version": "0.3.1",
+    "scope": "historical UI walkthrough; counts and sample outcomes are not current acceptance statistics"
+  },
+  {
+    "file": "02-package.jpg",
+    "source_capture": "artifacts/library-ui-review/new-1440.jpg",
+    "sha256": "6a1f72e83edbbfb072c82faf7297ac4ef57b78d214eb0bcee84bec1b21cb9ecd",
+    "type": "unaltered_recorded_application_screenshot",
+    "displayed_ui_version": "0.3.1",
+    "scope": "historical UI walkthrough; counts and sample outcomes are not current acceptance statistics"
+  },
+  {
+    "file": "03-library.jpg",
+    "source_capture": "artifacts/method-workspace/method-library-desktop.jpg",
+    "sha256": "cd6d70c243fab179ec54467f0d7a1d004259e71dd5bd7d16c03792af9ec3b5e5",
+    "type": "unaltered_recorded_application_screenshot",
+    "displayed_ui_version": "0.3.1",
+    "scope": "historical UI walkthrough; counts and sample outcomes are not current acceptance statistics"
+  },
+  {
+    "file": "04-data.jpg",
+    "source_capture": "artifacts/method-workspace/data-prepared.jpg",
+    "sha256": "436cca9ba07fb7e92a35ba50430048b61306719ee8163d48987016b1a95bfe6e",
+    "type": "unaltered_recorded_application_screenshot",
+    "displayed_ui_version": "0.3.1",
+    "scope": "historical UI walkthrough; counts and sample outcomes are not current acceptance statistics"
+  }
+]

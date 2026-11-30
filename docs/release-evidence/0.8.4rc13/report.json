@@ -1,0 +1,19 @@
+{
+  "steps": [
+    {
+      "name": "pytest",
+      "returncode": 0,
+      "elapsed_seconds": 119.26600000000326
+    },
+    {
+      "name": "catalog",
+      "returncode": 0,
+      "elapsed_seconds": 4.562000000005355
+    },
+    {
+      "name": "wheel",
+      "returncode": 0,
+      "elapsed_seconds": 6.921999999991385
+    }
+  ]
+}

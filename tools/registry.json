@@ -1,0 +1,483 @@
+{
+  "tools": [
+    {
+      "tool_id": "scanpy-qc",
+      "contract_id": "cell_qc/rna_counts@1.0.0",
+      "adapter": "biopack.methods:scanpy_qc",
+      "adapter_version": "0.1.0",
+      "package": "scanpy",
+      "version": "1.11.2",
+      "original_entrypoint": "scanpy.pp.calculate_qc_metrics",
+      "source": {
+        "url": "https://github.com/scverse/scanpy",
+        "version": "1.11.2"
+      },
+      "status": "adapted_not_validated",
+      "origin": "upstream_adapter",
+      "assets": [],
+      "image": "biopack/core:0.1.0",
+      "sif": null,
+      "runtime_validation": {
+        "docker": "not_run",
+        "apptainer": "not_run",
+        "singularity": "not_run"
+      }
+    },
+    {
+      "tool_id": "scanpy-normalize",
+      "contract_id": "expression_normalization/library_log1p@1.0.0",
+      "adapter": "biopack.methods:scanpy_normalize",
+      "adapter_version": "0.1.0",
+      "package": "scanpy",
+      "version": "1.11.2",
+      "original_entrypoint": "scanpy.pp.normalize_total;scanpy.pp.log1p",
+      "source": {
+        "url": "https://github.com/scverse/scanpy",
+        "version": "1.11.2"
+      },
+      "status": "adapted_not_validated",
+      "origin": "upstream_adapter",
+      "assets": [],
+      "image": "biopack/core:0.1.0",
+      "sif": null,
+      "runtime_validation": {
+        "docker": "not_run",
+        "apptainer": "not_run",
+        "singularity": "not_run"
+      }
+    },
+    {
+      "tool_id": "scanpy-hvg",
+      "contract_id": "feature_selection/rna_log_hvg@1.0.0",
+      "adapter": "biopack.methods:scanpy_hvg",
+      "adapter_version": "0.1.0",
+      "package": "scanpy",
+      "version": "1.11.2",
+      "original_entrypoint": "scanpy.pp.highly_variable_genes",
+      "source": {
+        "url": "https://github.com/scverse/scanpy",
+        "version": "1.11.2"
+      },
+      "status": "adapted_not_validated",
+      "origin": "upstream_adapter",
+      "assets": [],
+      "image": "biopack/core:0.1.0",
+      "sif": null,
+      "runtime_validation": {
+        "docker": "not_run",
+        "apptainer": "not_run",
+        "singularity": "not_run"
+      }
+    },
+    {
+      "tool_id": "sklearn-svd",
+      "contract_id": "dimensionality_reduction/atac_tfidf_embedding@1.0.0",
+      "adapter": "biopack.methods:svd",
+      "adapter_version": "0.1.0",
+      "package": "scikit-learn",
+      "version": "1.6.1",
+      "original_entrypoint": "sklearn.decomposition.TruncatedSVD",
+      "source": {
+        "url": "https://github.com/scikit-learn/scikit-learn",
+        "version": "1.6.1"
+      },
+      "status": "adapted_not_validated",
+      "origin": "upstream_adapter",
+      "assets": [],
+      "image": "biopack/core:0.1.0",
+      "sif": null,
+      "runtime_validation": {
+        "docker": "not_run",
+        "apptainer": "not_run",
+        "singularity": "not_run"
+      }
+    },
+    {
+      "tool_id": "sklearn-nmf",
+      "contract_id": "dimensionality_reduction/atac_tfidf_embedding@1.0.0",
+      "adapter": "biopack.methods:nmf",
+      "adapter_version": "0.1.0",
+      "package": "scikit-learn",
+      "version": "1.6.1",
+      "original_entrypoint": "sklearn.decomposition.NMF",
+      "source": {
+        "url": "https://github.com/scikit-learn/scikit-learn",
+        "version": "1.6.1"
+      },
+      "status": "adapted_not_validated",
+      "origin": "upstream_adapter",
+      "assets": [],
+      "image": "biopack/core:0.1.0",
+      "sif": null,
+      "runtime_validation": {
+        "docker": "not_run",
+        "apptainer": "not_run",
+        "singularity": "not_run"
+      }
+    },
+    {
+      "tool_id": "sklearn-kmeans",
+      "contract_id": "cell_clustering/embedding_partition@1.0.0",
+      "adapter": "biopack.methods:kmeans",
+      "adapter_version": "0.1.0",
+      "package": "scikit-learn",
+      "version": "1.6.1",
+      "original_entrypoint": "sklearn.cluster.KMeans",
+      "source": {
+        "url": "https://github.com/scikit-learn/scikit-learn",
+        "version": "1.6.1"
+      },
+      "status": "adapted_not_validated",
+      "origin": "upstream_adapter",
+      "assets": [],
+      "image": "biopack/core:0.1.0",
+      "sif": null,
+      "runtime_validation": {
+        "docker": "not_run",
+        "apptainer": "not_run",
+        "singularity": "not_run"
+      }
+    },
+    {
+      "tool_id": "sklearn-centroid",
+      "contract_id": "cell_annotation/reference_transfer@1.0.0",
+      "adapter": "biopack.methods:nearest_centroid",
+      "adapter_version": "0.1.0",
+      "package": "scikit-learn",
+      "version": "1.6.1",
+      "original_entrypoint": "sklearn.neighbors.NearestCentroid",
+      "source": {
+        "url": "https://github.com/scikit-learn/scikit-learn",
+        "version": "1.6.1"
+      },
+      "status": "adapted_not_validated",
+      "origin": "upstream_adapter",
+      "assets": [],
+      "image": "biopack/core:0.1.0",
+      "sif": null,
+      "runtime_validation": {
+        "docker": "not_run",
+        "apptainer": "not_run",
+        "singularity": "not_run"
+      }
+    },
+    {
+      "tool_id": "sklearn-knn",
+      "contract_id": "cell_annotation/reference_transfer@1.0.0",
+      "adapter": "biopack.methods:nearest_neighbor",
+      "adapter_version": "0.1.0",
+      "package": "scikit-learn",
+      "version": "1.6.1",
+      "original_entrypoint": "sklearn.neighbors.KNeighborsClassifier",
+      "source": {
+        "url": "https://github.com/scikit-learn/scikit-learn",
+        "version": "1.6.1"
+      },
+      "status": "adapted_not_validated",
+      "origin": "upstream_adapter",
+      "assets": [],
+      "image": "biopack/core:0.1.0",
+      "sif": null,
+      "runtime_validation": {
+        "docker": "not_run",
+        "apptainer": "not_run",
+        "singularity": "not_run"
+      }
+    },
+    {
+      "tool_id": "pydeseq2-rna",
+      "contract_id": "differential_expression/bulk_counts@1.0.0",
+      "adapter": "biopack.methods:deseq2",
+      "adapter_version": "0.1.0",
+      "package": "pydeseq2",
+      "version": "0.5.2",
+      "original_entrypoint": "pydeseq2.dds.DeseqDataSet;pydeseq2.ds.DeseqStats",
+      "source": {
+        "url": "https://github.com/owkin/PyDESeq2",
+        "version": "0.5.2"
+      },
+      "status": "adapted_not_validated",
+      "origin": "upstream_adapter",
+      "assets": [],
+      "image": "biopack/core:0.1.0",
+      "sif": null,
+      "runtime_validation": {
+        "docker": "not_run",
+        "apptainer": "not_run",
+        "singularity": "not_run"
+      }
+    },
+    {
+      "tool_id": "pydeseq2-atac",
+      "contract_id": "differential_accessibility/bulk_region_counts@1.0.0",
+      "adapter": "biopack.methods:deseq2",
+      "adapter_version": "0.1.0",
+      "package": "pydeseq2",
+      "version": "0.5.2",
+      "original_entrypoint": "pydeseq2.dds.DeseqDataSet;pydeseq2.ds.DeseqStats",
+      "source": {
+        "url": "https://github.com/owkin/PyDESeq2",
+        "version": "0.5.2"
+      },
+      "status": "adapted_not_validated",
+      "origin": "upstream_adapter",
+      "assets": [],
+      "image": "biopack/core:0.1.0",
+      "sif": null,
+      "runtime_validation": {
+        "docker": "not_run",
+        "apptainer": "not_run",
+        "singularity": "not_run"
+      }
+    },
+    {
+      "tool_id": "edger-rna",
+      "contract_id": "differential_expression/bulk_counts@1.0.0",
+      "adapter": "biopack.methods:edger",
+      "adapter_version": "0.1.0",
+      "package": "edgeR",
+      "version": "4.4.2",
+      "original_entrypoint": "edgeR::glmQLFit;edgeR::glmQLFTest",
+      "source": {
+        "url": "https://bioconductor.org/packages/edgeR/",
+        "version": "4.4.2"
+      },
+      "status": "adapted_not_validated",
+      "origin": "upstream_adapter",
+      "assets": [],
+      "image": "biopack/core:0.1.0",
+      "sif": null,
+      "runtime_validation": {
+        "docker": "not_run",
+        "apptainer": "not_run",
+        "singularity": "not_run"
+      }
+    },
+    {
+      "tool_id": "edger-atac",
+      "contract_id": "differential_accessibility/bulk_region_counts@1.0.0",
+      "adapter": "biopack.methods:edger",
+      "adapter_version": "0.1.0",
+      "package": "edgeR",
+      "version": "4.4.2",
+      "original_entrypoint": "edgeR::glmQLFit;edgeR::glmQLFTest",
+      "source": {
+        "url": "https://bioconductor.org/packages/edgeR/",
+        "version": "4.4.2"
+      },
+      "status": "adapted_not_validated",
+      "origin": "upstream_adapter",
+      "assets": [],
+      "image": "biopack/core:0.1.0",
+      "sif": null,
+      "runtime_validation": {
+        "docker": "not_run",
+        "apptainer": "not_run",
+        "singularity": "not_run"
+      }
+    },
+    {
+      "tool_id": "biopack-tfidf",
+      "contract_id": "accessibility_normalization/tfidf@1.0.0",
+      "adapter": "biopack.methods:tfidf",
+      "adapter_version": "0.1.0",
+      "package": "biopack",
+      "version": "0.1.0",
+      "original_entrypoint": "biopack.methods.tfidf",
+      "source": {
+        "url": "local:biopack",
+        "version": "0.1.0"
+      },
+      "status": "adapted_not_validated",
+      "origin": "project_reference_implementation",
+      "assets": [],
+      "image": "biopack/core:0.1.0",
+      "sif": null,
+      "runtime_validation": {
+        "docker": "not_run",
+        "apptainer": "not_run",
+        "singularity": "not_run"
+      }
+    },
+    {
+      "tool_id": "biopack-pseudobulk",
+      "contract_id": "pseudobulk_aggregation/rna_counts@1.0.0",
+      "adapter": "biopack.methods:aggregate",
+      "adapter_version": "0.1.0",
+      "package": "biopack",
+      "version": "0.1.0",
+      "original_entrypoint": "biopack.methods.aggregate",
+      "source": {
+        "url": "local:biopack",
+        "version": "0.1.0"
+      },
+      "status": "adapted_not_validated",
+      "origin": "project_reference_implementation",
+      "assets": [],
+      "image": "biopack/core:0.1.0",
+      "sif": null,
+      "runtime_validation": {
+        "docker": "not_run",
+        "apptainer": "not_run",
+        "singularity": "not_run"
+      }
+    },
+    {
+      "tool_id": "biopack-region-counts",
+      "contract_id": "region_quantification/scatac_fragment_counts@1.0.0",
+      "adapter": "biopack.methods:fragment_counts",
+      "adapter_version": "0.1.0",
+      "package": "biopack",
+      "version": "0.1.0",
+      "original_entrypoint": "biopack.methods.fragment_counts",
+      "source": {
+        "url": "local:biopack",
+        "version": "0.1.0"
+      },
+      "status": "adapted_not_validated",
+      "origin": "project_reference_implementation",
+      "assets": [],
+      "image": "biopack/core:0.1.0",
+      "sif": null,
+      "runtime_validation": {
+        "docker": "not_run",
+        "apptainer": "not_run",
+        "singularity": "not_run"
+      }
+    },
+    {
+      "tool_id": "biopack-atac-qc",
+      "contract_id": "atac_qc/fragment_peak_qc@1.0.0",
+      "adapter": "biopack.methods:atac_qc",
+      "adapter_version": "0.1.0",
+      "package": "biopack",
+      "version": "0.1.0",
+      "original_entrypoint": "biopack.methods.atac_qc",
+      "source": {
+        "url": "local:biopack",
+        "version": "0.1.0"
+      },
+      "status": "adapted_not_validated",
+      "origin": "project_reference_implementation",
+      "assets": [],
+      "image": "biopack/core:0.1.0",
+      "sif": null,
+      "runtime_validation": {
+        "docker": "not_run",
+        "apptainer": "not_run",
+        "singularity": "not_run"
+      }
+    },
+    {
+      "tool_id": "biopack-peak-union",
+      "contract_id": "peak_set_construction/interval_union@1.0.0",
+      "adapter": "biopack.methods:interval_union",
+      "adapter_version": "0.1.0",
+      "package": "biopack",
+      "version": "0.1.0",
+      "original_entrypoint": "biopack.methods.interval_union",
+      "source": {
+        "url": "local:biopack",
+        "version": "0.1.0"
+      },
+      "status": "adapted_not_validated",
+      "origin": "project_reference_implementation",
+      "assets": [],
+      "image": "biopack/core:0.1.0",
+      "sif": null,
+      "runtime_validation": {
+        "docker": "not_run",
+        "apptainer": "not_run",
+        "singularity": "not_run"
+      }
+    },
+    {
+      "tool_id": "scipy-ora",
+      "contract_id": "functional_enrichment/overrepresentation@1.0.0",
+      "adapter": "biopack.methods:ora",
+      "adapter_version": "0.1.0",
+      "package": "scipy",
+      "version": "1.15.3",
+      "original_entrypoint": "scipy.stats.hypergeom.sf;scipy.stats.false_discovery_control",
+      "source": {
+        "url": "https://github.com/scipy/scipy",
+        "version": "1.15.3"
+      },
+      "status": "adapted_not_validated",
+      "origin": "upstream_adapter",
+      "assets": [],
+      "image": "biopack/core:0.1.0",
+      "sif": null,
+      "runtime_validation": {
+        "docker": "not_run",
+        "apptainer": "not_run",
+        "singularity": "not_run"
+      }
+    },
+    {
+      "tool_id": "biopack-gene-map",
+      "contract_id": "gene_identifier_mapping/bijective_counts@0.1.0",
+      "adapter": "biopack.gene_mapping:run",
+      "adapter_version": "0.1.0",
+      "package": "biopack",
+      "version": "0.2.0",
+      "original_entrypoint": "biopack.gene_mapping.run",
+      "source": {
+        "kind": "project_reference_implementation",
+        "note": "Namespace-mapping demo, not an external algorithm"
+      },
+      "assets": [],
+      "image": null,
+      "sif": null
+    },
+    {
+      "tool_id": "pydeseq2-rna-paired",
+      "contract_id": "differential_expression/bulk_paired_counts@1.0.0",
+      "adapter": "biopack.paired_de:deseq2",
+      "adapter_version": "0.1.0",
+      "package": "pydeseq2",
+      "version": "0.5.2",
+      "original_entrypoint": "pydeseq2.dds.DeseqDataSet;pydeseq2.ds.DeseqStats",
+      "source": {
+        "url": "https://github.com/owkin/PyDESeq2",
+        "version": "0.5.2"
+      },
+      "status": "adapted_not_validated",
+      "origin": "upstream_adapter",
+      "assets": [],
+      "image": null,
+      "sif": null,
+      "runtime_validation": {
+        "docker": "not_run",
+        "apptainer": "not_run",
+        "singularity": "not_run"
+      }
+    },
+    {
+      "tool_id": "edger-rna-paired",
+      "contract_id": "differential_expression/bulk_paired_counts@1.0.0",
+      "adapter": "biopack.paired_de:edger",
+      "adapter_version": "0.1.0",
+      "package": "edgeR",
+      "version": "4.4.2",
+      "original_entrypoint": "edgeR::glmQLFit;edgeR::glmQLFTest",
+      "source": {
+        "url": "https://bioconductor.org/packages/edgeR/",
+        "version": "4.4.2"
+      },
+      "status": "adapted_not_validated",
+      "origin": "upstream_adapter",
+      "assets": [],
+      "image": null,
+      "sif": null,
+      "runtime_validation": {
+        "docker": "not_run",
+        "apptainer": "not_run",
+        "singularity": "not_run"
+      },
+      "adapter_auxiliary_files": [
+        "biopack/paired_edger.R"
+      ]
+    }
+  ]
+}

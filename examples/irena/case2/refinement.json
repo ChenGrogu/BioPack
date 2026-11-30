@@ -1,0 +1,32 @@
+{
+  "protocol_version": "1.0.0",
+  "contract_id": "grn_refinement/region_motif_filter@0.1.0",
+  "inputs": {
+    "network": {
+      "path": "network-fixture.tsv",
+      "sha256": "0dac7d4e237a058c2a40414d47285d64a1cd3300a90e621f092b52d3f00c104a",
+      "format": "tsv",
+      "semantic_type": "network"
+    },
+    "regions": {
+      "path": "regions.tsv",
+      "sha256": "ea5d0fe6065195f8c9a23b2b0f2851c5c33dcb814bd98dfb92b9e715d68af564",
+      "format": "tsv",
+      "semantic_type": "gene_linked_intervals",
+      "species": "Homo sapiens",
+      "assembly": "GRCh38",
+      "feature_namespace": "ensembl_gene",
+      "coordinates": "0_based_half_open"
+    }
+  },
+  "parameters": {
+    "motif_p_value": 5e-05
+  },
+  "execution": {
+    "seed": 20261123,
+    "timeout_seconds": 900,
+    "cpus": 2,
+    "memory_mb": 4096,
+    "network": false
+  }
+}

@@ -1,0 +1,75 @@
+version: 1.0.0
+mode: custom
+description: 本实验室细胞注释接口：输入 query/reference，输出 cell_id、cell_type、confidence。
+preferred_contracts:
+- cell_annotation/lab_reference_transfer@1.0.0
+contracts:
+- contract_id: cell_annotation/lab_reference_transfer@1.0.0
+  name: 实验室参考注释接口
+  domains:
+  - scrna
+  goal: Transfer labels from a labelled RNA reference to query cells in an identical
+    log-expression feature space. Preserve every query cell.
+  inputs:
+  - role: query
+    type: rna_log_matrix
+  - role: reference
+    type: rna_log_matrix
+  parameters:
+    type: object
+    properties: {}
+    required: []
+    additionalProperties: false
+  output:
+    format: tsv
+    semantic_type: cell_annotation
+    filename: labels.tsv
+    obs: query.obs
+    unit: label_and_optional_probability
+    identity_column: cell_id
+    columns:
+      cell_id:
+        type: string
+        minLength: 1
+      cell_type:
+        type: string
+        minLength: 1
+      confidence:
+        type:
+        - number
+        - 'null'
+        minimum: 0
+        maximum: 1
+      assignment_status:
+        enum:
+        - assigned
+        - unassigned
+        type: string
+  checks:
+  - kind: axis_equal
+    roles:
+    - query
+    - reference
+    keys:
+    - var
+  - kind: equal_metadata
+    roles:
+    - query
+    - reference
+    keys:
+    - species
+    - feature_namespace
+    - feature_version
+    - normalization
+  - kind: obs_columns
+    roles:
+    - reference
+    keys:
+    - label
+  basis:
+  - User-defined public names; common reference-transfer semantics
+  - https://scanpy.readthedocs.io/en/stable/index.html
+  limitations:
+  - confidence is a probability or null, never an uncalibrated similarity relabelled
+    as probability
+  - Original-method comparison and real label accuracy remain separate

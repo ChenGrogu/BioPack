@@ -1,0 +1,16 @@
+{
+  "type": "object",
+  "properties": {
+    "matrix": {
+      "$ref": "../../../data_types/rna_log_matrix.schema.json"
+    },
+    "resource": {
+      "$ref": "../../../data_types/ligand_receptor_database.schema.json"
+    }
+  },
+  "required": [
+    "matrix",
+    "resource"
+  ],
+  "additionalProperties": false
+}
