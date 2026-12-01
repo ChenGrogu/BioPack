@@ -1,0 +1,585 @@
+........................................................................ [  7%]
+..........F....FFFFFFFFFF............................................... [ 14%]
+........................................................................ [ 21%]
+........................................................................ [ 28%]
+........................................................................ [ 36%]
+........................................................................ [ 43%]
+........................................................................ [ 50%]
+........................................................................ [ 57%]
+........................................................................ [ 65%]
+........................................................s............... [ 72%]
+........................................................................ [ 79%]
+........................................................................ [ 86%]
+........................................................F.....FFF....... [ 93%]
+..................s.........................................             [100%]
+================================== FAILURES ===================================
+___________________ test_rejects_invalid_plan[mutable_tag] ____________________
+
+tmp_path = WindowsPath('C:/Users/gerra/AppData/Local/Temp/pytest-of-cqy/pytest-271/test_rejects_invalid_plan_muta0')
+mutation = 'mutable_tag'
+
+    @pytest.mark.parametrize('mutation', ['mutable_tag','duplicate','mismatch','path_id','formal'])
+    def test_rejects_invalid_plan(tmp_path,mutation):
+        p=manifest(tmp_path);m=read_json(p)
+        if mutation=='mutable_tag':m['runtimes'][0]['image']='image:latest'
+        if mutation=='duplicate':m['methods']*=2
+        if mutation=='mismatch':m['methods'][0]['tool']='scanpy-qc'
+        if mutation=='path_id':m['datasets'][0]['id']='../escape'
+        if mutation=='formal':m['stage']='heldout'
+        write_json(p,m)
+>       with pytest.raises(BioPackError):freeze(p,tmp_path/'lock.json')
+
+evaluation\tests\test_arena.py:34: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+biopack\arena.py:102: in freeze
+    request = read_json(request_path)
+biopack\common.py:21: in read_json
+    return json.loads(Path(path).read_text(encoding="utf-8"))
+C:\Users\gerra\AppData\Roaming\uv\python\cpython-3.11-windows-x86_64-none\Lib\pathlib.py:1058: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = WindowsPath('E:/paper2container/artifacts/github-publication-20261130/recreated-repository/examples/data/real/bulk-rna.json')
+mode = 'r', buffering = -1, encoding = 'utf-8', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+E       FileNotFoundError: [Errno 2] No such file or directory: 'E:\\paper2container\\artifacts\\github-publication-20261130\\recreated-repository\\examples\\data\\real\\bulk-rna.json'
+
+C:\Users\gerra\AppData\Roaming\uv\python\cpython-3.11-windows-x86_64-none\Lib\pathlib.py:1044: FileNotFoundError
+_____________________ test_freeze_tamper_and_no_overwrite _____________________
+
+tmp_path = WindowsPath('C:/Users/gerra/AppData/Local/Temp/pytest-of-cqy/pytest-271/test_freeze_tamper_and_no_over0')
+
+    def test_freeze_tamper_and_no_overwrite(tmp_path):
+>       p=manifest(tmp_path);dest=tmp_path/'lock.json';freeze(p,dest)
+
+evaluation\tests\test_arena.py:38: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+biopack\arena.py:102: in freeze
+    request = read_json(request_path)
+biopack\common.py:21: in read_json
+    return json.loads(Path(path).read_text(encoding="utf-8"))
+C:\Users\gerra\AppData\Roaming\uv\python\cpython-3.11-windows-x86_64-none\Lib\pathlib.py:1058: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = WindowsPath('E:/paper2container/artifacts/github-publication-20261130/recreated-repository/examples/data/real/bulk-rna.json')
+mode = 'r', buffering = -1, encoding = 'utf-8', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+E       FileNotFoundError: [Errno 2] No such file or directory: 'E:\\paper2container\\artifacts\\github-publication-20261130\\recreated-repository\\examples\\data\\real\\bulk-rna.json'
+
+C:\Users\gerra\AppData\Roaming\uv\python\cpython-3.11-windows-x86_64-none\Lib\pathlib.py:1044: FileNotFoundError
+_________________ test_blocked_runtime_preserves_denominator __________________
+
+tmp_path = WindowsPath('C:/Users/gerra/AppData/Local/Temp/pytest-of-cqy/pytest-271/test_blocked_runtime_preserves0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x00000218AAC4B350>
+
+    def test_blocked_runtime_preserves_denominator(tmp_path,monkeypatch):
+        import subprocess
+>       p=manifest(tmp_path);lock=tmp_path/'lock.json';freeze(p,lock)
+
+evaluation\tests\test_arena.py:46: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+biopack\arena.py:102: in freeze
+    request = read_json(request_path)
+biopack\common.py:21: in read_json
+    return json.loads(Path(path).read_text(encoding="utf-8"))
+C:\Users\gerra\AppData\Roaming\uv\python\cpython-3.11-windows-x86_64-none\Lib\pathlib.py:1058: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = WindowsPath('E:/paper2container/artifacts/github-publication-20261130/recreated-repository/examples/data/real/bulk-rna.json')
+mode = 'r', buffering = -1, encoding = 'utf-8', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+E       FileNotFoundError: [Errno 2] No such file or directory: 'E:\\paper2container\\artifacts\\github-publication-20261130\\recreated-repository\\examples\\data\\real\\bulk-rna.json'
+
+C:\Users\gerra\AppData\Roaming\uv\python\cpython-3.11-windows-x86_64-none\Lib\pathlib.py:1044: FileNotFoundError
+___________ test_runtime_discovery_failure_is_blocked_not_analysis ____________
+
+tmp_path = WindowsPath('C:/Users/gerra/AppData/Local/Temp/pytest-of-cqy/pytest-271/test_runtime_discovery_failure0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x00000218AACC64D0>
+
+    def test_runtime_discovery_failure_is_blocked_not_analysis(tmp_path,monkeypatch):
+        import subprocess
+>       p=manifest(tmp_path);dest=tmp_path/'lock.json';freeze(p,dest)
+
+evaluation\tests\test_arena.py:58: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+biopack\arena.py:102: in freeze
+    request = read_json(request_path)
+biopack\common.py:21: in read_json
+    return json.loads(Path(path).read_text(encoding="utf-8"))
+C:\Users\gerra\AppData\Roaming\uv\python\cpython-3.11-windows-x86_64-none\Lib\pathlib.py:1058: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = WindowsPath('E:/paper2container/artifacts/github-publication-20261130/recreated-repository/examples/data/real/bulk-rna.json')
+mode = 'r', buffering = -1, encoding = 'utf-8', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+E       FileNotFoundError: [Errno 2] No such file or directory: 'E:\\paper2container\\artifacts\\github-publication-20261130\\recreated-repository\\examples\\data\\real\\bulk-rna.json'
+
+C:\Users\gerra\AppData\Roaming\uv\python\cpython-3.11-windows-x86_64-none\Lib\pathlib.py:1044: FileNotFoundError
+_ test_host_launch_circuit_breaker_not_triggered_by_method_failure[E_RUNTIME_HOST-1-blocked] _
+
+tmp_path = WindowsPath('C:/Users/gerra/AppData/Local/Temp/pytest-of-cqy/pytest-271/test_host_launch_circuit_break0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x00000218AB016E90>
+error = 'E_RUNTIME_HOST', expected_calls = 1, expected_status = 'blocked'
+
+    @pytest.mark.parametrize('error,expected_calls,expected_status',[('E_RUNTIME_HOST',1,'blocked'),('E_EXECUTION',4,'failed')])
+    def test_host_launch_circuit_breaker_not_triggered_by_method_failure(tmp_path,monkeypatch,error,expected_calls,expected_status):
+        import subprocess
+        p=manifest(tmp_path);m=read_json(p)
+        m['methods'].append({'id':'de2','tool':'edger-rna'})
+        m['datasets'].append({'id':'input2','request':m['datasets'][0]['request']})
+>       write_json(p,m);lock=tmp_path/'lock.json';freeze(p,lock)
+
+evaluation\tests\test_arena.py:72: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+biopack\arena.py:102: in freeze
+    request = read_json(request_path)
+biopack\common.py:21: in read_json
+    return json.loads(Path(path).read_text(encoding="utf-8"))
+C:\Users\gerra\AppData\Roaming\uv\python\cpython-3.11-windows-x86_64-none\Lib\pathlib.py:1058: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = WindowsPath('E:/paper2container/artifacts/github-publication-20261130/recreated-repository/examples/data/real/bulk-rna.json')
+mode = 'r', buffering = -1, encoding = 'utf-8', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+E       FileNotFoundError: [Errno 2] No such file or directory: 'E:\\paper2container\\artifacts\\github-publication-20261130\\recreated-repository\\examples\\data\\real\\bulk-rna.json'
+
+C:\Users\gerra\AppData\Roaming\uv\python\cpython-3.11-windows-x86_64-none\Lib\pathlib.py:1044: FileNotFoundError
+_ test_host_launch_circuit_breaker_not_triggered_by_method_failure[E_EXECUTION-4-failed] _
+
+tmp_path = WindowsPath('C:/Users/gerra/AppData/Local/Temp/pytest-of-cqy/pytest-271/test_host_launch_circuit_break1')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x00000218AAC45D50>
+error = 'E_EXECUTION', expected_calls = 4, expected_status = 'failed'
+
+    @pytest.mark.parametrize('error,expected_calls,expected_status',[('E_RUNTIME_HOST',1,'blocked'),('E_EXECUTION',4,'failed')])
+    def test_host_launch_circuit_breaker_not_triggered_by_method_failure(tmp_path,monkeypatch,error,expected_calls,expected_status):
+        import subprocess
+        p=manifest(tmp_path);m=read_json(p)
+        m['methods'].append({'id':'de2','tool':'edger-rna'})
+        m['datasets'].append({'id':'input2','request':m['datasets'][0]['request']})
+>       write_json(p,m);lock=tmp_path/'lock.json';freeze(p,lock)
+
+evaluation\tests\test_arena.py:72: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+biopack\arena.py:102: in freeze
+    request = read_json(request_path)
+biopack\common.py:21: in read_json
+    return json.loads(Path(path).read_text(encoding="utf-8"))
+C:\Users\gerra\AppData\Roaming\uv\python\cpython-3.11-windows-x86_64-none\Lib\pathlib.py:1058: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = WindowsPath('E:/paper2container/artifacts/github-publication-20261130/recreated-repository/examples/data/real/bulk-rna.json')
+mode = 'r', buffering = -1, encoding = 'utf-8', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+E       FileNotFoundError: [Errno 2] No such file or directory: 'E:\\paper2container\\artifacts\\github-publication-20261130\\recreated-repository\\examples\\data\\real\\bulk-rna.json'
+
+C:\Users\gerra\AppData\Roaming\uv\python\cpython-3.11-windows-x86_64-none\Lib\pathlib.py:1044: FileNotFoundError
+__________ test_evaluator_assets_are_pinned_and_not_method_arguments __________
+
+tmp_path = WindowsPath('C:/Users/gerra/AppData/Local/Temp/pytest-of-cqy/pytest-271/test_evaluator_assets_are_pinn0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x00000218AAC27950>
+
+    def test_evaluator_assets_are_pinned_and_not_method_arguments(tmp_path,monkeypatch):
+        import subprocess
+        p=manifest(tmp_path);m=read_json(p)
+        truth=tmp_path/'truth.tsv';truth.write_text('evaluator-only-fixture',encoding='utf-8')
+        m['metric']['assets']={'truth':{'path':str(truth),'sha256':sha256(truth)}}
+>       write_json(p,m);lock=tmp_path/'lock.json';freeze(p,lock)
+
+evaluation\tests\test_arena.py:93: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+biopack\arena.py:102: in freeze
+    request = read_json(request_path)
+biopack\common.py:21: in read_json
+    return json.loads(Path(path).read_text(encoding="utf-8"))
+C:\Users\gerra\AppData\Roaming\uv\python\cpython-3.11-windows-x86_64-none\Lib\pathlib.py:1058: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = WindowsPath('E:/paper2container/artifacts/github-publication-20261130/recreated-repository/examples/data/real/bulk-rna.json')
+mode = 'r', buffering = -1, encoding = 'utf-8', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+E       FileNotFoundError: [Errno 2] No such file or directory: 'E:\\paper2container\\artifacts\\github-publication-20261130\\recreated-repository\\examples\\data\\real\\bulk-rna.json'
+
+C:\Users\gerra\AppData\Roaming\uv\python\cpython-3.11-windows-x86_64-none\Lib\pathlib.py:1044: FileNotFoundError
+____ test_evaluator_asset_cannot_be_an_input_or_have_wrong_checksum[input] ____
+
+tmp_path = WindowsPath('C:/Users/gerra/AppData/Local/Temp/pytest-of-cqy/pytest-271/test_evaluator_asset_cannot_be0')
+kind = 'input'
+
+    @pytest.mark.parametrize('kind',['input','copy','bad_hash'])
+    def test_evaluator_asset_cannot_be_an_input_or_have_wrong_checksum(tmp_path,kind):
+        import shutil
+        p=manifest(tmp_path);m=read_json(p)
+>       request=Path(m['datasets'][0]['request']);req=read_json(request)
+
+evaluation\tests\test_arena.py:114: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+biopack\common.py:21: in read_json
+    return json.loads(Path(path).read_text(encoding="utf-8"))
+C:\Users\gerra\AppData\Roaming\uv\python\cpython-3.11-windows-x86_64-none\Lib\pathlib.py:1058: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = WindowsPath('E:/paper2container/artifacts/github-publication-20261130/recreated-repository/examples/data/real/bulk-rna.json')
+mode = 'r', buffering = -1, encoding = 'utf-8', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+E       FileNotFoundError: [Errno 2] No such file or directory: 'E:\\paper2container\\artifacts\\github-publication-20261130\\recreated-repository\\examples\\data\\real\\bulk-rna.json'
+
+C:\Users\gerra\AppData\Roaming\uv\python\cpython-3.11-windows-x86_64-none\Lib\pathlib.py:1044: FileNotFoundError
+____ test_evaluator_asset_cannot_be_an_input_or_have_wrong_checksum[copy] _____
+
+tmp_path = WindowsPath('C:/Users/gerra/AppData/Local/Temp/pytest-of-cqy/pytest-271/test_evaluator_asset_cannot_be1')
+kind = 'copy'
+
+    @pytest.mark.parametrize('kind',['input','copy','bad_hash'])
+    def test_evaluator_asset_cannot_be_an_input_or_have_wrong_checksum(tmp_path,kind):
+        import shutil
+        p=manifest(tmp_path);m=read_json(p)
+>       request=Path(m['datasets'][0]['request']);req=read_json(request)
+
+evaluation\tests\test_arena.py:114: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+biopack\common.py:21: in read_json
+    return json.loads(Path(path).read_text(encoding="utf-8"))
+C:\Users\gerra\AppData\Roaming\uv\python\cpython-3.11-windows-x86_64-none\Lib\pathlib.py:1058: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = WindowsPath('E:/paper2container/artifacts/github-publication-20261130/recreated-repository/examples/data/real/bulk-rna.json')
+mode = 'r', buffering = -1, encoding = 'utf-8', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+E       FileNotFoundError: [Errno 2] No such file or directory: 'E:\\paper2container\\artifacts\\github-publication-20261130\\recreated-repository\\examples\\data\\real\\bulk-rna.json'
+
+C:\Users\gerra\AppData\Roaming\uv\python\cpython-3.11-windows-x86_64-none\Lib\pathlib.py:1044: FileNotFoundError
+__ test_evaluator_asset_cannot_be_an_input_or_have_wrong_checksum[bad_hash] ___
+
+tmp_path = WindowsPath('C:/Users/gerra/AppData/Local/Temp/pytest-of-cqy/pytest-271/test_evaluator_asset_cannot_be2')
+kind = 'bad_hash'
+
+    @pytest.mark.parametrize('kind',['input','copy','bad_hash'])
+    def test_evaluator_asset_cannot_be_an_input_or_have_wrong_checksum(tmp_path,kind):
+        import shutil
+        p=manifest(tmp_path);m=read_json(p)
+>       request=Path(m['datasets'][0]['request']);req=read_json(request)
+
+evaluation\tests\test_arena.py:114: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+biopack\common.py:21: in read_json
+    return json.loads(Path(path).read_text(encoding="utf-8"))
+C:\Users\gerra\AppData\Roaming\uv\python\cpython-3.11-windows-x86_64-none\Lib\pathlib.py:1058: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = WindowsPath('E:/paper2container/artifacts/github-publication-20261130/recreated-repository/examples/data/real/bulk-rna.json')
+mode = 'r', buffering = -1, encoding = 'utf-8', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+E       FileNotFoundError: [Errno 2] No such file or directory: 'E:\\paper2container\\artifacts\\github-publication-20261130\\recreated-repository\\examples\\data\\real\\bulk-rna.json'
+
+C:\Users\gerra\AppData\Roaming\uv\python\cpython-3.11-windows-x86_64-none\Lib\pathlib.py:1044: FileNotFoundError
+__________________ test_reject_sif_with_different_oci_source __________________
+
+tmp_path = WindowsPath('C:/Users/gerra/AppData/Local/Temp/pytest-of-cqy/pytest-271/test_reject_sif_with_different0')
+
+    def test_reject_sif_with_different_oci_source(tmp_path):
+        import tarfile,io,json,hashlib
+        p=manifest(tmp_path);m=read_json(p)
+        archive=tmp_path/'test.tar'; config=b'{}'; descriptor=json.dumps([{'Config':'config.json'}]).encode()
+        with tarfile.open(archive,'w') as stream:
+            for name,raw in [('manifest.json',descriptor),('config.json',config)]:
+                info=tarfile.TarInfo(name);info.size=len(raw);stream.addfile(info,io.BytesIO(raw))
+        # These bytes are only a unit-test fixture, never a claimed built SIF.
+        sif=tmp_path/'fixture.sif';sif.write_bytes(b'unit-test-fixture')
+        receipt=tmp_path/'receipt.json';write_json(receipt,{'sif':{'sha256':sha256(sif)},'docker_archive':{'sha256':sha256(archive)}})
+        m['runtimes'].append({'id':'sif','backend':'singularity','image':str(sif),'oci_archive':str(archive),'conversion_receipt':str(receipt)})
+        write_json(p,m)
+>       with pytest.raises(BioPackError,match='same OCI source'):freeze(p,tmp_path/'bad-lock.json')
+
+evaluation\tests\test_arena.py:136: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+biopack\arena.py:102: in freeze
+    request = read_json(request_path)
+biopack\common.py:21: in read_json
+    return json.loads(Path(path).read_text(encoding="utf-8"))
+C:\Users\gerra\AppData\Roaming\uv\python\cpython-3.11-windows-x86_64-none\Lib\pathlib.py:1058: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = WindowsPath('E:/paper2container/artifacts/github-publication-20261130/recreated-repository/examples/data/real/bulk-rna.json')
+mode = 'r', buffering = -1, encoding = 'utf-8', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+E       FileNotFoundError: [Errno 2] No such file or directory: 'E:\\paper2container\\artifacts\\github-publication-20261130\\recreated-repository\\examples\\data\\real\\bulk-rna.json'
+
+C:\Users\gerra\AppData\Roaming\uv\python\cpython-3.11-windows-x86_64-none\Lib\pathlib.py:1044: FileNotFoundError
+________________ test_unavailable_candidate_not_dropped_or_run ________________
+
+tmp_path = WindowsPath('C:/Users/gerra/AppData/Local/Temp/pytest-of-cqy/pytest-271/test_unavailable_candidate_not0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x00000218AF345D10>
+
+    def test_unavailable_candidate_not_dropped_or_run(tmp_path,monkeypatch):
+        p=manifest(tmp_path);d=read_json(p);d['methods'].append({**d['methods'][0],'id':'not_built','state':'failed','reason':'Build failure'})
+        d['datasets'].append({**d['datasets'][0],'id':'d2','phase':'added_dataset'});write_json(p,d)
+>       lock=tmp_path/'lock.json';study.freeze(p,lock)
+
+evaluation\tests\test_study.py:29: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+biopack\study.py:67: in freeze
+    dataset['request']=pin(dataset['request']);dataset['preparation_receipt']=pin(dataset['preparation_receipt'])
+biopack\study.py:45: in pin
+    require(path.is_file(),'E_ASSET',f'Missing frozen file: {path}')
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+condition = False, code = 'E_ASSET'
+message = 'Missing frozen file: E:\\paper2container\\artifacts\\github-publication-20261130\\recreated-repository\\examples\\data\\real\\bulk-rna.json'
+
+    def require(condition, code, message):
+        if not condition:
+>           raise BioPackError(code, message)
+E           biopack.common.BioPackError: Missing frozen file: E:\paper2container\artifacts\github-publication-20261130\recreated-repository\examples\data\real\bulk-rna.json
+
+biopack\common.py:18: BioPackError
+____________________ test_protocol_tamper_and_no_overwrite ____________________
+
+tmp_path = WindowsPath('C:/Users/gerra/AppData/Local/Temp/pytest-of-cqy/pytest-271/test_protocol_tamper_and_no_ov0')
+
+    def test_protocol_tamper_and_no_overwrite(tmp_path):
+>       p=manifest(tmp_path);lock=tmp_path/'lock.json';study.freeze(p,lock)
+
+evaluation\tests\test_study.py:51: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+biopack\study.py:67: in freeze
+    dataset['request']=pin(dataset['request']);dataset['preparation_receipt']=pin(dataset['preparation_receipt'])
+biopack\study.py:45: in pin
+    require(path.is_file(),'E_ASSET',f'Missing frozen file: {path}')
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+condition = False, code = 'E_ASSET'
+message = 'Missing frozen file: E:\\paper2container\\artifacts\\github-publication-20261130\\recreated-repository\\examples\\data\\real\\bulk-rna.json'
+
+    def require(condition, code, message):
+        if not condition:
+>           raise BioPackError(code, message)
+E           biopack.common.BioPackError: Missing frozen file: E:\paper2container\artifacts\github-publication-20261130\recreated-repository\examples\data\real\bulk-rna.json
+
+biopack\common.py:18: BioPackError
+________________ test_hidden_labels_cannot_alias_method_inputs ________________
+
+tmp_path = WindowsPath('C:/Users/gerra/AppData/Local/Temp/pytest-of-cqy/pytest-271/test_hidden_labels_cannot_alia0')
+
+    def test_hidden_labels_cannot_alias_method_inputs(tmp_path):
+>       p=manifest(tmp_path);d=read_json(p);request=Path(d['datasets'][0]['request']);matrix=request.parent/read_json(request)['inputs']['matrix']['path']
+
+evaluation\tests\test_study.py:59: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+biopack\common.py:21: in read_json
+    return json.loads(Path(path).read_text(encoding="utf-8"))
+C:\Users\gerra\AppData\Roaming\uv\python\cpython-3.11-windows-x86_64-none\Lib\pathlib.py:1058: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = WindowsPath('E:/paper2container/artifacts/github-publication-20261130/recreated-repository/examples/data/real/bulk-rna.json')
+mode = 'r', buffering = -1, encoding = 'utf-8', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+E       FileNotFoundError: [Errno 2] No such file or directory: 'E:\\paper2container\\artifacts\\github-publication-20261130\\recreated-repository\\examples\\data\\real\\bulk-rna.json'
+
+C:\Users\gerra\AppData\Roaming\uv\python\cpython-3.11-windows-x86_64-none\Lib\pathlib.py:1044: FileNotFoundError
+___________ test_method_identity_mismatch_rejected_before_execution ___________
+
+tmp_path = WindowsPath('C:/Users/gerra/AppData/Local/Temp/pytest-of-cqy/pytest-271/test_method_identity_mismatch_0')
+
+    def test_method_identity_mismatch_rejected_before_execution(tmp_path):
+        p=manifest(tmp_path);d=read_json(p);tool=tmp_path/'tool.json'
+        write_json(tool,{'tool_id':'invalid','contract_id':'cell_annotation/reference_transfer@1.0.0'})
+        d['methods'][0].update(state='delivered',fixed_tool=str(tool),image_id='sha256:'+'a'*64);write_json(p,d)
+>       with pytest.raises(BioPackError,match='interface'):study.freeze(p,tmp_path/'lock.json')
+
+evaluation\tests\test_study.py:68: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+biopack\study.py:67: in freeze
+    dataset['request']=pin(dataset['request']);dataset['preparation_receipt']=pin(dataset['preparation_receipt'])
+biopack\study.py:45: in pin
+    require(path.is_file(),'E_ASSET',f'Missing frozen file: {path}')
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+condition = False, code = 'E_ASSET'
+message = 'Missing frozen file: E:\\paper2container\\artifacts\\github-publication-20261130\\recreated-repository\\examples\\data\\real\\bulk-rna.json'
+
+    def require(condition, code, message):
+        if not condition:
+>           raise BioPackError(code, message)
+E           biopack.common.BioPackError: Missing frozen file: E:\paper2container\artifacts\github-publication-20261130\recreated-repository\examples\data\real\bulk-rna.json
+
+biopack\common.py:18: BioPackError
+
+During handling of the above exception, another exception occurred:
+
+tmp_path = WindowsPath('C:/Users/gerra/AppData/Local/Temp/pytest-of-cqy/pytest-271/test_method_identity_mismatch_0')
+
+    def test_method_identity_mismatch_rejected_before_execution(tmp_path):
+        p=manifest(tmp_path);d=read_json(p);tool=tmp_path/'tool.json'
+        write_json(tool,{'tool_id':'invalid','contract_id':'cell_annotation/reference_transfer@1.0.0'})
+        d['methods'][0].update(state='delivered',fixed_tool=str(tool),image_id='sha256:'+'a'*64);write_json(p,d)
+>       with pytest.raises(BioPackError,match='interface'):study.freeze(p,tmp_path/'lock.json')
+E       AssertionError: Regex pattern did not match.
+E        Regex: 'interface'
+E        Input: 'Missing frozen file: E:\\paper2container\\artifacts\\github-publication-20261130\\recreated-repository\\examples\\data\\real\\bulk-rna.json'
+
+evaluation\tests\test_study.py:68: AssertionError
+============================== warnings summary ===============================
+evaluation/tests/test_adversarial.py::test_same_h5ad_does_not_imply_same_semantics[duplicate]
+evaluation/tests/test_atac_representation.py::test_file_semantics_not_just_descriptor[duplicate_cells-E_ID]
+evaluation/tests/test_interfaces.py::test_semantic_input_negatives[duplicate]
+evaluation/tests/test_method_data.py::test_prepare_rejects_lossy_or_semantically_invalid_data[duplicate]
+evaluation/tests/test_pretrained_representation.py::test_actual_input_content_and_meaning_are_checked[duplicate_cell]
+evaluation/tests/test_spatial_coordinates.py::test_reject_misleading_spatial_inputs[duplicate_id-E_ID]
+  E:\paper2container\.venv\Lib\site-packages\anndata\_core\anndata.py:1756: UserWarning: Observation names are not unique. To make them unique, call `.obs_names_make_unique`.
+    utils.warn_names_duplicates("obs")
+
+evaluation/tests/test_atac_representation.py::test_file_semantics_not_just_descriptor[zero_cell-E_ZERO_LIBRARY]
+evaluation/tests/test_atac_representation.py::test_file_semantics_not_just_descriptor[zero_region-E_ZERO_FEATURE]
+evaluation/tests/test_pretrained_representation.py::test_actual_input_content_and_meaning_are_checked[zero_cell]
+  E:\paper2container\.venv\Lib\site-packages\scipy\sparse\_index.py:210: SparseEfficiencyWarning: Changing the sparsity structure of a csr_matrix is expensive. lil and dok are more efficient.
+    self._set_arrayXarray(i, j, x)
+
+evaluation/tests/test_paired_de.py::test_pairing_and_scientific_units[sample_order-E_ID]
+  E:\paper2container\artifacts\github-publication-20261130\recreated-repository\evaluation\tests\test_paired_de.py:36: FutureWarning: Series.__getitem__ treating keys as positions is deprecated. In a future version, integer keys will always be treated as labels (consistent with DataFrame behavior). To access a value by position, use `ser.iloc[pos]`
+    elif case=='sample_order':a.obs['sample_id']=list(reversed(a.obs.sample_id))
+
+evaluation/tests/test_pretrained_representation.py::test_actual_input_content_and_meaning_are_checked[duplicate_gene]
+  E:\paper2container\.venv\Lib\site-packages\anndata\_core\anndata.py:1758: UserWarning: Variable names are not unique. To make them unique, call `.var_names_make_unique`.
+    utils.warn_names_duplicates("var")
+
+evaluation/tests/test_scpred_seed_summary.py::test_no_jointly_available_score_does_not_claim_zero_difference
+  E:\paper2container\artifacts\github-publication-20261130\recreated-repository\evaluation\summarize_recovered_scpred_seeds.py:21: FutureWarning: Downcasting behavior in `replace` is deprecated and will be removed in a future version. To retain the old behavior, explicitly call `result.infer_objects(copy=False)`. To opt-in to the future behavior, set `pd.set_option('future.no_silent_downcasting', True)`
+    values = pd.to_numeric(table.score.replace('', np.nan), errors='coerce')
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED evaluation/tests/test_arena.py::test_rejects_invalid_plan[mutable_tag]
+FAILED evaluation/tests/test_arena.py::test_freeze_tamper_and_no_overwrite - ...
+FAILED evaluation/tests/test_arena.py::test_blocked_runtime_preserves_denominator
+FAILED evaluation/tests/test_arena.py::test_runtime_discovery_failure_is_blocked_not_analysis
+FAILED evaluation/tests/test_arena.py::test_host_launch_circuit_breaker_not_triggered_by_method_failure[E_RUNTIME_HOST-1-blocked]
+FAILED evaluation/tests/test_arena.py::test_host_launch_circuit_breaker_not_triggered_by_method_failure[E_EXECUTION-4-failed]
+FAILED evaluation/tests/test_arena.py::test_evaluator_assets_are_pinned_and_not_method_arguments
+FAILED evaluation/tests/test_arena.py::test_evaluator_asset_cannot_be_an_input_or_have_wrong_checksum[input]
+FAILED evaluation/tests/test_arena.py::test_evaluator_asset_cannot_be_an_input_or_have_wrong_checksum[copy]
+FAILED evaluation/tests/test_arena.py::test_evaluator_asset_cannot_be_an_input_or_have_wrong_checksum[bad_hash]
+FAILED evaluation/tests/test_arena.py::test_reject_sif_with_different_oci_source
+FAILED evaluation/tests/test_study.py::test_unavailable_candidate_not_dropped_or_run
+FAILED evaluation/tests/test_study.py::test_protocol_tamper_and_no_overwrite
+FAILED evaluation/tests/test_study.py::test_hidden_labels_cannot_alias_method_inputs
+FAILED evaluation/tests/test_study.py::test_method_identity_mismatch_rejected_before_execution
+15 failed, 979 passed, 2 skipped, 12 warnings in 117.23s (0:01:57)

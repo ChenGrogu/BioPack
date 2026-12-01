@@ -124,7 +124,9 @@ def create_app(state_dir=None, token=None, config_file=None, start_worker=True):
     async def lifespan(app):
         if start_worker:
             queue.start()
+            workbench.records.recover()
         yield
+        workbench.close()
         if start_worker:
             queue.close()
         consultations.close()
@@ -196,7 +198,7 @@ def create_app(state_dir=None, token=None, config_file=None, start_worker=True):
         except (OSError, subprocess.TimeoutExpired):
             docker = {'status': 'unavailable', 'version': None}
         selected=model_settings.public();provider=selected['provider']
-        return {'version': __version__, 'deployment': 'local-single-operator', 'docker': docker, 'model': {'provider': provider,'model':selected['model'],'base_url':selected['base_url'],'has_api_key':selected['has_api_key'], 'availability': 'command_found_login_not_checked' if provider == 'codex' and shutil.which('codex') else 'configured_not_probed'}, 'target': {'os': 'linux', 'architecture': 'amd64', 'device': 'cpu', 'offline_execution': True}, 'max_upload_bytes': 512 * 1024 * 1024}
+        return {'version': __version__, 'deployment': 'local-single-operator', 'queue': {'enabled':start_worker,'alive':bool(getattr(queue,'thread',None) and queue.thread.is_alive()),'active_job':queue.active,'last_error':queue.last_error}, 'docker': docker, 'model': {'provider': provider,'model':selected['model'],'base_url':selected['base_url'],'has_api_key':selected['has_api_key'], 'availability': 'command_found_login_not_checked' if provider == 'codex' and shutil.which('codex') else 'configured_not_probed'}, 'target': {'os': 'linux', 'architecture': 'amd64', 'device': 'cpu', 'offline_execution': True}, 'max_upload_bytes': 512 * 1024 * 1024}
 
     @app.get('/api/model-settings')
     def get_model_settings():
@@ -421,13 +423,16 @@ def create_app(state_dir=None, token=None, config_file=None, start_worker=True):
 
     @app.post('/api/jobs', status_code=201)
     def submit(submission: Submission):
+        return submit_internal(submission)
+
+    def submit_internal(submission, reserved_job_id=None):
         config=validate_config(submission.interfaces)
         if submission.mode=='run':
             selected_bundle=library.select(store,entry=submission.bundle_id,tool=submission.tool_id)
             if selected_bundle:config=read_json(selected_bundle['_bundle_path']).get('interface_configuration',config)
-        with interface_scope(config):return submit_scoped(submission)
+        with interface_scope(config):return submit_scoped(submission, reserved_job_id)
 
-    def submit_scoped(submission):
+    def submit_scoped(submission, reserved_job_id=None):
         data = submission.model_dump()
         selected = model_settings.snapshot() if submission.mode in ('package','classify') else None
         if selected:
@@ -440,7 +445,11 @@ def create_app(state_dir=None, token=None, config_file=None, start_worker=True):
             raise HTTPException(422, 'This workflow action runs its registered small-data example; use standard per-node requests for other inputs')
         if submission.validation == 'builtin' and (submission.data_ids or submission.request_ids):
             raise HTTPException(422, 'Select uploaded validation to use uploaded data')
-        job = store.create(data)
+        job = store.get(reserved_job_id) if reserved_job_id else store.create(data)
+        if reserved_job_id:
+            require(job['status']=='preparing','E_CANCELLED','Preparation is no longer active')
+            data={**job['payload'],**data}
+            store.update_payload(job['id'],data)
         folder = store.root / 'jobs' / job['id']
         folder.mkdir(parents=True)
         try:
@@ -459,7 +468,7 @@ def create_app(state_dir=None, token=None, config_file=None, start_worker=True):
                 if submission.tool_id and submission.tool_id!=tool['tool_id']:raise HTTPException(422,'Selected tool and bundle do not match')
                 bundle_path=Path(tool['_bundle_path'])
                 data.update(tool_id=tool['tool_id'],bundle_id=tool['entry_id'],bundle=str(bundle_path),bundle_sha256=sha256(bundle_path))
-                store.update_payload(job['id'],{**job['payload'],'tool_id':tool['tool_id'],'bundle_id':tool['entry_id'],
+                store.update_payload(job['id'],{**job['payload'],'mode':data['mode'],'tool_id':tool['tool_id'],'bundle_id':tool['entry_id'],
                     'tool_title':tool['organization'].get('title') or tool['default_title'],'contract_id':tool['contract_id']})
                 if submission.runtime!='docker' and not tool['has_sif']:raise HTTPException(422,'This delivery has no native SIF')
                 if requests:
@@ -485,9 +494,9 @@ def create_app(state_dir=None, token=None, config_file=None, start_worker=True):
                 job_config=copy.deepcopy(cfg);job_config['model']=selected['model'];job_config['interfaces']=submission.interfaces;job_config['environment_reuse']=submission.environment_reuse
                 (folder / 'agent.yaml').write_text(yaml.safe_dump(job_config), encoding='utf-8')
             write_json(folder / 'job.json', data)
-            store.update(job['id'], 'queued')
+            store.transition(job['id'], 'preparing', 'queued')
         except Exception as exc:
-            store.update(job['id'], 'rejected', {'error': {'code': getattr(exc, 'code', 'E_SUBMISSION'), 'message': str(getattr(exc, 'detail', exc))}})
+            store.transition(job['id'], 'preparing', 'rejected', {'error': {'code': getattr(exc, 'code', 'E_SUBMISSION'), 'message': str(getattr(exc, 'detail', exc))}})
             raise
         return store.get(job['id'])
 
@@ -536,10 +545,11 @@ def create_app(state_dir=None, token=None, config_file=None, start_worker=True):
                 source_report = {}
             job['diagnostics'] = diagnose(job['classification'], source_report, job.get('state'))
         # Model traces can contain submitted paper text. Only operational metadata is exposed here.
-        calls = sorted((folder / 'output/model').glob('*/response.json'))
+        model_root=folder/'model' if job['payload'].get('mode')=='workbench_plan' else folder/'output/model'
+        calls = sorted(model_root.glob('*/response.json'))
         job['model_responses'] = 0
         try:
-            job['model_usage'] = read_json(folder / 'output/model/usage.json')
+            job['model_usage'] = read_json(model_root / 'usage.json')
             job['model_responses'] = sum(c.get('status') == 'passed' for c in job['model_usage'].get('calls', []))
         except (OSError, ValueError):
             pass
@@ -551,7 +561,11 @@ def create_app(state_dir=None, token=None, config_file=None, start_worker=True):
         if job['status'] == 'running':
             output = folder / 'output'
             job['stage'] = events[-1]['stage'] if events else 'starting'
-            if job['payload']['mode'] == 'workflow':
+            if job['payload']['mode'] == 'workbench_plan':
+                job['stage']='model_planning'
+            elif job['payload']['mode'] == 'workbench_check':
+                job['stage']='checking_inputs'
+            elif job['payload']['mode'] == 'workflow':
                 job['stage'] = 'running_workflow'
             elif (output / 'classification.json').exists():
                 job['stage'] = 'generating_building_testing'
@@ -664,5 +678,10 @@ def create_app(state_dir=None, token=None, config_file=None, start_worker=True):
             raise HTTPException(404, 'Artifact unavailable')
         return FileResponse(mapping[file], filename=mapping[file].name, media_type='application/octet-stream')
 
+    from biopack.workbench.service import Workbench
+    from biopack.workbench.routes import install
+    workbench=Workbench(store,queue,model_settings,cfg,submit_internal,Submission,custom_requests,get_job,job_evidence,artifacts,ticket)
+    app.state.workbench=workbench
+    install(app,workbench,upload)
     app.mount('/', StaticFiles(directory=Path(__file__).parent / 'static', html=True), name='console')
     return app

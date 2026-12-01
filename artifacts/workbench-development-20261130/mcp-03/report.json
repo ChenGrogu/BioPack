@@ -1,0 +1,6 @@
+{
+  "status": "failed",
+  "stage": "verification_client",
+  "reason": "Test reader treated MCP list TextContent as a single JSON value; original server returned all tool entries. Corrected reader passes in mcp-04.",
+  "production_code_modified": false
+}

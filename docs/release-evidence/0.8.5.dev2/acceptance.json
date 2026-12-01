@@ -1,0 +1,112 @@
+{
+  "version": "0.8.5.dev2",
+  "date": "2026-12-01",
+  "status": "passed_with_documented_unverified_items",
+  "scope": "Additive merge of complete 0.8.4rc16 functionality and 0.8.5.dev1 project workbench",
+  "baseline_preservation": {
+    "status": "passed",
+    "baseline": "0.8.4rc16",
+    "unchanged_scientific_definition_files": 419,
+    "missing": [],
+    "changed": [],
+    "legacy_routes_count": 40,
+    "missing_legacy_routes": [],
+    "runtime_and_registry_unchanged": {
+      "biopack/process.py": true,
+      "biopack/execution.py": true,
+      "biopack/standalone.py": true,
+      "biopack/packaging/controller.py": true,
+      "biopack/packaging/shared.py": true,
+      "biopack/registry.py": true
+    },
+    "scope": "Byte and route preservation audit; not new container or scientific comparison evidence",
+    "unchanged_legacy_package_files": 94,
+    "changed_legacy_package_files": [
+      "biopack/__init__.py",
+      "biopack/mcp_server.py",
+      "biopack/web/app.py",
+      "biopack/web/client.py",
+      "biopack/web/queue.py",
+      "biopack/web/server.py",
+      "biopack/web/static/index.html",
+      "biopack/web/store.py",
+      "biopack/web/worker.py"
+    ],
+    "missing_legacy_package_files": [],
+    "legacy_mcp_functions": 17,
+    "modified_or_missing_legacy_mcp_functions": []
+  },
+  "software_checks": {
+    "status": "passed",
+    "passed": 1010,
+    "skipped": 2,
+    "log": "pytest-merged-rc16-03.log",
+    "scientific_analysis": false
+  },
+  "desktop_connection_rules": {
+    "status": "passed",
+    "tests": 1,
+    "actual_desktop_ui": "not_run"
+  },
+  "independent_wheel": {
+    "status": "passed",
+    "wheel_sha256": "ff154ce8c0646f4667a3ae7cd3272d72e8dbb1b060c136aa1d8b7f904c6e88a3",
+    "version": "0.8.5.dev2",
+    "catalog": {
+      "status": "passed",
+      "task_families": 40,
+      "extension_families": 22,
+      "profiles": 95,
+      "P0": 20,
+      "P1": 20,
+      "validated_profiles": 0,
+      "input_rule_profiles": 37
+    },
+    "report": "wheel-install.json"
+  },
+  "oci_build": {
+    "status": "not_run"
+  },
+  "sif_build": {
+    "status": "not_run"
+  },
+  "container_analysis": {
+    "status": "not_run",
+    "reason": "Runtime code identical to rc16; this merge validates control-plane compatibility only."
+  },
+  "original_method_comparison": {
+    "status": "not_run"
+  },
+  "production_switch": {
+    "status": "not_run",
+    "reason": "Existing services and databases preserved."
+  },
+  "git_commit": {
+    "status": "not_run"
+  },
+  "github_push": {
+    "status": "not_run",
+    "reason": "User requested pause."
+  },
+  "failures_preserved": [
+    {
+      "record": "pytest-merged.log",
+      "failed": 15,
+      "cause": "Missing existing public pasilla fixture in publication checkout; restored original bytes."
+    },
+    {
+      "record": "compatibility-02.log",
+      "failed": 1,
+      "cause": "New test incorrectly accessed internal tuple as dictionary; corrected test return-value handling."
+    }
+  ],
+  "checksums": {
+    "baseline-preservation.json": "a75c335359578caa40d0cbaaab221978cfa3d735a598a7876461dc9390d1a0dd",
+    "compatibility-02.log": "ab76b77d94359e178dba46b8ad149a91ecc985da9636ea002aa944a58e4e3cd3",
+    "merge-plan.json": "14d0924bc3902b6b8d4befc61416d1f33e2654177923098fb96606d5df187a37",
+    "pytest-merged-rc16-03.log": "e8b5de7d444f6570e53a8f5f430450011cf741f6d659b119b2da83a112367cac",
+    "pytest-merged.log": "2b5386605d8c6936edbf19587ed7f114b03124b508c09848c2e9050a9628e430",
+    "rc16-merge.json": "3ff52c7cbe4f36abea5b49b074dfe66b92fc7f852943336d868260d3371c2cd4",
+    "wheel-install.json": "3a2402ab5317e010c93aab60032ef3a3e3201750244feea2c56e3a80d6da1358"
+  }
+}

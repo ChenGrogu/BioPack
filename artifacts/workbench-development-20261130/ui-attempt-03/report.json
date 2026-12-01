@@ -1,0 +1,149 @@
+{
+  "started": "2026-11-30T12:38:16.553Z",
+  "scope": "Workbench development; excluded from GPB performance denominator",
+  "steps": [
+    {
+      "action": "import",
+      "kind": "paper",
+      "title": "原论文 PDF · 方法版本依据"
+    },
+    {
+      "action": "import",
+      "kind": "request",
+      "title": "完整培养数据 · 标准请求"
+    },
+    {
+      "action": "import",
+      "kind": "input",
+      "title": "GSE290979 · 原始计数"
+    },
+    {
+      "action": "pin_method",
+      "bundle": "D:/BioPack/gpb-capability-study-20261130/portable-recent-paper-02"
+    },
+    {
+      "action": "input_check",
+      "call_id": "afc13b9f1d624194b2e42cae9e8be54e",
+      "job_id": "87d8af3532e04b4f80397f052803bd04",
+      "status": "passed",
+      "result": {
+        "controller_revision": "4f4afbe5c0d63a08a516363d3b5b8284e6ccb3b43f9b65b5cb3bc2355d111ae7",
+        "job_id": "87d8af3532e04b4f80397f052803bd04",
+        "receipt_checksums": {
+          "completion.json": "65ad5a0d52de3497d47797aa8cf18da335d13d22e81feb820b79205c348d747e"
+        },
+        "record_ref": {
+          "id": "39a0b9e13fe44660b314d3cbc5c0f067",
+          "version": 1
+        },
+        "status": "passed",
+        "summary": {
+          "checked": [
+            {
+              "contract_id": "differential_expression/blocked_bulk_lrt@1.0.0",
+              "inputs": {
+                "matrix": {
+                  "axis": "observations_by_features",
+                  "feature_namespace": "gene_symbol",
+                  "feature_version": "GSE290979_deposited_gene_counts",
+                  "format": "h5ad",
+                  "layer": "counts",
+                  "modality": "rna",
+                  "normalization": "none",
+                  "observation_unit": "biological_sample",
+                  "path": "matrix.h5ad",
+                  "scale": "raw_counts",
+                  "semantic_type": "bulk_rna_observed_counts",
+                  "sha256": "c9514a849a5e0cf91aae9e34c21da40c41e0fadaed73ba6afc3d30a8db01f63d",
+                  "species": "Homo sapiens",
+                  "unit": "read"
+                }
+              },
+              "request_sha256": "71ea5e3204e65f508219445ea74a789228635d982720c7db9d39bee2c5525187"
+            }
+          ],
+          "console_elapsed_seconds": 2.187999999994645,
+          "status": "passed",
+          "success_scope": "Input structure and registered semantic checks only; no scientific analysis"
+        }
+      }
+    },
+    {
+      "action": "close_and_reconnect",
+      "same_call_ids": true
+    },
+    {
+      "action": "method_run",
+      "call_id": "a6822b14cb5544a9be1c8923b279880a",
+      "job_id": "31ff1ae5b2ec4062b3ada2c1377ff78c",
+      "status": "passed",
+      "result": {
+        "controller_revision": "4f4afbe5c0d63a08a516363d3b5b8284e6ccb3b43f9b65b5cb3bc2355d111ae7",
+        "job_id": "31ff1ae5b2ec4062b3ada2c1377ff78c",
+        "receipt_checksums": {
+          "completion.json": "1f9a93566c0a2917906e25dcf62cb9277354fd90c58d353435744197899776ec",
+          "output/provenance.json": "e9916291b93d83d94c71042540e5af3eae13f3147ec431ce9bb641123a27b2d0",
+          "output/result.json": "1f9a93566c0a2917906e25dcf62cb9277354fd90c58d353435744197899776ec"
+        },
+        "record_ref": {
+          "id": "37a9d2fa76d44e3bb903337cd33b4ab4",
+          "version": 1
+        },
+        "status": "passed",
+        "summary": {
+          "console_elapsed_seconds": 18.296999999991385,
+          "contract_id": "differential_expression/blocked_bulk_lrt@1.0.0",
+          "errors": [],
+          "image_id": "sha256:70a33f621d7e5245b7b21087e56b660e9dd088a4012b2a828730ba9e659903b2",
+          "original_runtime_reports": {
+            "provenance.json": {
+              "path": "runtime-evidence-6e240ab825ef43b288b5f75c473a04ed/provenance.json",
+              "sha256": "0da575f25e2ade7f83d9fb5ec3b9eb672754766cbaa34c5375779abe23e103dd",
+              "size_bytes": 11783,
+              "status": "preserved"
+            },
+            "result.json": {
+              "path": "runtime-evidence-6e240ab825ef43b288b5f75c473a04ed/result.json",
+              "sha256": "9eb5712adf078794dd26c66c2b6bf0cc160efa87d16a0143be75779d23fb6c45",
+              "size_bytes": 628,
+              "status": "preserved"
+            },
+            "runtime.log": {
+              "path": "runtime-evidence-6e240ab825ef43b288b5f75c473a04ed/runtime.log",
+              "sha256": "e55892516ff90f808908bdd6e26c2b1f7d4f1cef544668d96768df31b3ac1a1a"
+            }
+          },
+          "outputs": {
+            "core": {
+              "format": "tsv",
+              "path": "differential.tsv",
+              "semantic_type": "blocked_bulk_lrt_results",
+              "sha256": "176835f0df0272ed3930ecfa07176fd8ec743d732509d7ec6d57dd7e949555c8"
+            }
+          },
+          "profile_id": "blocked_bulk_lrt",
+          "protocol_version": "1.0.0",
+          "runtime": "docker",
+          "runtime_process_returncode": 0,
+          "status": "passed",
+          "task_id": "differential_expression",
+          "tool": "edger_blocked_bulk_lrt",
+          "version": "source-snapshot",
+          "warnings": [
+            "Experimental draft contract: execution passed, full profile lifecycle is not validated"
+          ]
+        }
+      }
+    },
+    {
+      "action": "export_actual_completion",
+      "status": "passed"
+    }
+  ],
+  "errors": [],
+  "project_id": "2290b2750cd14b56be7384a35ff42bc0",
+  "session_id": "cd43a1e0d373457483e29f2d1ec938f0",
+  "ui_status": "passed",
+  "analysis_status": "passed",
+  "finished": "2026-11-30T12:38:46.522Z"
+}

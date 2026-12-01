@@ -1,0 +1,23 @@
+{
+  "scrna": {
+    "status": "failed",
+    "reason": "HTTP Error 404: Not Found"
+  },
+  "bulk_rna": {
+    "status": "passed",
+    "source": "https://raw.githubusercontent.com/bioc/pasilla/3c91e8df8add3549129e46b7a7a078fda4e2755a/inst/extdata/",
+    "source_sha256": "ea0dafbfcc600559644cfe7dd5cc8de809d631eb64ba3089aaa25c2fa0954dad",
+    "sample_annotation_sha256": "1844f871ca5d750f41685c73b87bd7dda291ec0d52304c1afb46a17ae88db745",
+    "subset_sha256": "e62e119ab79c4ba1ea6e3126a4ab4fac73eaa2658749df1b7f83f20d78a3e6fd",
+    "shape": [
+      4,
+      300
+    ],
+    "selection": "paired-end samples only; first 300 genes with >=10 counts in >=2 samples",
+    "limitations": "Small gene subset; independent experimental cultures stored in donor_id as biological replicate identifiers, not human donors"
+  },
+  "scatac": {
+    "status": "failed",
+    "reason": "HTTP Error 403: Forbidden"
+  }
+}

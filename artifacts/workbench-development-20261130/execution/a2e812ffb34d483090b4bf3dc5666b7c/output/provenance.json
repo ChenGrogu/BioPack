@@ -1,0 +1,327 @@
+{
+  "source": {
+    "source_ids": [
+      "sma_paper",
+      "edger_paper_exact",
+      "official_count_model_guide",
+      "public_input_metadata_dictionary",
+      "measured_environment",
+      "official_source_receipt"
+    ],
+    "snapshots": [
+      {
+        "source_id": "sma_paper",
+        "original": "D:/BioPack/paper-knowledge-20261124/papers/wet_dry.pdf",
+        "commit": null,
+        "snapshot_sha256": "360b0d80e109a97a2f3972ae3d51b0c9f2f2b8d472f3dc974e097e979ba7b8f9"
+      },
+      {
+        "source_id": "edger_paper_exact",
+        "original": "https://git.bioconductor.org/packages/edgeR",
+        "commit": "3b722704f90ee983e89449f3ca9eac6cb9cb2561",
+        "snapshot_sha256": "a78a8fca6388ddbc5852e8df516c2662277b388a61b5f395d5dca9ea1d638951"
+      },
+      {
+        "source_id": "measured_environment",
+        "original": "E:\\paper2container\\artifacts\\gpb-capability-execution-20261130\\recent-paper-selection-05\\environment-evidence.json",
+        "commit": null,
+        "snapshot_sha256": "c30434cf5df49bdf308e61ff07ab37d6b689eac3ebd71d97f6579d9e5baa9719"
+      },
+      {
+        "source_id": "official_source_receipt",
+        "original": "D:\\BioPack\\gpb-capability-study-20261130\\recent-edger-source-04\\receipt.json",
+        "commit": null,
+        "snapshot_sha256": "b3bdac7003988c3387743b9fd7670569748ac32c03d15178fd63933329b0cd0f"
+      },
+      {
+        "source_id": "official_count_model_guide",
+        "original": "E:\\paper2container\\artifacts\\gpb-capability-execution-20261130\\recent-paper-selection-05\\official-guide-evidence.md",
+        "commit": null,
+        "snapshot_sha256": "3fea64a1eb7f535b35a75e1bfc2174f1f5818a3578e8678a013c8421a9040d83"
+      },
+      {
+        "source_id": "public_input_metadata_dictionary",
+        "original": "E:\\paper2container\\artifacts\\gpb-capability-execution-20261130\\recent-public-metadata-01\\data-dictionary.json",
+        "commit": null,
+        "snapshot_sha256": "7633ce018df067cc955851fc4cc7575413bdb186aec2b5004b4fe403e1f1f6af"
+      }
+    ]
+  },
+  "entrypoint": "edgeR::DGEList -> edgeR::cpm -> gene/sample subsetting -> edgeR::calcNormFactors -> stats::model.matrix -> edgeR::estimateDisp -> edgeR::glmFit -> edgeR::glmLRT -> edgeR::topTags",
+  "adapter": "generated_adapter:run",
+  "adapter_sha256": "b9cf7aa6556518bbb2740e09b33ec2a92ab6cb742ec37e2344c391c164af98e9",
+  "request_sha256": "71ea5e3204e65f508219445ea74a789228635d982720c7db9d39bee2c5525187",
+  "parameters": {
+    "block_column": "cell_line",
+    "condition_column": "treatment",
+    "reference": "Scramble",
+    "target": "R6-Mo",
+    "cpm_threshold": 0.05,
+    "low_sample_count": 6,
+    "filter_scope": "all_input_samples",
+    "filter_rule": "exclude_if_low_in_at_least"
+  },
+  "runtime": "singularity",
+  "runtime_evidence": null,
+  "requested_resources": {
+    "seed": 0,
+    "cpus": 1,
+    "memory_mb": 4096,
+    "timeout_seconds": 1800,
+    "network": false
+  },
+  "enforced_resources": {
+    "cpus": 1,
+    "memory_mb": 4096,
+    "network": false,
+    "rootfs": "read_only",
+    "uid": 65532
+  },
+  "image": "9c81a32bf7c425eefba18be97fb0b464d409cfac492727a59eec57003ca3643c",
+  "assets": [],
+  "inputs": {
+    "matrix": {
+      "sha256": "c9514a849a5e0cf91aae9e34c21da40c41e0fadaed73ba6afc3d30a8db01f63d",
+      "semantic_type": "bulk_rna_observed_counts"
+    }
+  },
+  "preprocessing": [
+    {
+      "operation": "select_declared_layer",
+      "layer": "counts",
+      "selection": "trusted validator selected matrix"
+    },
+    {
+      "operation": "transpose",
+      "from": "observations_by_features",
+      "to": "genes_by_libraries",
+      "identity_order_preserved": true
+    },
+    {
+      "operation": "representation",
+      "source_dtype": "int64",
+      "transport_dtype": "<i4",
+      "r_storage": "integer",
+      "source_sparse": true,
+      "densification": "bounded per-sample transport and native dense matrix",
+      "values": "unchanged; integer storage retained as R integer, floating storage represented as R double",
+      "workspace_estimate_bytes": 540584128
+    },
+    {
+      "operation": "original_method_preprocessing",
+      "filter_scope": "all_input_samples",
+      "filter_rule": "exclude_if_low_in_at_least",
+      "normalization": "edgeR calcNormFactors TMM after filtering and sample selection"
+    },
+    {
+      "operation": "output_completion",
+      "identity": "all original features in order",
+      "filtered": "false and blank numeric fields"
+    },
+    {
+      "operation": "numerical_serialization",
+      "field": "likelihood_ratio",
+      "interval": "[-1e-8,0)",
+      "emitted": 0,
+      "native_statistics_preserved": true
+    }
+  ],
+  "dependencies": {
+    "numpy": "2.2.6",
+    "scipy": "1.15.3",
+    "anndata": "0.11.4",
+    "scanpy": "1.11.2",
+    "scikit-learn": "1.6.1",
+    "pydeseq2": "0.5.2"
+  },
+  "human_interventions": [],
+  "cache": {
+    "used": false
+  },
+  "cost": null,
+  "peak_memory_bytes": null,
+  "contract_plan_sha256": "c0046b96b416d5fd3c3e3f12d778bd0f5aee0e7db9a804a6ae020bfeacf5a8de",
+  "planned_transformations": [
+    {
+      "role": "matrix",
+      "method_argument": "Requested matrix layer -> transpose -> DGEList(counts=counts_gene_by_sample); matrix.obs -> selected line/condition design; matrix.var_names -> retained original feature identities",
+      "semantics": [
+        {
+          "field": "modality",
+          "accepted_values": [
+            "rna"
+          ],
+          "evidence": [
+            {
+              "source_id": "official_count_model_guide",
+              "file": "document.txt",
+              "quote": "The starting point for an RNA-Seq experiment is a set ofn RNA samples, typically associated\nwith a variety of treatment conditions.",
+              "supports": "RNA application of the general count method."
+            }
+          ]
+        },
+        {
+          "field": "scale",
+          "accepted_values": [
+            "raw_counts"
+          ],
+          "evidence": [
+            {
+              "source_id": "edger_paper_exact",
+              "file": "man/glmfit.Rd",
+              "quote": "\\item{y}{an object that contains the raw counts for each library (the measure of expression level);",
+              "supports": "Raw-count input rather than normalized expression."
+            }
+          ]
+        },
+        {
+          "field": "observation_unit",
+          "accepted_values": [
+            "biological_sample"
+          ],
+          "evidence": [
+            {
+              "source_id": "public_input_metadata_dictionary",
+              "file": "document.txt",
+              "quote": "\"role\": \"unique organoid-culture observation identity; duplicates not allowed\"",
+              "supports": "The selected biological sample is a culture observation."
+            },
+            {
+              "source_id": "public_input_metadata_dictionary",
+              "file": "document.txt",
+              "quote": "\"role\": \"preserved line grouping, copied from cell_line; not a claim that cultures are independent donors\"",
+              "supports": "Repeated donor identifiers must not become independent donor replication."
+            }
+          ]
+        },
+        {
+          "field": "unit",
+          "accepted_values": [
+            "read",
+            "fragment"
+          ],
+          "evidence": [
+            {
+              "source_id": "sma_paper",
+              "file": "paper.pdf",
+              "quote": "raw reads were mapped to the human hg38\ngenome and counted using STAR v2.7.10a",
+              "supports": "Selected paper data are read counts."
+            },
+            {
+              "source_id": "official_count_model_guide",
+              "file": "document.txt",
+              "quote": "RNA-Seq profiles are formed fromn RNA samples. Let πgi be the fraction of all cDNA\nfragments in theith sample that originate from geneg.",
+              "supports": "Fragment-level sampling-model basis for homogeneous observed fragment counts; this does not establish a read-to-fragment conversion."
+            }
+          ]
+        },
+        {
+          "field": "normalization",
+          "accepted_values": [
+            "none"
+          ],
+          "evidence": [
+            {
+              "source_id": "edger_paper_exact",
+              "file": "man/glmfit.Rd",
+              "quote": "\\code{counts} (table of unadjusted counts)",
+              "supports": "Unadjusted input counts; TMM is performed inside the workflow."
+            }
+          ]
+        }
+      ],
+      "transformations": [
+        {
+          "operation": "select_declared_layer",
+          "reason": "Use the request-selected raw-count layer; the example stored layer is not a hardcoded requirement.",
+          "evidence": [
+            {
+              "source_id": "public_input_metadata_dictionary",
+              "file": "document.txt",
+              "quote": "\"stored_layer\": \"counts\"",
+              "supports": "Example declares its count layer explicitly."
+            }
+          ]
+        },
+        {
+          "operation": "transpose",
+          "reason": "Convert observations-by-features storage into genes-by-libraries for native edgeR while preserving exact axis identities and count values.",
+          "evidence": [
+            {
+              "source_id": "public_input_metadata_dictionary",
+              "file": "document.txt",
+              "quote": "\"axis\": \"observations_by_features\",\n    \"observation_identity\": \"obs_names\",\n    \"feature_identity\": \"var_names\"",
+              "supports": "Public input orientation and axis identities."
+            },
+            {
+              "source_id": "edger_paper_exact",
+              "file": "man/glmfit.Rd",
+              "quote": "\\item{lib.size}{numeric vector of length \\code{ncol(y)} giving library sizes.",
+              "supports": "Native libraries occupy columns."
+            }
+          ]
+        },
+        {
+          "operation": "identity",
+          "reason": "Preserve raw values, declared count units, original feature order and culture identities; no inferred pairing or generated labels.",
+          "evidence": [
+            {
+              "source_id": "public_input_metadata_dictionary",
+              "file": "document.txt",
+              "quote": "\"validation_meaning\": \"Within-line replication counts unique observation IDs in each selected condition. Do not count distinct biological_unit category values as biological replicates. Preserve donor/line blocks and reject confounding. No fixed sample/gene dimensions.\"",
+              "supports": "Identity and replication semantics."
+            }
+          ]
+        },
+        {
+          "operation": "original_method_preprocessing",
+          "reason": "Use native cpm for the declared filter and calcNormFactors(method='TMM') for effective library sizes. The all-input filter scope and TMM choice are explicit request settings.",
+          "evidence": [
+            {
+              "source_id": "edger_paper_exact",
+              "file": "man/cpm.Rd",
+              "quote": "\\method{cpm}{DGEList}(y, normalized.lib.sizes = TRUE,\n       log = FALSE, prior.count = 2, \\dots)",
+              "supports": "Original non-log CPM API."
+            },
+            {
+              "source_id": "edger_paper_exact",
+              "file": "man/calcNormFactors.Rd",
+              "quote": "\\method{calcNormFactors}{DGEList}(object,\n                method = c(\"TMM\",\"TMMwsp\",\"RLE\",\"upperquartile\",\"none\"),",
+              "supports": "Original TMM normalization API."
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "mapping_evidence_level": "model_interpretation_with_literal_source_grounding",
+  "adapter_auxiliary_sha256": {},
+  "elapsed_seconds": 9.709247417005827,
+  "original_runtime_reports": {
+    "result.json": {
+      "status": "preserved",
+      "path": "runtime-evidence-ee4f79c868dc401186a2d7994da21ecc/result.json",
+      "sha256": "9eb5712adf078794dd26c66c2b6bf0cc160efa87d16a0143be75779d23fb6c45",
+      "size_bytes": 628
+    },
+    "provenance.json": {
+      "status": "preserved",
+      "path": "runtime-evidence-ee4f79c868dc401186a2d7994da21ecc/provenance.json",
+      "sha256": "e0628bcbe93c8f40b3362477fdb3e84b4ba8fd3075fcac29d62f285f2a27edb0",
+      "size_bytes": 11775
+    },
+    "runtime.log": {
+      "path": "runtime-evidence-ee4f79c868dc401186a2d7994da21ecc/runtime.log",
+      "sha256": "6966e506991504f8a8299179662c3e1768f20019a0fb5c07e37c0da6b94a9a15"
+    }
+  },
+  "runtime_version": "singularity-ce version 4.6.0-noble",
+  "runtime_elapsed_seconds": 26.202999999994063,
+  "runtime_process_returncode": 0,
+  "runtime_scope": "native_sif_inside_nonroot_docker_helper",
+  "runtime_backend": {
+    "wsl_distribution": "BioPack-Annotation-20261125"
+  },
+  "runtime_helper_image_id": "sha256:b6cfd29a50841ab4d0cf93cf1e1aede560a07262ebdb1ae0c333e25aaa967ae1",
+  "isolation_note": "Outer Docker enforces network/cgroups; nested unprivileged user namespace uses seccomp=unconfined and unsquash, no FUSE or privileged mode"
+}

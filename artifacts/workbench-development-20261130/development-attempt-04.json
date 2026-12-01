@@ -1,0 +1,5 @@
+{
+  "reason": "Activate independently installed final wheel; preserve existing state and terminal jobs",
+  "state": "D:/BioPack/workbench-development-20261130/attempt-02/state",
+  "wheel": "D:/BioPack/workbench-development-20261130/wheel-02/dist/biopack_rna_atac-0.8.5.dev1-py3-none-any.whl"
+}

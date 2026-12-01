@@ -3,10 +3,11 @@
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>BioPack · 方法封装工作台</title><link rel="icon" href="/mark.svg" type="image/svg+xml"><link rel="stylesheet" href="/style.css"><script src="/app.js" defer></script><script src="/jobs.js" defer></script><script src="/library.js" defer></script><script src="/data.js" defer></script><script src="/advisor.js" defer></script><link rel="stylesheet" href="/advisor.css"></head>
 <body>
 <aside class="sidebar">
-  <a class="brand" href="#new" aria-label="BioPack 首页"><img src="/mark.svg" width="34" height="34" alt=""><strong>BioPack<span>METHODS, MADE RUNNABLE</span></strong></a>
+  <a class="brand" href="#new" aria-label="BioPack 首页"><img class="brand-logo" src="/biopack-logo.svg" width="190" height="66" alt="BioPack"></a>
   <div class="workspace"><span class="live-dot"></span> 本地研究工作区 <small>LOCAL</small></div>
+  <a class="nav" href="/workbench.html">研究项目工作台 →</a>
   <nav aria-label="主导航"><button class="nav active" data-view="new"><span>＋</span>封装新方法<small>01</small></button><button class="nav" data-view="jobs"><span>↗</span>任务与记录<small id="job-count">0</small></button><button class="nav" data-view="library"><span>▦</span>镜像库<small>02</small></button><button class="nav" data-view="advisor"><span>◇</span>方法顾问</button><button class="nav" data-view="data"><span>◫</span>我的数据</button><button class="nav" data-view="catalog"><span>≡</span>接口目录<small>03</small></button><button class="nav" data-view="model"><span>⚙</span>大模型 API</button><button class="nav" data-view="connect"><span>⌘</span>编辑器接入</button></nav>
-  <button type="button" class="model-shortcut" data-view="model"><small>AGENT MODEL</small><strong id="active-model-label">读取模型配置…</strong><span>配置模型 API →</span></button><div class="sidebar-bottom"><div class="environment-label">执行环境</div><div id="docker-health">正在检查 Docker…</div><p>Linux · CPU · 离线运行</p><div class="scope">scRNA / scATAC / RNA+ATAC<br>bulk RNA / bulk ATAC / 空间组</div><span class="version">BIOPACK CONSOLE / 0.8.1</span></div>
+  <button type="button" class="model-shortcut" data-view="model"><small>AGENT MODEL</small><strong id="active-model-label">读取模型配置…</strong><span>配置模型 API →</span></button><div class="sidebar-bottom"><div class="environment-label">执行环境</div><div id="docker-health">正在检查 Docker…</div><p>Linux · CPU · 离线运行</p><div class="scope">scRNA / scATAC / RNA+ATAC<br>bulk RNA / bulk ATAC / 空间组</div><span class="version" id="console-version">BIOPACK CONSOLE</span></div>
 </aside>
 <main>
  <header class="topbar"><span id="breadcrumb">工作区 / 封装新方法</span><div><span class="live-dot"></span><span id="connection-status">正在连接</span></div></header>

@@ -1,0 +1,18 @@
+{
+  "call_id": "085b2dce7c63445fa96008daadc566ae",
+  "mode": "workbench_plan",
+  "project_id": "2290b2750cd14b56be7384a35ff42bc0",
+  "session_id": "cd43a1e0d373457483e29f2d1ec938f0",
+  "controller_revision": "4f4afbe5c0d63a08a516363d3b5b8284e6ccb3b43f9b65b5cb3bc2355d111ae7",
+  "previous_job_id": null,
+  "record_references": {
+    "message": "请用中文简短总结本项目已经记录的数据、方法版本和验证结果。引用记录编号与版本。区分用户材料、实际执行事实与推断。不要再次提交分析，也不要建议任何新工具调用。",
+    "refs": []
+  },
+  "model_settings_revision": "launch-config",
+  "selected_model": {
+    "provider": "codex",
+    "model": "gpt-6-astra",
+    "base_url": null
+  }
+}

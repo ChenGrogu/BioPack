@@ -63,6 +63,13 @@ class Store:
             else:
                 db.execute('UPDATE jobs SET status=?, updated=?, summary=? WHERE id=?', (status, time.time(), json.dumps(summary), key))
 
+    def transition(self, key, expected, status, summary=None):
+        """Compare-and-set prevents a cancelled preparation from re-entering the queue."""
+        with self.connect() as db:
+            cursor = db.execute('UPDATE jobs SET status=?,updated=?,summary=? WHERE id=? AND status=?',
+                                (status,time.time(),json.dumps(summary or {}),key,expected))
+            return cursor.rowcount == 1
+
     def upload(self, key):
         with self.connect() as db:
             row = db.execute('SELECT * FROM uploads WHERE id=?', (key,)).fetchone()

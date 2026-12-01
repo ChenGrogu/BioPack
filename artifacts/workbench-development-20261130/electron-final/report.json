@@ -1,0 +1,18 @@
+{
+  "started": "2026-11-30T13:00:43.894Z",
+  "scope": "Desktop development, not a GPB benchmark",
+  "project_records_restored": 4,
+  "webPreferences": {
+    "nodeIntegration": false,
+    "contextIsolation": true,
+    "sandbox": true,
+    "webSecurity": true
+  },
+  "rendererNode": "undefined",
+  "tokenInURL": false,
+  "electron": "45.5.0",
+  "reconnect_same_jobs": true,
+  "backend_alive_after_close": true,
+  "status": "passed",
+  "finished": "2026-11-30T13:00:46.899Z"
+}

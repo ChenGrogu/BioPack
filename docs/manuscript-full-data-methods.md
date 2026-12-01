@@ -1,6 +1,6 @@
 # Methods for the complete-data study
 
-Working manuscript text, updated 28 November 2026. This document describes the executed data preparation and the prospectively specified remaining evaluation. A queued experiment is not a result. Final counts must be obtained from the frozen reports after completion; human controls and independent label review remain pending.
+Working manuscript text, updated 28 November 2026. This document describes the executed data preparation and the prospectively specified remaining evaluation. A queued experiment is not a result. Final counts must be obtained from the frozen reports after completion; independent label review remains pending; the human packaging arm was cancelled before operator measurements on 29 November 2026.
 
 ## Software and analysis components
 
@@ -48,7 +48,7 @@ The prospective whole-attempt budget is 21,600 seconds, with at most 12 model ca
 
 Final native feasibility is a prerequisite for a fidelity-judged trial. The feasibility policy was recorded while the final pycisTopic native attempt was still running and before any formal generation. If a family fails this prerequisite, its three planned rows remain `blocked_prerequisite`; no replacement family, smaller hidden input, different algorithm or fabricated reference is introduced. Results must show all four candidates and 12 planned rows alongside the number of attempts actually launched. Success among eligible attempts and delivery yield over all planned rows have different denominators.
 
-Human controls are retained for real operators arranged by the project owner. They receive public sources, the same interface, two byte-identical requests, the environment inventory and resource policy, without other conditions' adapters or reference answers. The main human condition excludes code-generating language models; actual assisted work is recorded separately. A timestamped activity journal separates active work, machine waiting, breaks and uncollected intervals. Developer preparation and automatic runtime are not substituted for human measurements.
+Manual preparation is discussed qualitatively; operator time and efficiency are not measured study endpoints. Independent original-method comparisons, source-label review and recorded developer interventions are evaluated separately. The scope amendment and archived preparation materials are documented in `formal-protocol-amendments.md`.
 
 ## Data checks, reuse and descriptive evaluation
 
@@ -58,7 +58,7 @@ For interchangeability, request files and inputs are byte-identical across metho
 
 Annotation macro-F1 is calculated over source-labelled query cells, retaining unassigned cells in that denominator. Assignment coverage and the number of queries without usable source labels are reported separately. Published annotations are not treated as complete biological truth. ATAC seed comparisons use normalized Gram distances for seeds 17, 29 and 43 and describe within-method stochastic sensitivity, not accuracy. Shared studies, donor additions, region views, runtime repeats and seeds are not counted as independent cohorts. The small method-family set is reported through complete cases and explicit denominators rather than broad superiority claims or cell-level significance tests.
 
-Host interruptions, storage failures, unsuccessful builds and attempted recoveries remain in the evidence ledger. A verified input copy may be released after the original and copy pass full checksums and no active container mounts it; logs, requests, outputs and originals are retained. Such recovery work is not controlled speed evidence. Monetary costs, continuous peak resource use and human times remain missing unless actually measured.
+Host interruptions, storage failures, unsuccessful builds and attempted recoveries remain in the evidence ledger. A verified input copy may be released after the original and copy pass full checksums and no active container mounts it; logs, requests, outputs and originals are retained. Such recovery work is not controlled speed evidence. Monetary costs and continuous peak resource use remain missing unless actually measured. Human effort and time savings are not measured endpoints.
 
 During the first formal limma–voom Full trial, six container launches failed because a stale WSL mount of the reconnected data drive returned `No such device`. Three image builds succeeded, but no scientific execution occurred; subsequent model repair calls exceeded the frozen input-token budget. The trial remains failed. The data drive was manually remounted after confirming that no container was running, and a separate offline read/write checksum probe passed. This host intervention occurred during generation for the following MACS3 generic trial. It did not alter generated code, the frozen evaluator or the budget, and must be reported separately from adapter-level automation.
 

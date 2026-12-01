@@ -1,0 +1,6 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "biopack",
+  "version": "0.3.0",
+  "description": "Package RNA/ATAC methods from PDF and GitHub sources through the local BioPack service, with common contracts and evidence-backed container delivery."
+}

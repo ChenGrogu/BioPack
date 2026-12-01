@@ -54,7 +54,7 @@ def serve(argv=None):
     connection.chmod(0o600)
     print('BioPack local console: ' + url, flush=True)
     print('Connection file (contains a private token): ' + str(connection), flush=True)
-    server = uvicorn.Server(uvicorn.Config(app, host='127.0.0.1', port=args.port, log_level='warning', access_log=False))
+    server = uvicorn.Server(uvicorn.Config(app, host='127.0.0.1', port=args.port, log_level='warning', access_log=False, lifespan='on'))
     if args.open:
         def open_when_ready():
             deadline = time.monotonic() + 90

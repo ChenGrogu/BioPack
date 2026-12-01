@@ -338,6 +338,11 @@ def _package(manifest,output,goal=None,config_file=None,resume=False):
                     if build['returncode']!=0:
                         build_log=(attempt_folder/'build.log').read_text(encoding='utf-8',errors='replace')[-18000:]
                         result['status']='failed';write_json(state_path,state)
+                        from biopack.packaging.runtime_diagnostics import missing_wsl_context
+                        context_failure=missing_wsl_context(context,build_log)
+                        if context_failure:
+                            write_json(attempt_folder/'runtime-context-diagnostic.json',context_failure)
+                            raise BioPackError('E_RUNTIME_HOST','Build context exists on the controller but WSL could not read it; inspect runtime-context-diagnostic.json and restore the mount before a new attempt. No method-code repair is attempted.')
                         if any(s in build_log.lower() for s in ('no space left on device','input/output error','error reading from server: eof','cannot connect to the docker daemon')):
                             raise BioPackError('E_RUNTIME_HOST','Container host/storage failure; restore runtime before starting a new recorded attempt. See '+str(attempt_folder/'build.log'))
                         feedback={'stage':'build','log':build_log};continue

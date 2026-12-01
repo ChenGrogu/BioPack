@@ -1,0 +1,61 @@
+{
+  "schema_version": "1.0.0",
+  "amendment_id": "publication-scope-20261129-no-human-baseline",
+  "effective_local_date": "2026-11-29",
+  "timezone": "Asia/Shanghai",
+  "status": "adopted_by_user",
+  "change_kind": "posthoc_scope_amendment_not_a_new_experiment",
+  "instruction": "算了，人工这部分不需要了，只描述性的提一下很麻烦就行，不要单独实验了，去掉这块内容",
+  "base_plan": {
+    "path": "evaluation/formal_study_plan_v2.yaml",
+    "sha256": "92010d22b6f6bc2b3f535561fb08b8917ff10aae74fa5abb96e862bc8904e3b0",
+    "unchanged": true
+  },
+  "human_packaging_baseline": {
+    "status": "cancelled_by_user",
+    "required_for_publication": false,
+    "active_planned_cases": 0,
+    "operator_attempts_measured": 0,
+    "historical_planned_cases": 4,
+    "historical_prepared_eligible_cases": 3,
+    "historical_cases": [
+      "scPred",
+      "limma_voom",
+      "MACS3"
+    ],
+    "denominator_policy": "Removed prospectively; no cancelled case relabelled as passed, failed, blocked or an automatic attempt",
+    "archive_policy": "Retain existing packets, locks, failure logs and checksums unchanged; do not issue new human tasks"
+  },
+  "superseded_base_plan_fields": {
+    "onboarding.human_reference_cases": 0,
+    "onboarding.human_reference_status": "cancelled_by_user",
+    "onboarding.human_consent_record": "Superseded by current user cancellation on 2026-11-29",
+    "arena_lifecycle.paired_incremental_comparison_arms": [
+      "full",
+      "generic_agent"
+    ],
+    "runtime_validation.baseline_ablation_expert_and_reference_runs_accounted_separately": "Expert arm cancelled; automated baseline, ablation and original-method reference runs remain separate"
+  },
+  "removed_publication_endpoints": [
+    "human_packaging_success_rate",
+    "human_active_minutes",
+    "human_waiting_minutes",
+    "speedup_vs_human_expert",
+    "human_incremental_arena_effort"
+  ],
+  "retained": [
+    "automatic_full_generic_and_ablation_comparisons",
+    "independent_original_method_fidelity",
+    "real_data_offline_runtime_checks",
+    "same_request_interchangeability",
+    "version_environment_reuse",
+    "developer_intervention_and_failure_disclosure",
+    "independent_source_label_review"
+  ],
+  "writing_policy": {
+    "manual_setup": "qualitative_description_only",
+    "unmeasured_time_saving_claims": false,
+    "human_experiment_simulation_allowed": false
+  },
+  "evidence_policy": "Frozen automatic denominators, scientific validators, references, source selection and recorded outcomes remain unchanged"
+}

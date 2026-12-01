@@ -111,6 +111,56 @@ def artifact_download(owner: str, filename: str) -> dict:
     return result
 
 
+@server.tool(annotations=READ)
+def research_projects() -> list[dict]:
+    """List persistent research projects. Legacy global jobs remain available separately."""
+    return Client().call('GET','/projects')
+
+
+@server.tool(annotations=WRITE)
+def create_research_project(title: str) -> dict:
+    """Create a project and its first persistent session; call once for a new project."""
+    client=Client();project=client.call('POST','/projects',{'title':title})
+    session=client.call('POST',f"/projects/{project['id']}/sessions",{'title':'研究任务'})
+    return {'project':project,'session':session}
+
+
+@server.tool(annotations=READ)
+def research_context(project_id: str, session_id: str) -> dict:
+    """Resume by project/session IDs. Read immutable record versions and existing calls; never resubmit on reconnect."""
+    return Client().call('GET',f'/projects/{project_id}/sessions/{session_id}/context')
+
+
+@server.tool(annotations=READ)
+def research_tool_catalog() -> list[dict]:
+    """Get explicit tool schemas for sources, methods, inputs, packaging, execution, cancellation and export."""
+    return Client().call('GET','/workbench/tools')
+
+
+@server.tool(annotations=WRITE)
+def research_upload(project_id: str, path: str) -> dict:
+    """Upload a user-selected single file into this project's scope; no directory or credential uploads."""
+    return Client().upload(path,project_id=project_id)
+
+
+@server.tool(annotations=WRITE)
+def research_material(project_id: str, material: dict) -> dict:
+    """Add a paper/repository/input/request/requirement record. Required: kind,title; file kinds need a project upload_id, repository needs url and revision. Optional previous={id,version} appends a version, never overwrites evidence."""
+    return Client().call('POST',f'/projects/{project_id}/materials',material)
+
+
+@server.tool(annotations=WRITE)
+def research_tool_call(project_id: str, session_id: str, request_id: str, tool: str, arguments: dict) -> dict:
+    """Invoke one named, schema-checked project tool. Preserve request_id when retrying a lost response; use a new ID only for a deliberate new attempt. Long tools return a durable job ID. Model plans are suggestions only."""
+    return Client().call('POST',f'/projects/{project_id}/calls',{'session_id':session_id,'request_id':request_id,'tool':tool,'arguments':arguments})
+
+
+@server.tool(annotations=READ)
+def research_calls(project_id: str, session_id: str) -> list[dict]:
+    """Read durable calls, task status and actual evidence without submitting new work."""
+    return Client().call('GET',f'/projects/{project_id}/calls',params={'session':session_id})
+
+
 def main():
     server.run(transport='stdio')
 

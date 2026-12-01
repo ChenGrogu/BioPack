@@ -1,0 +1,138 @@
+"""One bounded source-to-delivery attempt for the selected scGPT workflow.
+
+Uses rc6 controller with declared source retrieval and install-site fixes; independent reference code is hidden from the model.
+"""
+from datetime import datetime,timezone
+from pathlib import Path
+import argparse
+import json
+import os
+import shutil
+import subprocess
+import sys
+import time
+import uuid
+
+ROOT=Path(__file__).resolve().parents[1]
+CASE=ROOT/'artifacts/gpb-capability-execution-20261129/scgpt-selection-03'
+CONTROLLER=ROOT/'.development/gpb-0.8.4rc8'
+sys.path.insert(0,str(CONTROLLER));os.environ['BIOPACK_ROOT']=str(CONTROLLER)
+from biopack import process
+from biopack.common import read_json,write_json,sha256,require
+from biopack.study import verify_files
+
+
+def command(argv,log,timeout):
+    start=time.monotonic()
+    with Path(log).open('wb') as f:r=process.run(argv,stdout=f,stderr=subprocess.STDOUT,timeout=timeout)
+    return dict(returncode=r.returncode,elapsed_seconds=time.monotonic()-start,log=str(log),log_sha256=sha256(log))
+
+
+from evaluation.gpb_capability_scgpt_compare import compare
+
+
+def worker(out):
+    import yaml
+    lock=read_json(CASE/'lock.json');verify_files(lock['files'])
+    os.environ['BIOPACK_JOB_ROOT']=str(out/'runtime-jobs')
+    os.environ['BIOPACK_BUNDLE_REGISTRY']=str(out/'empty-bundles.json')
+    os.environ['BIOPACK_ENVIRONMENT_REGISTRY']=str(out/'empty-environments.json')
+    write_json(out/'empty-bundles.json',{'tools':[]});write_json(out/'empty-environments.json',{'images':[]})
+    report=dict(status='running',family='scGPT',version='0.2.4',lock_sha256=sha256(CASE/'lock.json'),
+        started_utc=datetime.now(timezone.utc).isoformat(),runtime_scope='Docker and nonroot offline native SingularityCE helper; direct HPC not_run',
+        selection='development-exposed family from fixed 17-method cohort',phases=[],runs=[],manual_adapter_edits=[],monetary_cost=None)
+    save=lambda:write_json(out/'report.json',report);save();started=time.monotonic()
+    try:
+        base=json.loads(process.check_output(['docker','image','inspect','sha256:c080cf59db52b4b93cedd7900d4f86452146487bb0b39d74f8f9fad871ad8064'],text=True,timeout=45))[0]
+        process.run(['docker','tag',base['Id'],'biopack/capability-core:c080cf59'],check=True,timeout=45)
+        report['base_image_id']=base['Id'];report['base_image_size_bytes']=base['Size'];report['base_preparation']='Existing protocol base; scientific environment is newly isolated and installed during timed packaging';save()
+        from biopack.packaging import controller
+        from evaluation.budget_model import ExperimentModel
+        controller.Model=ExperimentModel  # Frozen evaluation budget wrapper, no core code modification.
+        original_run=controller.run
+        def timed_run(*args,**kwargs):
+            tick=time.monotonic();row=dict(stage='docker_analysis',request=str(args[1]),output=str(args[2]),status='running')
+            try:
+                receipt=original_run(*args,**kwargs);row['status']=receipt['status'];return receipt
+            except Exception as exc:
+                row.update(status='failed',error=str(exc));raise
+            finally:
+                row['elapsed_seconds']=time.monotonic()-tick;report['runs'].append(row);save()
+        controller.run=timed_run
+        packaging_started=time.monotonic();report['source_submitted_utc']=datetime.now(timezone.utc).isoformat();save()
+        result=controller.package(CASE/'sources.yaml',out/'package',config_file=CASE/'config.yaml')
+        report['phases'].append(dict(stage='agent_packaging_through_docker_and_export',elapsed_seconds=time.monotonic()-packaging_started))
+        report['package_status']=result.get('status');save()
+        bundles=list((out/'package/methods').glob('*/bundle.json'))
+        require(len(bundles)==1,'E_DELIVERY','Expected one complete mainstream workflow bundle')
+        bp=bundles[0];bundle=read_json(bp);method=bp.parent
+        require(bundle['validation']['docker']=='passed' and bundle['artifacts']['sif']['status']=='passed','E_DELIVERY','Docker/SIF not delivered')
+        for path in lock['requests']:require(sha256(path)==lock['files'][path],'E_FROZEN','Request changed')
+        from biopack.interfaces.registry import interface_scope
+        from biopack.execution import run
+        helper=read_json(CASE/'runtime-helper.json')['image_id']
+        state=read_json(out/'package/state.json');cap=state['capabilities'][bundle['tool']['tool_id']]
+        attempt=next(r for r in reversed(cap['attempts']) if r.get('status')=='passed')
+        with interface_scope(read_json(CASE/'interfaces.json')):
+            for i,request in enumerate(lock['requests']):
+                ref=out/f'original-{i}';ref.mkdir();input_dir=Path(request).parent
+                argv=['docker','run','--rm','--gpus','all','--network','none','--read-only','--user','65532:65532','--cap-drop','ALL',
+                    '--security-opt','no-new-privileges','--cpus','4','--memory','12g','--memory-swap','12g','--tmpfs','/tmp:rw,size=4096m',
+                    '--label','biopack.console.job='+os.environ['BIOPACK_CONSOLE_JOB_ID'],
+                    '--mount',f'type=bind,source={input_dir},target=/inputs,readonly',
+                    '--mount',f'type=bind,source={ROOT / "evaluation/gpb_capability_scgpt_reference.py"},target=/reference.py,readonly',
+                    '--mount',f'type=bind,source={ref},target=/outputs',
+                    '--mount',f'type=bind,source={method / "assets"},target=/assets,readonly',
+                    '-e','HOME=/tmp','-e','NUMBA_CACHE_DIR=/tmp/numba','-e','MPLCONFIGDIR=/tmp/matplotlib',
+                    '--entrypoint','/opt/biopack-env/bin/python',bundle['image_id'],'/reference.py','--request','/inputs/request.json','--output','/outputs','--assets','/assets']
+                native=command(argv,out/f'original-{i}.log',7200);report['runs'].append(dict(stage='original_method',dataset=i,**native));save()
+                require(native['returncode']==0,'E_REFERENCE','Native reference failed; retain generated output and original failure')
+                docker=out/'package'/attempt['tests'][i]['output']
+                comparison=compare(docker,ref,request,method/'assets');write_json(out/f'docker-{i}.comparison.json',comparison)
+                report['runs'].append(dict(stage='docker_fidelity',dataset=i,**comparison));save()
+                target=out/f'singularity-{i}';t=time.monotonic()
+                sif=run(bundle['tool']['tool_id'],request,target,'singularity',image=str(method/'image.sif'),tool_record=bundle['tool'],asset_root=method/'assets',runtime_helper=helper)
+                report['runs'].append(dict(stage='singularity_helper',dataset=i,status=sif['status'],elapsed_seconds=time.monotonic()-t,output=str(target)));save()
+                require(sif['status']=='passed','E_ANALYSIS','SIF analysis failed')
+                comparison=compare(target,ref,request,method/'assets');write_json(out/f'singularity-{i}.comparison.json',comparison)
+                report['runs'].append(dict(stage='singularity_fidelity',dataset=i,**comparison));save()
+        verify_files(lock['files'])
+        report.update(status='passed_complete_workflow',bundle=str(bp),bundle_sha256=sha256(bp),
+            source_to_validated_delivery_seconds=time.monotonic()-packaging_started)
+    except Exception as exc:
+        report.update(status='failed',code=getattr(exc,'code','E_EXPERIMENT'),error=str(exc))
+    finally:
+        report.update(ended_utc=datetime.now(timezone.utc).isoformat(),total_elapsed_seconds=time.monotonic()-started)
+        usage=out/'package/model/usage.json'
+        if usage.exists():report['model_usage']=dict(path=str(usage),sha256=sha256(usage))
+        save()
+    print(report['status'],report.get('error',''),flush=True)
+    return report
+
+
+def main():
+    parser=argparse.ArgumentParser();parser.add_argument('--worker',action='store_true');parser.add_argument('--output',required=True);args=parser.parse_args()
+    out=Path(args.output).resolve()
+    if args.worker:worker(out);return
+    verify_files(read_json(CASE/'lock.json')['files'])
+    require(not out.exists(),'E_OUTPUT_EXISTS','Do not overwrite an attempt');out.mkdir(parents=True)
+    require(shutil.disk_usage('E:/').free>12*1024**3,'E_HOST_STORAGE','Reserve 12 GiB before attempt')
+    require(not process.check_output(['docker','ps','-q'],text=True,timeout=45).strip(),'E_ACTIVE_JOB','Another analysis is active')
+    tag='capability-'+uuid.uuid4().hex;record=dict(status='running',label=tag,max_wall_seconds=28800,lock_sha256=sha256(CASE/'lock.json'),worker_sha256=sha256(__file__))
+    write_json(out/'supervisor.json',record)
+    with process.runtime_session(),(out/'stdout.log').open('wb') as log,(out/'stderr.log').open('wb') as err:
+        child=subprocess.Popen([sys.executable,'-X','utf8',str(Path(__file__).resolve()),'--worker','--output',str(out)],stdout=log,stderr=err,cwd=ROOT,
+            env={**os.environ,'BIOPACK_CONSOLE_JOB_ID':tag},creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0))
+        try:
+            child.wait(timeout=28800);record.update(status='worker_finished',returncode=child.returncode)
+        except (subprocess.TimeoutExpired,KeyboardInterrupt):
+            subprocess.run(['taskkill','/PID',str(child.pid),'/T','/F'],capture_output=True)
+            record['status']='interrupted_or_timeout'
+        finally:
+            ids=process.check_output(['docker','ps','-q','--filter','label=biopack.console.job='+tag],text=True,timeout=45).split()
+            for cid in ids:process.run(['docker','rm','--force',cid],check=True,timeout=45)
+            record['owned_containers_cleaned']=ids;write_json(out/'supervisor.json',record)
+    print(json.dumps(record),flush=True)
+
+
+if __name__=='__main__':main()

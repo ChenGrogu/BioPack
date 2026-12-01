@@ -5,6 +5,41 @@ import re
 from biopack.common import require,sha256
 
 
+def r_definition_spans(text, names):
+    """Find literal R/S3 definitions without loading R or evaluating source.
+
+    This is bounded source navigation, not an R parser or proof of semantics.
+    Mask ordinary strings/comments so examples in them do not become anchors.
+    An S3 implementation belongs to its named generic (e.g. RunPCA.Seurat).
+    """
+    masked=[];quote=None;escaped=False;comment=False
+    for char in text:
+        if comment:
+            masked.append('\n' if char=='\n' else ' ')
+            if char=='\n':comment=False
+        elif quote:
+            masked.append('\n' if char=='\n' else ' ')
+            if escaped:escaped=False
+            elif char=='\\':escaped=True
+            elif char==quote:quote=None
+        elif char=='#':comment=True;masked.append(' ')
+        elif char in ('"', "'"):quote=char;masked.append(' ')
+        else:masked.append(char)
+    code=''.join(masked)
+    definitions=list(re.finditer(r'^([A-Za-z.][\w.]*)\s*(?:<-|=)\s*function\s*\(',code,re.M))
+    lines=text.splitlines(keepends=True);spans=[]
+    for i,match in enumerate(definitions):
+        name=match.group(1)
+        if name not in names and name.split('.')[0] not in names:continue
+        start=text.count('\n',0,match.start())
+        end=text.count('\n',0,definitions[i+1].start()) if i+1<len(definitions) else len(lines)
+        # Keep neighbouring roxygen explanations with their real line offsets.
+        while start and lines[start-1].lstrip().startswith("#'"):
+            start-=1
+        spans.append((start,end))
+    return spans
+
+
 def excerpts(path,relative,goal,budget):
     text=path.read_text(encoding='utf-8',errors='replace')
     lines=text.splitlines(keepends=True)
@@ -20,6 +55,8 @@ def excerpts(path,relative,goal,budget):
                     anchors.append((first,node.end_lineno))
         except (SyntaxError,ValueError,RecursionError):
             pass  # Non-Python/unsupported syntax remains literal evidence.
+    elif path.suffix.lower()=='.r':
+        anchors=r_definition_spans(text,names)
     anchors=sorted(set(anchors))
     spans=[];remaining=budget
     def take(start,end,cap):

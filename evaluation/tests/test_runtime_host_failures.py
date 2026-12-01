@@ -23,7 +23,8 @@ def test_launch_failure_is_distinguished_from_entrypoint_failure(tmp_path,monkey
     assert 'injected' in (tmp_path/'out/logs/runtime.log').read_text()
 
 
-def test_host_failure_stops_model_repairs_and_subsequent_generation(tmp_path,monkeypatch):
+@pytest.mark.parametrize('failure_stage',['launch','missing_build_context'])
+def test_host_failure_stops_model_repairs_and_subsequent_generation(tmp_path,monkeypatch,failure_stage):
     from biopack.packaging import controller
     from biopack import method_docs
     manifest=tmp_path/'sources.yaml';manifest.write_text('sources: []')
@@ -41,7 +42,9 @@ def test_host_failure_stops_model_repairs_and_subsequent_generation(tmp_path,mon
     monkeypatch.setattr(controller,'check_build_storage',lambda *a:{'status':'passed'})
     monkeypatch.setattr(method_docs,'write_manual',lambda *a:None)
     monkeypatch.setattr(controller.subprocess,'check_output',lambda *a,**k:'[{"Id":"sha256:fixture","Size":1}]')
-    monkeypatch.setattr(controller.subprocess,'run',lambda *a,**k:SimpleNamespace(returncode=0))
+    monkeypatch.setattr(controller.subprocess,'run',lambda *a,**k:SimpleNamespace(returncode=0,stdout='directory metadata',stderr=''))
+    if failure_stage=='missing_build_context':
+        monkeypatch.setattr(controller.subprocess,'wsl_distribution',lambda:'isolated-test-distro')
     from biopack.packaging import execution_context
     monkeypatch.setattr(execution_context,'measured_base',lambda image:None)
     generated=[]
@@ -52,6 +55,10 @@ def test_host_failure_stops_model_repairs_and_subsequent_generation(tmp_path,mon
         path.mkdir(parents=True);(path/'generated_adapter.py').write_text('# fixture; never executed');return {}
     monkeypatch.setattr(controller,'make_context',context)
     def process(command,log,*args):
+        if failure_stage=='missing_build_context' and command[:2]==['docker','build']:
+            path=controller.subprocess.linux_path(str(Path(command[-1]).resolve()))
+            log.write_text('ERROR: failed to build: unable to prepare context: path "'+path+'" not found')
+            return {'returncode':1}
         if log.suffix=='.json':write_json(log,{'status':'passed'})
         else:log.write_text('fixture build')
         return {'returncode':0}

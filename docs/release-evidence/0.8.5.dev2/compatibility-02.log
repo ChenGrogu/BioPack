@@ -1,0 +1,37 @@
+..F.................................                                     [100%]
+================================== FAILURES ===================================
+____ test_old_method_versions_and_organization_are_available_to_workbench _____
+
+tmp_path = WindowsPath('C:/Users/gerra/AppData/Local/Temp/pytest-of-cqy/pytest-272/test_old_method_versions_and_o0')
+
+    def test_old_method_versions_and_organization_are_available_to_workbench(tmp_path):
+        from test_library import bundle
+        old_bundle = bundle(tmp_path, 'old', 'a')
+        new_bundle = bundle(tmp_path, 'new', 'b')
+        register_bundle(old_bundle)
+        register_bundle(new_bundle)
+        hashes = [sha256(old_bundle), sha256(new_bundle)]
+        app = create_app(tmp_path / 'state', token='legacy-compatibility-test', start_worker=False)
+        with TestClient(app, headers=HEADERS) as c:
+            rows = c.get('/api/bundles').json()
+            assert len(rows) == 2
+            old_id = entry_id(read_json(old_bundle))
+            assert c.put(f'/api/bundles/{old_id}/organization', json={
+                'title': 'Previous version', 'collection': 'Preserved', 'tags': ['old'],
+                'archived': False, 'favorite': True,
+            }).status_code == 200
+            p, s = project(c)
+            selected = c.post(f'/api/projects/{p}/calls', json={
+                'session_id': s, 'request_id': 'compatibility-select-01', 'tool': 'method_select',
+                'arguments': {'entry_id': old_id},
+            }).json()
+            assert selected['status'] == 'passed'
+            pinned = selected['result']
+            method = app.state.workbench.method(p, {'id': pinned['id'], 'version': pinned['version']})
+>           assert method['bundle_sha256'] == hashes[0]
+E           TypeError: tuple indices must be integers or slices, not str
+
+evaluation\tests\test_workbench_legacy_compatibility.py:105: TypeError
+=========================== short test summary info ===========================
+FAILED evaluation/tests/test_workbench_legacy_compatibility.py::test_old_method_versions_and_organization_are_available_to_workbench
+1 failed, 35 passed in 19.75s

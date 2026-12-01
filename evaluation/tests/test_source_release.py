@@ -26,7 +26,10 @@ def test_source_archive_preserves_tests_and_excludes_controller_state(tmp_path):
         put(source,name)
     for name in ('docs/CONNECTION.JSON','examples/task.db','examples/task.sqlite3-wal',
                  'research/.ENV.local','integrations/.VENV/private.py','docs/.runtime/secret.json',
-                 'biopack/_resources/copied.json','docs/model-settings.json'):
+                 'biopack/_resources/copied.json','docs/model-settings.json',
+                 'figures/.edge-preview/Default/Network/Cookies','figures/.edge-preview/Default/Network/Trust Tokens',
+                 'figures/preview-session/Local State','figures/preview-session/Default/Login Data',
+                 'figures/test/_plotdeps/private.py','docs/preview-python/pyvenv.cfg','docs/preview-python/Lib/private.py'):
         put(source,name,'PRIVATE_SENTINEL')
     out=tmp_path/'delivery'
     receipt=release.build_release(source,out)
@@ -70,3 +73,11 @@ def test_linked_parent_is_excluded_without_reading_private_content(tmp_path,monk
     original=Path.is_symlink
     monkeypatch.setattr(Path,'is_symlink',lambda p:p==path.parent or original(p))
     assert release.included(path,source) is False
+
+
+def test_development_release_version_is_distinct_and_cannot_escape(tmp_path):
+    source=tmp_path/'source'
+    metadata=put(source,'pyproject.toml','[project]\nversion="0.8.5.dev1"\n')
+    assert release.build_release(source,tmp_path/'dev')['source_archive']=='BioPack-0.8.5.dev1-source.zip'
+    metadata.write_text('[project]\nversion="0.8.5/../../escape"\n',encoding='utf8')
+    with pytest.raises(ValueError):release.build_release(source,tmp_path/'bad')

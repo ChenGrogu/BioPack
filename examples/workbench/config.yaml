@@ -1,0 +1,13 @@
+# Host-only configuration. Do not copy into image build contexts.
+model:
+  provider: codex
+  model: gpt-6-astra
+  codex_transport: https
+  max_calls: 8
+  timeout_seconds: 180
+  max_prompt_chars: 350000
+max_repairs: 2
+build_timeout_seconds: 900
+base_image: biopack/core:0.1.0
+export: true
+sif_builder_image: biopack/sif-builder:1.5.5

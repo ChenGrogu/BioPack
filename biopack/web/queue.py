@@ -103,8 +103,10 @@ class JobQueue:
     def cancel(self, key):
         with self.lock:
             job = self.store.get(key)
-            if job['status'] == 'queued':
-                self.store.update(key, 'cancelled', {'error': {'code': 'E_CANCELLED', 'message': 'Cancelled before execution'}})
+            if job['status'] in ('preparing', 'queued'):
+                summary={'error': {'code': 'E_CANCELLED', 'message': 'Cancelled before execution'}}
+                if not self.store.transition(key, job['status'], 'cancelled', summary):
+                    self.store.transition(key, 'queued', 'cancelled', summary)
             elif job['status'] in ('running', 'cancelling') and key == self.active:
                 self.store.update(key, 'cancelling')
                 self.terminate()

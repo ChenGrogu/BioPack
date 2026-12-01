@@ -1,0 +1,14 @@
+{
+  "status": "passed",
+  "docker_server": "29.1.3",
+  "transport": [
+    "wsl.exe",
+    "--distribution",
+    "BioPack-Annotation-20261125",
+    "--user",
+    "biopack",
+    "--exec",
+    "docker",
+    "version"
+  ]
+}

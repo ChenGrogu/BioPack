@@ -122,3 +122,33 @@ def test_csv_leading_zero_ids_remain_exact(tmp_path):
     p=tmp_path/'ids.csv';p.write_text(',0007,0008\n001,2,3\n002,4,5\n')
     a=_matrix(p)
     assert list(a.obs_names)==['001','002'] and list(a.var_names)==['0007','0008']
+
+
+def test_layer_only_h5ad_inspection_preserves_explicit_counts(library):
+    client,app,root,_=library
+    folder,request=fixtures(root)
+    path=folder/request['inputs']['single_cell']['path']
+    a=ad.read_h5ad(path);a.layers['counts']=a.X.copy();a.X=None
+    a.write_h5ad(path);before=sha256(path);key=upload(client,path)
+    result=client.get('/api/data/inspect/'+key)
+    assert result.status_code==200,result.text
+    report=result.json()
+    assert [layer['name'] for layer in report['layers']]==['counts']
+    assert report['layers'][0]['sparse'] and report['semantics']['scale']=='raw_counts'
+    prepared=client.post('/api/data/prepare',json={'datasets':[{
+        'upload_id':key,'layer':'counts','semantics':report['semantics']
+    }]})
+    assert prepared.status_code==200,prepared.text
+    assert prepared.json()['datasets'][0]['sparse']
+    assert sha256(path)==before
+    # Absence of X never makes an explicitly selected X a valid matrix.
+    rejected=client.post('/api/data/prepare',json={'datasets':[{'upload_id':key}]})
+    assert rejected.status_code==422
+
+
+def test_h5ad_with_no_matrix_is_rejected_by_inspection(library):
+    client,app,root,_=library
+    folder,request=fixtures(root);path=folder/request['inputs']['single_cell']['path']
+    a=ad.read_h5ad(path);a.X=None;a.layers.clear();a.write_h5ad(path)
+    key=upload(client,path);response=client.get('/api/data/inspect/'+key)
+    assert response.status_code==422 and 'No matrix found' in response.text

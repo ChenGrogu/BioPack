@@ -95,7 +95,9 @@ def inspect(store,key):
         return {'name':path.name,'format':path.suffix,'supported':False,'reason':'当前转换器接受 h5ad 或带唯一行列 ID 的 CSV/TSV；其他格式保留原文件，未做转换。'}
     a=_matrix(path);ids(a.obs_names,'observation IDs');ids(a.var_names,'feature IDs')
     layers=[]
-    for layer in ['X',*a.layers.keys()]:
+    available=(['X'] if a.X is not None else [])+list(a.layers.keys())
+    require(available,'E_LAYER','No matrix found in X or layers')
+    for layer in available:
         x,values=_selected(a,layer)
         layers.append({'name':layer,'sparse':sparse.issparse(x),'nonnegative':bool((values>=0).all()),'integer_values':bool(np.equal(values,np.floor(values)).all())})
     return {'name':path.name,'supported':True,'shape':list(a.shape),'format':path.suffix[1:],'layers':layers,'obs_columns':list(a.obs.columns),'var_columns':list(a.var.columns),'obsm':list(a.obsm.keys()),'semantics':{k:str(v) for k,v in a.uns.get('biopack',{}).items() if k in SEMANTICS},'notice':'整数和 h5ad 扩展名均不能证明是原始 counts；请保留已有声明或按数据来源补充。'}

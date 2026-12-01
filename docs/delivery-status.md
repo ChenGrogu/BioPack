@@ -1,5 +1,35 @@
 # Delivery status — 2026-11-27
 
+**2026-12-01，0.8.5.dev5 合并实测：** 保留 rc16 完整功能，增加项目工作台、官方 Logo 与白色主题。1012 项软件检查、独立安装、新旧网页、真实 Docker/SIF 分析、取消、重连、MCP 和 Electron 后台继续执行均通过。原 D 盘 WSL 挂载失败与各次页面测试失败保留，原生产服务未替换；不新增 GPB 自动封装成功率。[检查和限制](release-0.8.5.dev5.md) · [截图](workbench-screenshots-20261201.md)。
+
+**2026-11-30 workbench development:** Current checkout 0.8.5.dev1 adds persistent projects, versioned context, idempotent tools and a thin Electron client. 831 software checks, independent wheel installation, real MCP, desktop reconnect/background survival, and existing edgeR Docker/SIF execution passed. No new source-to-image or original-method-fidelity success is claimed. Production service and frozen GPB candidates remain separate. [Delivery and limitations](workbench-delivery-20261130.md). Earlier checkpoints below are retained.
+
+**2026-11-30 最终交付：** 六类14/14选定工作流、2/2篇论文选定路线已完成；最终镜像文件校验和分层验收通过。隔离工程候选0.8.4rc16通过949项软件检查及独立安装，生产0.8.3未替换。这里是开发后可运行比例，不是全自动成功率；失败记录、HPC/Apptainer未验证和目录draft状态均保留。[完整交付入口](gpb-capability-final-20261130.md)。
+
+**2026-11-30 工程收尾检查点：** 隔离候选0.8.4rc16通过949项软件检查、独立wheel安装和真实方法包的隔离登记检查；无效软件清单被拒绝时，默认方法列表保持不变。源码/wheel及1,274文件校验索引已交付，生产0.8.3未替换。两篇选定论文路线均完成，WNN最后一份SIF输出核验继续；尚不提前记为14/14。见[候选交付](release-0.8.4rc16.md)及[科学记录](capability-completion-20261130.md)。
+
+**2026-11-30 新检查点：** deepTools双完整BAM×Docker/Singularity及原方法比较已完成，当前13/14方法能力。WNN与历史论文交付补验继续，原失败保留。隔离候选0.8.4rc15新增WSL构建目录故障诊断，946项软件检查、独立wheel及实际Docker工程检查通过；生产0.8.3不变。[候选交付](release-0.8.4rc15.md)、[科学记录](capability-completion-20261130.md)。
+
+**2026-11-30 当前能力检查点：** MultiVI两份完整输入SIF补验与便携包已完成；近期论文选定bulk路线通过双输入及独立启动检查。当前完整方法能力为12/14，WNN来源读取修复、deepTools完整BAM与历史论文双输入续验中。旧失败全部保留；12/14不是自动封装成功率，生产网页仍0.8.3。[实际证据与剩余工作](capability-completion-20261130.md)。
+
+**2026-11-30 工程候选与双输入续验：** 0.8.4rc13已通过933项回归、目录和独立安装检查；候选源码1,271个文件逐项校验通过，源码/wheel/安装说明位于 `D:/BioPack/gpb-capability-study-20261130/candidate-source-01/`。生产网页仍0.8.3。旧论文Docker完整流程已通过独立原方法比较，SIF空间失败和近期论文的输入复用/数值边界失败均保留，新尝试正在补验；MultiVI、WNN、deepTools尚待当前终态。不能把候选包当成全部实验已完成。[本轮状态与限制](capability-completion-20261130.md)。
+
+**2026-11-30 剩余能力续验：** Squidpy独立离线启动器在完整Visium输入上通过；候选0.8.4rc10通过895项回归、目录及独立wheel安装检查。MultiVI SIF补验运行中，WNN/deepTools已冻结排队，两篇论文的指定版本环境和真实输入继续补齐。当前已有能力仍为11/14，不是自动成功率；网页0.8.3不变。[本轮证据和收尾路径](capability-completion-20261130.md)。
+
+**2026-11-29 当前能力收尾：** 用户取消单细胞基础模型，恢复六组14方法。Scanpy完整工作流的两份完整公开输入在Docker/SingularityCE及独立原方法比较中通过，当前核对11/14项已有能力（不是自动成功率）。D盘新增便携Scanpy包，独立启动器真实分析及原方法比较已通过；后检查接口加载修复与原失败分别保留。0.8.4rc9为隔离候选：855项全量检查、60项后续受影响检查及独立wheel安装/目录检查通过；生产网页0.8.3未替换。详见[范围、证据和后续顺序](capability-progress-20261129.md)。
+
+**历史执行检查点（2026-11-29，已被上方范围调整取代）：** 当时固定七组17方法及两篇论文案例，正在补齐Scanpy完整常用流程。当前恢复六组14方法，Scanpy结果见上方新记录；旧17方法清单和原尝试保留，不再作为待执行清单。
+
+**2026-11-29 当前范围调整：** 按用户要求取消人工封装对照，不再安排操作者、计时或人工效率比较，也不作为论文验收条件。人工复现的操作负担仅作定性背景；独立原方法比较、开发介入记录和来源标签独立复核不受影响。详见 [范围调整](publication-scope-20261129.md)。下方旧日期记录保留当时状态，不构成新增人工实验待办。
+
+**2026-11-29 当前增量：** glmGamPoi 开发修复、候选 0.8.4rc4 及干净 Linux 人工操作材料见 [本轮交付](gpb-next-stage-20261129.md)。四项真实输入/运行时原方法比较通过，保留两次前置失败；字节相同的历史 bulk arena 请求也通过四项增量分析。不增加全自动成功数。人工封装实验已取消；外部直接 SIF/HPC 和修改后 LLM 重放仍未执行。下方为已有交付记录。
+
+**2026-11-29, source-first follow-up completed:** Four original attempts ended 1 passed / 3 failed; two separately frozen, previously exposed annotation replays ended 1 passed / 1 failed. The accepted original Full PySingleCellNet image has a portable registered bundle, two-input Docker/SingularityCE-helper fidelity evidence, checksum-verified archive restoration and a Linux standalone run using the prior arena's exact request. glmGamPoi's discrepancy was reproduced by changing R integer to double on the fixed Bottomly data; frozen verdicts remain failed. The CPU/thread planning error, prompt asymmetries, diagnostic API failures and delivery failures are retained. No superiority claim, new core release or lifecycle promotion. See [results and delivery](gpb-prospective-20261129.md).
+
+**2026-11-29, second GPB increment:** Isolated 0.8.4rc3 passed 784 regression tests (2 skipped), 69 installed-wheel file checks and archive verification of 1,233 public source files. Three core interfaces include executable examples installed with the wheel. glmGamPoi 1.18.0 completed native offline CPU qualification on two complete standardized real inputs; no generated adapter, standard method package, new SIF or automatic onboarding result is claimed. Production remains 0.8.3, all profiles remain draft, and the original 4/5/3 results are unchanged. See [delivery and next steps](gpb-core-completion-20261129.md).
+
+**2026-11-29 GPB implementation increment:** Isolated candidate 0.8.4rc2 passed 776 regression tests (2 skipped), 51 installed-wheel file checks, and a complete-input SnapATAC2 SIF analysis with the unchanged independent original-method comparator. Integrity of 48 retained runtime results was rechecked. The earlier pycisTopic development run ended failed after its output mount became inaccessible; the stop intervention is recorded. Production remains 0.8.3; no profile lifecycle promotion or change to the original 4/5/3 comparison. See [implementation and remaining work](gpb-implementation-20261129.md).
+
 **2026-11-29 12:47 CST，工程 0.8.3：** 原方法版本清单误抄现在可在构建前被拒绝；770 项回归通过、2 项跳过，独立 wheel 安装通过。本日第 01 次开发尝试的三次构建通过，但六次执行均在拟合前失败，全部保留。第 02 次完整数据开发尝试已启动，尚未得出科学验收结论；原正式 4/5/3 不变。[修复、证据与后续路径](native-inventory-fix-20261129.md)。
 
 **2026-11-29 工程修复 0.8.2：** 已修复公开执行上下文传递和独立原方法 Python 的依赖归属。758 项回归通过、2 项跳过；另 2 项历史源码检查通过，独立 wheel 安装及真实 Docker/SIF 解释器探测通过。这些是工程证据，新的完整数据自动封装尚待实际终态；旧失败和原正式 4/5/3 不变。[修复与边界](native-environment-fix-20261129.md)。

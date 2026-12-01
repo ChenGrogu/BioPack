@@ -1,0 +1,10 @@
+{
+  "started": "2026-12-01T03:15:52.266Z",
+  "status": "failed",
+  "scope": "Merged UI and existing local data/advisor services; not scientific benchmarking",
+  "checks": [],
+  "errors": [
+    "apiRequestContext.post: connect ECONNREFUSED 127.0.0.1:8773\nCall log:\n\u001b[2m  - → POST http://127.0.0.1:8773/api/session\u001b[22m\n\u001b[2m    - user-agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36\u001b[22m\n\u001b[2m    - accept: */*\u001b[22m\n\u001b[2m    - accept-encoding: gzip,deflate,br\u001b[22m\n\u001b[2m    - Authorization: Bearer [REDACTED]\u001b[22m\n\n    at E:\\paper2container\\artifacts\\github-publication-20261130\\recreated-repository\\evaluation\\ui\\workbench-merged.cjs:14:36"
+  ],
+  "finished": "2026-12-01T03:15:52.367Z"
+}

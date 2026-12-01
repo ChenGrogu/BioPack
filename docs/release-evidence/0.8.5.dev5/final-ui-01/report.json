@@ -1,0 +1,9 @@
+{
+  "started": "2026-12-01T03:20:31.838Z",
+  "status": "failed",
+  "errors": [
+    "Error: Model plan timed out; existing job retained, no resubmission\n    at E:\\paper2container\\artifacts\\github-publication-20261130\\recreated-repository\\evaluation\\ui\\workbench-final.cjs:23:23"
+  ],
+  "automatic_suggestion_execution": false,
+  "finished": "2026-12-01T03:24:33.161Z"
+}

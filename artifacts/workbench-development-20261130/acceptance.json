@@ -1,0 +1,293 @@
+{
+  "version": "0.8.5.dev1",
+  "created_utc": "2026-11-30T13:03:23.713496+00:00",
+  "scope": "Workbench development; no GPB denominator, packaging success rate or scientific-fidelity claim added",
+  "software_tests": {
+    "status": "passed",
+    "passed": 831,
+    "skipped": 2,
+    "evidence": "artifacts/workbench-development-20261130/pytest-final.log"
+  },
+  "catalogue": {
+    "status": "passed",
+    "task_families": 40,
+    "extension_families": 21,
+    "profiles": 91,
+    "P0": 20,
+    "P1": 20,
+    "validated_profiles": 0,
+    "input_rule_profiles": 33
+  },
+  "independent_wheel": {
+    "status": "passed",
+    "wheel": "D:\\BioPack\\workbench-development-20261130\\wheel-02\\dist\\biopack_rna_atac-0.8.5.dev1-py3-none-any.whl",
+    "sha256": "4eb54f87b900a8feccaa01e844130235e59b165bc1bf16ef1f3bd2e82bec3ffc"
+  },
+  "projects_sessions_versions": {
+    "status": "passed",
+    "tests": "evaluation/tests/test_workbench.py"
+  },
+  "idempotency_scope_cancel_recovery": {
+    "status": "passed",
+    "tests": "evaluation/tests/test_workbench.py",
+    "note": "Crash recovery and cancellation use control-plane tests; desktop background survival uses a real running container"
+  },
+  "web_ui": {
+    "status": "passed",
+    "evidence": "artifacts/workbench-development-20261130/ui-attempt-03/report.json"
+  },
+  "desktop": {
+    "status": "passed",
+    "platform": "Windows x64",
+    "electron": "45.5.0",
+    "evidence": [
+      "artifacts/workbench-development-20261130/electron-attempt-03/report.json",
+      "artifacts/workbench-development-20261130/electron-final/report.json"
+    ],
+    "signed_installer": "not_run",
+    "macos": "not_run",
+    "linux_desktop": "not_run"
+  },
+  "mcp": {
+    "status": "passed",
+    "evidence": "artifacts/workbench-development-20261130/mcp-04/report.json"
+  },
+  "model": {
+    "status": "passed",
+    "provider": "codex",
+    "model": "gpt-6-astra",
+    "calls": 1,
+    "cost": "not_collected",
+    "scope": "Read pinned project context and generated a summary, suggestions were empty; not an autonomous packaging benchmark"
+  },
+  "container_analysis": [
+    {
+      "job_id": "87d8af3532e04b4f80397f052803bd04",
+      "mode": "workbench_check",
+      "status": "passed",
+      "controller_revision": "4f4afbe5c0d63a08a516363d3b5b8284e6ccb3b43f9b65b5cb3bc2355d111ae7",
+      "elapsed_seconds": 2.187999999994645,
+      "evidence": [
+        {
+          "path": "artifacts/workbench-development-20261130/execution/87d8af3532e04b4f80397f052803bd04/job.json",
+          "sha256": "7a0fc7167cc3feac70ee4a5ff20ebfb306b2f02e8dab4ae5a237e70d6431602f"
+        },
+        {
+          "path": "artifacts/workbench-development-20261130/execution/87d8af3532e04b4f80397f052803bd04/completion.json",
+          "sha256": "65ad5a0d52de3497d47797aa8cf18da335d13d22e81feb820b79205c348d747e"
+        },
+        {
+          "path": "artifacts/workbench-development-20261130/execution/87d8af3532e04b4f80397f052803bd04/worker.log",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ]
+    },
+    {
+      "job_id": "31ff1ae5b2ec4062b3ada2c1377ff78c",
+      "mode": "run",
+      "status": "passed",
+      "controller_revision": "4f4afbe5c0d63a08a516363d3b5b8284e6ccb3b43f9b65b5cb3bc2355d111ae7",
+      "elapsed_seconds": 18.296999999991385,
+      "evidence": [
+        {
+          "path": "artifacts/workbench-development-20261130/execution/31ff1ae5b2ec4062b3ada2c1377ff78c/job.json",
+          "sha256": "7f20fac2d2e56143f8f0986c9e21d554b3363323dc8663fbeb9c2e4071b0faf3"
+        },
+        {
+          "path": "artifacts/workbench-development-20261130/execution/31ff1ae5b2ec4062b3ada2c1377ff78c/completion.json",
+          "sha256": "1f9a93566c0a2917906e25dcf62cb9277354fd90c58d353435744197899776ec"
+        },
+        {
+          "path": "artifacts/workbench-development-20261130/execution/31ff1ae5b2ec4062b3ada2c1377ff78c/worker.log",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "path": "artifacts/workbench-development-20261130/execution/31ff1ae5b2ec4062b3ada2c1377ff78c/output/result.json",
+          "sha256": "1f9a93566c0a2917906e25dcf62cb9277354fd90c58d353435744197899776ec"
+        },
+        {
+          "path": "artifacts/workbench-development-20261130/execution/31ff1ae5b2ec4062b3ada2c1377ff78c/output/provenance.json",
+          "sha256": "e9916291b93d83d94c71042540e5af3eae13f3147ec431ce9bb641123a27b2d0"
+        },
+        {
+          "path": "artifacts/workbench-development-20261130/execution/31ff1ae5b2ec4062b3ada2c1377ff78c/output/differential.tsv",
+          "sha256": "176835f0df0272ed3930ecfa07176fd8ec743d732509d7ec6d57dd7e949555c8"
+        }
+      ],
+      "contract_id": "differential_expression/blocked_bulk_lrt@1.0.0",
+      "tool": "edger_blocked_bulk_lrt",
+      "image_id": "sha256:70a33f621d7e5245b7b21087e56b660e9dd088a4012b2a828730ba9e659903b2",
+      "runtime": "docker",
+      "runtime_helper": null,
+      "request_sha256": "71ea5e3204e65f508219445ea74a789228635d982720c7db9d39bee2c5525187"
+    },
+    {
+      "job_id": "a2e812ffb34d483090b4bf3dc5666b7c",
+      "mode": "run",
+      "status": "passed",
+      "controller_revision": "4f4afbe5c0d63a08a516363d3b5b8284e6ccb3b43f9b65b5cb3bc2355d111ae7",
+      "elapsed_seconds": 43.48500000000058,
+      "evidence": [
+        {
+          "path": "artifacts/workbench-development-20261130/execution/a2e812ffb34d483090b4bf3dc5666b7c/job.json",
+          "sha256": "d9af700ba730feb8ca41be298b620b1425d4647e8e8049c315812ae8f936594b"
+        },
+        {
+          "path": "artifacts/workbench-development-20261130/execution/a2e812ffb34d483090b4bf3dc5666b7c/completion.json",
+          "sha256": "4259a809f6ca4bff35d678e40e7b752ac5d1401a2d764a6eb51eb4f109176b59"
+        },
+        {
+          "path": "artifacts/workbench-development-20261130/execution/a2e812ffb34d483090b4bf3dc5666b7c/worker.log",
+          "sha256": "b280c454d6f559e56eb3f5ed39f3ba084b8d1744a3ff7fe016b21ff86dea1aca"
+        },
+        {
+          "path": "artifacts/workbench-development-20261130/execution/a2e812ffb34d483090b4bf3dc5666b7c/output/result.json",
+          "sha256": "4259a809f6ca4bff35d678e40e7b752ac5d1401a2d764a6eb51eb4f109176b59"
+        },
+        {
+          "path": "artifacts/workbench-development-20261130/execution/a2e812ffb34d483090b4bf3dc5666b7c/output/provenance.json",
+          "sha256": "c9a82bfd1bc6acf9fa10290686d254fe4afef7c810b8010c24f2dfb9a5bb5ba1"
+        },
+        {
+          "path": "artifacts/workbench-development-20261130/execution/a2e812ffb34d483090b4bf3dc5666b7c/output/differential.tsv",
+          "sha256": "176835f0df0272ed3930ecfa07176fd8ec743d732509d7ec6d57dd7e949555c8"
+        }
+      ],
+      "contract_id": "differential_expression/blocked_bulk_lrt@1.0.0",
+      "tool": "edger_blocked_bulk_lrt",
+      "image_id": "9c81a32bf7c425eefba18be97fb0b464d409cfac492727a59eec57003ca3643c",
+      "runtime": "singularity",
+      "runtime_helper": "biopack/singularity-helper:4.6.0",
+      "request_sha256": "71ea5e3204e65f508219445ea74a789228635d982720c7db9d39bee2c5525187"
+    },
+    {
+      "job_id": "8e60a4728a4343c1b3966f0cf848d2bb",
+      "mode": "workbench_plan",
+      "status": "passed",
+      "controller_revision": "4f4afbe5c0d63a08a516363d3b5b8284e6ccb3b43f9b65b5cb3bc2355d111ae7",
+      "elapsed_seconds": 133.8289999999979,
+      "evidence": [
+        {
+          "path": "artifacts/workbench-development-20261130/execution/8e60a4728a4343c1b3966f0cf848d2bb/job.json",
+          "sha256": "8c843a9659423b0c4f39f44fb010cdab6523839d5d829cf2388321ecc8afee2f"
+        },
+        {
+          "path": "artifacts/workbench-development-20261130/execution/8e60a4728a4343c1b3966f0cf848d2bb/completion.json",
+          "sha256": "10d59af4317e1a4e1f43c228bd66519fa6221086551cfa378b4961082d3a6664"
+        },
+        {
+          "path": "artifacts/workbench-development-20261130/execution/8e60a4728a4343c1b3966f0cf848d2bb/worker.log",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "path": "artifacts/workbench-development-20261130/execution/8e60a4728a4343c1b3966f0cf848d2bb/output/plan.json",
+          "sha256": "713467f6038a8de1c8b95768a11bed5aea899d9f13dd3440c657c0087db198b0"
+        },
+        {
+          "path": "artifacts/workbench-development-20261130/execution/8e60a4728a4343c1b3966f0cf848d2bb/model/usage.json",
+          "sha256": "b8ed6426bd8fef4a8750528f3ab7740cfd8e482b101046be6d532c9b6941b7e1"
+        }
+      ]
+    },
+    {
+      "job_id": "cf577f7c2638428ca1f19b52473a1fc9",
+      "mode": "run",
+      "status": "passed",
+      "controller_revision": "129e40bb02792e4fc0636a6b2e59ab2d0df7c267bef39b8e795bd58ad5db96d2",
+      "elapsed_seconds": 17.047000000005937,
+      "evidence": [
+        {
+          "path": "artifacts/workbench-development-20261130/execution/cf577f7c2638428ca1f19b52473a1fc9/job.json",
+          "sha256": "2a54f5bf40d57e770a5b286f7e4066033dfc196e213e48aa8f97c04162ffcaa2"
+        },
+        {
+          "path": "artifacts/workbench-development-20261130/execution/cf577f7c2638428ca1f19b52473a1fc9/completion.json",
+          "sha256": "b77e1a60b7140787aa68ae46454c8c2902c507847111dbf2b6b7d9683593a366"
+        },
+        {
+          "path": "artifacts/workbench-development-20261130/execution/cf577f7c2638428ca1f19b52473a1fc9/worker.log",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "path": "artifacts/workbench-development-20261130/execution/cf577f7c2638428ca1f19b52473a1fc9/output/result.json",
+          "sha256": "b77e1a60b7140787aa68ae46454c8c2902c507847111dbf2b6b7d9683593a366"
+        },
+        {
+          "path": "artifacts/workbench-development-20261130/execution/cf577f7c2638428ca1f19b52473a1fc9/output/provenance.json",
+          "sha256": "a06ca61b2c59743bd2ae90260eae2df7ab160b647b3f922b759a93a58118d13b"
+        },
+        {
+          "path": "artifacts/workbench-development-20261130/execution/cf577f7c2638428ca1f19b52473a1fc9/output/differential.tsv",
+          "sha256": "176835f0df0272ed3930ecfa07176fd8ec743d732509d7ec6d57dd7e949555c8"
+        }
+      ],
+      "contract_id": "differential_expression/blocked_bulk_lrt@1.0.0",
+      "tool": "edger_blocked_bulk_lrt",
+      "image_id": "sha256:70a33f621d7e5245b7b21087e56b660e9dd088a4012b2a828730ba9e659903b2",
+      "runtime": "docker",
+      "runtime_helper": null,
+      "request_sha256": "71ea5e3204e65f508219445ea74a789228635d982720c7db9d39bee2c5525187"
+    }
+  ],
+  "new_oci_build": "not_run",
+  "new_sif_conversion": "not_run",
+  "apptainer": "not_run",
+  "direct_hpc": "not_run",
+  "new_source_to_image_e2e": "not_run",
+  "independent_original_method_comparison": "not_run_this_increment",
+  "reuse_scope": "Existing edgeR 4.0.2 bundle and native SIF were reused unchanged. Actual request and data hashes retained; full public culture input, not synthetic data.",
+  "preserved_failures": [
+    {
+      "stage": "reference_clone",
+      "status": "failed",
+      "reason": "Git receive connection reset; reviewed pinned GitHub API/raw source instead"
+    },
+    {
+      "stage": "runtime_probe",
+      "status": "blocked",
+      "evidence": "runtime-probe-01.json",
+      "reason": "Configured WSL Docker query initially timed out; later actual Docker/SIF jobs passed without a WSL restart"
+    },
+    {
+      "stage": "web_ui_attempt_01",
+      "status": "failed",
+      "evidence": "ui-attempt-01/report.json",
+      "reason": "Material-title wait; added explicit dialog/session readiness to browser test"
+    },
+    {
+      "stage": "web_ui_attempt_02",
+      "status": "failed",
+      "evidence": "ui-attempt-02/report.json",
+      "reason": "Input check stayed queued until browser test timeout. Original job explicitly cancelled; cause not established. New isolated service attempt passed."
+    },
+    {
+      "stage": "electron_install",
+      "status": "failed_then_recovered",
+      "reason": "Node binary fetch failed; official release ZIP downloaded with embedded SHA256 verification. Python extraction returned PermissionError; native Expand-Archive succeeded. No permissions/security settings changed."
+    },
+    {
+      "stage": "wheel_attempt_01",
+      "status": "failed",
+      "evidence": "D:/BioPack/workbench-development-20261130/wheel-01/report.json",
+      "reason": "Build interpreter in D cache: access denied; new attempt used project-scoped cache on E."
+    },
+    {
+      "stage": "operator_global_catalog",
+      "status": "failed",
+      "reason": "Existing global registry includes an interface with Unknown preferred contract. Registry/frozen definitions were not modified; isolated selected registry and independently installed default catalogue passed."
+    },
+    {
+      "stage": "mcp_verification_01_to_03",
+      "status": "failed",
+      "reason": "Verification client decoded only the first text block; corrected client passed actual stdio transport without changing server behavior."
+    }
+  ],
+  "limitations": [
+    "Local single operator; project context boundaries are not tenant authentication",
+    "Model proposes explicit tools; suggestions do not execute automatically",
+    "Upload is limited to flat filenames and 512 MiB per file",
+    "Bounded context and recent lists; version-ID reads available",
+    "Original global library not replaced by isolated development library",
+    "Catalogue validated lifecycle count remains zero"
+  ]
+}

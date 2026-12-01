@@ -1,5 +1,7 @@
 # 完整数据实验材料索引
 
+**2026-11-29 当前范围调整：** 按用户要求取消人工封装对照，不再安排操作者、计时或人工效率比较，也不作为论文验收条件。人工复现的操作负担仅作定性背景；独立原方法比较、开发介入记录和来源标签独立复核不受影响。详见 [范围调整](publication-scope-20261129.md)。下方旧日期记录保留当时状态，不构成新增人工实验待办。
+
 2026-11-26系统盘空间中断后的续跑、串行顺序及证据边界见[正式比较续跑记录](formal-continuation-20261126.md)。原12条主比较已结束：4通过、5失败、3前提阻塞。完整BAM恢复、三项事后提示诊断和八个方法用法的独立Docker启动检查已完成，均不改写主比较。工程修复和使用说明见[0.8.1交付](release-0.8.1.md)。旧报告保留于对应编号目录。
 
 本索引用来定位实际材料，不代替机器验收。原始数据、大镜像与大部分历史记录在 `D:/BioPack/formal-study-20261125/`，中断后的恢复记录在 `E:/paper2container/artifacts/formal-recovery-20261126/`。这些是同一次研究的多个阶段；目录数量、重试次数、运行时重复与种子重复不能相加为独立研究数。
@@ -25,7 +27,7 @@
 | 正式自动对照 | [heldout-batch-plan-04/batch.json](../artifacts/formal-recovery-20261126/heldout-batch-plan-04/batch.json) | 四候选、十二计划条件、九次启动；4通过、5失败、3前提阻塞，不与补验合并 |
 | 增加生成方法和数据 | [generated-arena-increment-03/report.json](../artifacts/formal-recovery-20261126/generated-arena-increment-03/report.json) | 三个预定Full增量均因前提失败而阻塞；未用其他条件产物替代 |
 | 独立启动器 | [portable-launcher-checks-02/report.json](../artifacts/formal-recovery-20261126/portable-launcher-checks-02/report.json) | 5个方法通过Docker启动和原方法比较，SnapATAC2在启动前被空间保护阻止；03只续跑最后一个检查 |
-| 人工封装和独立复核 | [operator-handoff.md](operator-handoff.md) | 两种不同工作；均由真实人员执行，不自动填写结果 |
+| 独立来源复核 | [operator-handoff.md](operator-handoff.md) | 按真实复核状态报告；人工封装对照已取消，不再列为待办 |
 | 分析结束后的自动汇总 | [machine-terminal-snapshot-02/report.json](../artifacts/formal-recovery-20261126/machine-terminal-snapshot-02/report.json) | 只读快照，可能早于事后诊断和最后启动器结束；终止状态包括失败和阻塞，不等于论文完成 |
 | 方案与实际差别 | [formal-protocol-amendments.md](formal-protocol-amendments.md) | 暖环境、独立复核时序、统计边界和未满足条件 |
 | 分层交付证据索引 | [delivery-evidence-index-01/report.json](../artifacts/formal-recovery-20261126/delivery-evidence-index-01/report.json) | 只读检查原12行及外部判定，事后诊断另列，历史启动器通过不算新运行；这是在途快照，不是最终验收 |
@@ -42,7 +44,7 @@ MultiVI第二份完整捕获的数值一致性失败保留在 [原始对照报�
 
 第二份K562计数的[不完整读段统计核查](../artifacts/formal-recovery-20261126/bulk-atac-incomplete-read-audit-01/report.json)保留原始输出、日志和输入副本校验记录。[完整输入保护恢复03](../artifacts/formal-recovery-20261126/bulk-atac-complete-recovery-03/report.json)已完成25个阶段：四份完整核染色体BAM的8次计数及两个区域视图的8次差异分析通过，对应原方法核对通过。共享离线包在`D:/BioPack/formal-study-20261125/portable-bulk-atac-complete-01/`，导出又对四份SIF差异输出直接核对原生参考表，未新增拟合。02在计数前因samtools编译元数据非UTF-8解码失败，记录保留。03只严格解析ASCII版本首行并保留原字节；原生featureCounts、共同请求及独立比较器不变，完整BAM标记统计只用于拒绝不完整处理，不修改区域计数。
 
-人工公开执行层在 `human-public-runtime-01/`。病例绑定、同等起始镜像导出和真实活动记录是不同阶段；绑定或导出完成后的 `prepared_not_issued` 仅表示材料准备好，不能计为操作者已开始。原方法可行性不足的候选仍留在总计划中，没有伪造可验收的人工病例。
+人工公开执行层、病例和离线基础环境保留为历史准备材料。用户已取消人工封装实验，材料准备完成不计为人工结果，未启动病例不计入自动实验分母。当前不再发放或等待提交；详见 [范围调整](publication-scope-20261129.md)。
 
 ## 文章材料
 

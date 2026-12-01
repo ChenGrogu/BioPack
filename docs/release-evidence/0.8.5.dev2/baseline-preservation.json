@@ -1,0 +1,33 @@
+{
+  "status": "passed",
+  "baseline": "0.8.4rc16",
+  "unchanged_scientific_definition_files": 419,
+  "missing": [],
+  "changed": [],
+  "legacy_routes_count": 40,
+  "missing_legacy_routes": [],
+  "runtime_and_registry_unchanged": {
+    "biopack/process.py": true,
+    "biopack/execution.py": true,
+    "biopack/standalone.py": true,
+    "biopack/packaging/controller.py": true,
+    "biopack/packaging/shared.py": true,
+    "biopack/registry.py": true
+  },
+  "scope": "Byte and route preservation audit; not new container or scientific comparison evidence",
+  "unchanged_legacy_package_files": 94,
+  "changed_legacy_package_files": [
+    "biopack/__init__.py",
+    "biopack/mcp_server.py",
+    "biopack/web/app.py",
+    "biopack/web/client.py",
+    "biopack/web/queue.py",
+    "biopack/web/server.py",
+    "biopack/web/static/index.html",
+    "biopack/web/store.py",
+    "biopack/web/worker.py"
+  ],
+  "missing_legacy_package_files": [],
+  "legacy_mcp_functions": 17,
+  "modified_or_missing_legacy_mcp_functions": []
+}

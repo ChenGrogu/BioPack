@@ -1,0 +1,10 @@
+{
+  "status": "passed",
+  "task_families": 40,
+  "extension_families": 21,
+  "profiles": 91,
+  "P0": 20,
+  "P1": 20,
+  "validated_profiles": 0,
+  "input_rule_profiles": 33
+}

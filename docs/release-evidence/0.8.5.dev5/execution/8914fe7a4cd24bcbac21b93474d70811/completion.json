@@ -1,0 +1,28 @@
+{
+  "status": "passed",
+  "success_scope": "Input structure and registered semantic checks only; no scientific analysis",
+  "checked": [
+    {
+      "contract_id": "differential_expression/blocked_bulk_lrt@1.0.0",
+      "request_sha256": "71ea5e3204e65f508219445ea74a789228635d982720c7db9d39bee2c5525187",
+      "inputs": {
+        "matrix": {
+          "modality": "rna",
+          "scale": "raw_counts",
+          "unit": "read",
+          "observation_unit": "biological_sample",
+          "species": "Homo sapiens",
+          "feature_namespace": "gene_symbol",
+          "feature_version": "GSE290979_deposited_gene_counts",
+          "normalization": "none",
+          "path": "matrix.h5ad",
+          "format": "h5ad",
+          "semantic_type": "bulk_rna_observed_counts",
+          "axis": "observations_by_features",
+          "layer": "counts",
+          "sha256": "c9514a849a5e0cf91aae9e34c21da40c41e0fadaed73ba6afc3d30a8db01f63d"
+        }
+      }
+    }
+  ]
+}

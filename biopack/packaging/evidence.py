@@ -89,12 +89,27 @@ def source_context(report, query, source_ids=None, max_chars=90000):
         first={}
         for chunk in candidates:first.setdefault(chunk['file'],chunk)
         first_ids={c['evidence_id'] for c in first.values()}
-        candidates=list(first.values())+[c for c in candidates if c['evidence_id'] not in first_ids]
-        excerpts=[];remaining=budget
+        # Reserve actual characters for every selected file. Previously a few
+        # long chunks could exhaust the budget despite the file-first ordering.
+        excerpts=[];remaining=budget;allocated={}
+        per_file=budget//max(1,len(first))
+        for chunk in first.values():
+            text=chunk['text'][:per_file];remaining-=len(text)
+            if not text:continue
+            item={**chunk,'text':text,'context_truncated':len(text)<len(chunk['text'])}
+            excerpts.append(item);allocated[chunk['evidence_id']]=item
+        # Spend unused reservations without duplicating prefixes or losing the
+        # original chunk's line numbering and literal quote relationship.
         for chunk in candidates:
             if remaining<=0:break
-            text=chunk['text'][:remaining];remaining-=len(text)
-            excerpts.append({**chunk,'text':text,'context_truncated':len(text)<len(chunk['text'])})
+            item=allocated.get(chunk['evidence_id'])
+            if item is not None:
+                extra=chunk['text'][len(item['text']):len(item['text'])+remaining]
+                item['text']+=extra;remaining-=len(extra)
+                item['context_truncated']=len(item['text'])<len(chunk['text'])
+            else:
+                text=chunk['text'][:remaining];remaining-=len(text)
+                excerpts.append({**chunk,'text':text,'context_truncated':len(text)<len(chunk['text'])})
         view['evidence']=excerpts
         view['context_policy']='Version-scoped lexical excerpts; original captured evidence retained for checking. Missing evidence is unknown, not absent functionality.'
         # Binary assets remain discoverable without reproducing whole library inventories in every prompt.

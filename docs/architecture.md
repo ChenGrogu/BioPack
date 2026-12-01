@@ -1,5 +1,11 @@
 # Architecture and extension boundaries
 
+## Persistent project workbench (0.8.5.dev1)
+
+An additive project/session/record/tool-call layer sits above the existing queue and adapters. Immutable record revisions distinguish user requirements, source evidence, model inference and recorded execution facts. A SQLite transaction reserves each idempotent long tool call and its job ID before preparation. Reconnection reads existing state; uncertain interrupted work is never automatically resubmitted. Project scope is checked at tool boundaries, not delegated to the model. This is local single-operator context isolation, not tenant authentication.
+
+The optional Electron client attaches to the independent Python service, with no backend ownership and no renderer Node integration. Existing source discovery, interface matching, adapter generation, runtime transport and validation stay separate. [Implementation decisions](workbench-plan-20261130.md), [API and usage](workbench-guide.md), [measured acceptance](workbench-delivery-20261130.md).
+
 ## Version-aware RAG + lightweight relationships + executable contracts
 
 The architecture is defined in [framework.yaml](framework.yaml), with an editable [publication framework figure](../figures/framework/biopack_framework_en.svg) and [bilingual figure legend](../figures/framework/caption.md). Source-to-module mappings in the figure are verified by the rendering script. This schematic describes software responsibilities; it does not assert successful execution for every contract or runtime.

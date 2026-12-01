@@ -1,0 +1,49 @@
+{
+  "status": "passed",
+  "started": "2026-12-01T01:52:04.308248+00:00",
+  "commands": [
+    {
+      "stage": "build",
+      "returncode": 0,
+      "log_sha256": "8aca095ba9d176ea961ebaed525d2802bf7938120e324790148c71ac7fc06893"
+    },
+    {
+      "stage": "venv",
+      "returncode": 0,
+      "log_sha256": "5c50986ffb735bae13f2f85667bccf9b0d4182a8a5b156b4893007ecfd83667c"
+    },
+    {
+      "stage": "install",
+      "returncode": 0,
+      "log_sha256": "1d6ea8bfc704764b369e3ae493e080160097458ca86fcec538ab4e9d38bb071b"
+    },
+    {
+      "stage": "independent-check",
+      "returncode": 0,
+      "log_sha256": "f06aed8a70b8ee34cf9784521015872e5e2f209c360e30f038a376bef3cff538"
+    }
+  ],
+  "scientific_analysis": false,
+  "wheel": "D:\\BioPack\\workbench-merge-20261201\\wheel-01\\dist\\biopack_rna_atac-0.8.5.dev2-py3-none-any.whl",
+  "wheel_sha256": "ff154ce8c0646f4667a3ae7cd3272d72e8dbb1b060c136aa1d8b7f904c6e88a3",
+  "independent_environment": "C:\\Users\\gerra\\.biopack-test-envs\\workbench-085-dev2-20261201",
+  "result": {
+    "status": "passed",
+    "version": "0.8.5.dev2",
+    "catalog": {
+      "status": "passed",
+      "task_families": 40,
+      "extension_families": 22,
+      "profiles": 95,
+      "P0": 20,
+      "P1": 20,
+      "validated_profiles": 0,
+      "input_rule_profiles": 37
+    },
+    "installed_module": "C:\\Users\\gerra\\.biopack-test-envs\\workbench-085-dev2-20261201\\Lib\\site-packages\\biopack\\__init__.py",
+    "persistent_project": "53f2ba5c494f4a58911c37f4d233f18f",
+    "mcp_import": "passed",
+    "web_assets": "passed"
+  },
+  "finished": "2026-12-01T01:52:45.964308+00:00"
+}

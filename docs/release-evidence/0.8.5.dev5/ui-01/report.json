@@ -1,0 +1,134 @@
+{
+  "started": "2026-12-01T03:04:31.571Z",
+  "scope": "Workbench development; excluded from GPB performance denominator",
+  "steps": [
+    {
+      "action": "import",
+      "kind": "paper",
+      "title": "原论文 PDF · 方法版本依据"
+    },
+    {
+      "action": "import",
+      "kind": "request",
+      "title": "完整培养数据 · 标准请求"
+    },
+    {
+      "action": "import",
+      "kind": "input",
+      "title": "GSE290979 · 原始计数"
+    },
+    {
+      "action": "pin_method",
+      "bundle": "D:/BioPack/gpb-capability-study-20261130/portable-recent-paper-02"
+    },
+    {
+      "action": "input_check",
+      "call_id": "defb60e00b03441b9eef7c2e0a713df0",
+      "job_id": "377b6334476e470bb49035a223786118",
+      "status": "passed",
+      "result": {
+        "controller_revision": "6b458bd727850f472613794f0dc922d44f481a28be705580ba5375791c5cf5bb",
+        "deliveries": [],
+        "fact_scope": "Recorded execution outcome; individual build, runtime, interface and fidelity scopes remain separate",
+        "job_id": "377b6334476e470bb49035a223786118",
+        "receipt_checksums": {
+          "completion.json": "65ad5a0d52de3497d47797aa8cf18da335d13d22e81feb820b79205c348d747e"
+        },
+        "record_ref": {
+          "id": "a699a94a4fa74f669fef92e2525a17ce",
+          "version": 1
+        },
+        "status": "passed",
+        "summary": {
+          "checked": [
+            {
+              "contract_id": "differential_expression/blocked_bulk_lrt@1.0.0",
+              "inputs": {
+                "matrix": {
+                  "axis": "observations_by_features",
+                  "feature_namespace": "gene_symbol",
+                  "feature_version": "GSE290979_deposited_gene_counts",
+                  "format": "h5ad",
+                  "layer": "counts",
+                  "modality": "rna",
+                  "normalization": "none",
+                  "observation_unit": "biological_sample",
+                  "path": "matrix.h5ad",
+                  "scale": "raw_counts",
+                  "semantic_type": "bulk_rna_observed_counts",
+                  "sha256": "c9514a849a5e0cf91aae9e34c21da40c41e0fadaed73ba6afc3d30a8db01f63d",
+                  "species": "Homo sapiens",
+                  "unit": "read"
+                }
+              },
+              "request_sha256": "71ea5e3204e65f508219445ea74a789228635d982720c7db9d39bee2c5525187"
+            }
+          ],
+          "console_elapsed_seconds": 5.9689999999827705,
+          "status": "passed",
+          "success_scope": "Input structure and registered semantic checks only; no scientific analysis"
+        }
+      }
+    },
+    {
+      "action": "close_and_reconnect",
+      "same_call_ids": true
+    },
+    {
+      "action": "method_run",
+      "call_id": "3dbc43980d174f9b9fe8225f3004f676",
+      "job_id": "bba57cf4140d4169b11e82106d88c410",
+      "status": "failed",
+      "result": {
+        "controller_revision": "6b458bd727850f472613794f0dc922d44f481a28be705580ba5375791c5cf5bb",
+        "deliveries": [],
+        "fact_scope": "Recorded execution outcome; individual build, runtime, interface and fidelity scopes remain separate",
+        "job_id": "bba57cf4140d4169b11e82106d88c410",
+        "receipt_checksums": {
+          "completion.json": "5093ab1fc6430d3cc2e13f7c6e788274f322b093976834c39c5711eadd4bd8f7",
+          "output/provenance.json": "d17121b05d625d1050b04441a7de8478bf3453f7bfad1476d8a1f4cab24a8811",
+          "output/result.json": "5093ab1fc6430d3cc2e13f7c6e788274f322b093976834c39c5711eadd4bd8f7"
+        },
+        "record_ref": {
+          "id": "72434f7e51614cf293081a3030224940",
+          "version": 1
+        },
+        "status": "failed",
+        "summary": {
+          "console_elapsed_seconds": 4.01600000000326,
+          "contract_id": "differential_expression/blocked_bulk_lrt@1.0.0",
+          "errors": [
+            {
+              "code": "E_RUNTIME_HOST",
+              "message": "Docker could not launch the container (125); inspect host storage/mounts and C:\\Users\\gerra\\.biopack\\runtime-jobs\\7ab06d10ffbc4394ab294840f8475484\\runtime.log"
+            }
+          ],
+          "original_runtime_reports": {
+            "provenance.json": {
+              "status": "absent"
+            },
+            "result.json": {
+              "status": "absent"
+            },
+            "runtime.log": {
+              "path": "runtime-evidence-181abacdd5624fa587400877df528d0f/runtime.log",
+              "sha256": "58ba99b2eb3e50c81650aa4bc6feaa17a61f2d68cc00b7af9547a659280e14db"
+            }
+          },
+          "outputs": {},
+          "runtime": "docker",
+          "runtime_process_returncode": 125,
+          "status": "failed",
+          "tool": "edger_blocked_bulk_lrt"
+        }
+      }
+    }
+  ],
+  "errors": [
+    "Error: Container analysis failed: {\"controller_revision\":\"6b458bd727850f472613794f0dc922d44f481a28be705580ba5375791c5cf5bb\",\"deliveries\":[],\"fact_scope\":\"Recorded execution outcome; individual build, runtime, interface and fidelity scopes remain separate\",\"job_id\":\"bba57cf4140d4169b11e82106d88c410\",\"receipt_checksums\":{\"completion.json\":\"5093ab1fc6430d3cc2e13f7c6e788274f322b093976834c39c5711eadd4bd8f7\",\"output/provenance.json\":\"d17121b05d625d1050b04441a7de8478bf3453f7bfad1476d8a1f4cab24a8811\",\"output/result.json\":\"5093ab1fc6430d3cc2e13f7c6e788274f322b093976834c39c5711eadd4bd8f7\"},\"record_ref\":{\"id\":\"72434f7e51614cf293081a3030224940\",\"version\":1},\"status\":\"failed\",\"summary\":{\"console_elapsed_seconds\":4.01600000000326,\"contract_id\":\"differential_expression/blocked_bulk_lrt@1.0.0\",\"errors\":[{\"code\":\"E_RUNTIME_HOST\",\"message\":\"Docker could not launch the container (125); inspect host storage/mounts and C:\\\\Users\\\\gerra\\\\.biopack\\\\runtime-jobs\\\\7ab06d10ffbc4394ab294840f8475484\\\\runtime.log\"}],\"original_runtime_reports\":{\"provenance.json\":{\"status\":\"absent\"},\"result.json\":{\"status\":\"absent\"},\"runtime.log\":{\"path\":\"runtime-evidence-181abacdd5624fa587400877df528d0f/runtime.log\",\"sha256\":\"58ba99b2eb3e50c81650aa4bc6feaa17a61f2d68cc00b7af9547a659280e14db\"}},\"outputs\":{},\"runtime\":\"docker\",\"runtime_process_returncode\":125,\"status\":\"failed\",\"tool\":\"edger_blocked_bulk_lrt\"}}\n    at E:\\paper2container\\artifacts\\github-publication-20261130\\recreated-repository\\evaluation\\ui\\workbench-e2e.cjs:27:83"
+  ],
+  "project_id": "278294a853564901851e1ba8a8721d73",
+  "session_id": "3e735160281d42c98d54870074978bab",
+  "ui_status": "failed",
+  "finished": "2026-12-01T03:05:00.752Z"
+}

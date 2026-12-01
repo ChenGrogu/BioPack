@@ -6,7 +6,9 @@ const labels = {passed:'通过',failed:'失败',blocked:'阻塞',partial:'部分
 const badge = status => `<span class="badge ${esc(status)}">${esc(labels[status] || status)}</span>`;
 const size = bytes => bytes > 1024**3 ? `${(bytes/1024**3).toFixed(2)} GiB` : bytes > 1024**2 ? `${(bytes/1024**2).toFixed(1)} MiB` : `${(bytes/1024).toFixed(1)} KiB`;
 let token = sessionStorage.getItem('biopack-token') || '';
-const initialView=location.hash.startsWith('#view=')?new URLSearchParams(location.hash.slice(1)).get('view'):location.hash.slice(1);
+const viewNames=new Set(['new','jobs','library','catalog','data','advisor','model','connect']);
+function requestedView(){const v=location.hash.startsWith('#view=')?new URLSearchParams(location.hash.slice(1)).get('view'):location.hash.slice(1);return viewNames.has(v)?v:null;}
+const initialView=requestedView();
 const fragmentToken = new URLSearchParams(location.hash.slice(1)).get('token');
 if (fragmentToken) { token = fragmentToken; sessionStorage.setItem('biopack-token', token); history.replaceState(null, '', location.pathname); }
 let currentView = 'new', activeJob = null, currentTool = null, catalog = [], papers = [], uploadCount = 0;
@@ -42,6 +44,7 @@ function showView(view) {
   if (view==='data') loadPreparationHistory().catch(e=>notice(e.message));
   if (view==='model') loadModelSettings().catch(e=>notice(e.message));
 }
+window.addEventListener('hashchange',()=>{const view=requestedView();if(view)showView(view);});
 $$('[data-view]').forEach(el=>el.addEventListener('click',()=>showView(el.dataset.view)));
 $('.brand').addEventListener('click',e=>{e.preventDefault();showView('new');});
 function renderPapers() {
@@ -142,7 +145,7 @@ $('#connection-file').onchange=async e=>{
 };
 async function initialize() {try{
   if(token){await api('/session',{method:'POST'});token='';sessionStorage.removeItem('biopack-token');$('#auth-token').value='';}
-  const [health,items]=await Promise.all([api('/health'),api('/catalog')]);catalog=items;$('.nav[data-view=catalog] small').textContent=items.length;setModelLabel(health.model);$('#docker-health').textContent=health.docker.status==='ready'?`Docker ${health.docker.version} · 就绪`:'Docker 尚未就绪';$('#connection-status').textContent='本地服务已连接';$('#auth-error').textContent='';if($('#auth-dialog').open)$('#auth-dialog').close();notice('');await refreshJobs();if(['new','jobs','library','catalog','data','advisor','model','connect'].includes(initialView))showView(initialView);
+  const [health,items]=await Promise.all([api('/health'),api('/catalog')]);catalog=items;$('#console-version').textContent='BIOPACK CONSOLE / '+health.version;$('.nav[data-view=catalog] small').textContent=items.length;setModelLabel(health.model);$('#docker-health').textContent=health.docker.status==='ready'?`Docker ${health.docker.version} · 就绪`:'Docker 尚未就绪';$('#connection-status').textContent='本地服务已连接';$('#auth-error').textContent='';if($('#auth-dialog').open)$('#auth-dialog').close();notice('');await refreshJobs();const landingView=requestedView()||initialView;if(landingView)showView(landingView);
 }catch(e){$('#connection-status').textContent='连接待检查';$('#auth-error').textContent=e.message;notice(e.message);}}
 setInterval(async()=>{if(pollBusy||document.hidden||$('#auth-dialog').open||currentView!=='jobs')return;pollBusy=true;try{await refreshJobs();}catch(e){notice(e.message);}finally{pollBusy=false;}},4000);
 initialize();

@@ -21,11 +21,15 @@ class Client:
         response.raise_for_status()
         return response.json()
 
-    def upload(self, filename):
+    def upload(self, filename, project_id=None):
         path = Path(filename).resolve(strict=True)
         if not path.is_file() or path.stat().st_size > 512 * 1024 * 1024:
             raise ValueError('Choose a single file under 512 MiB')
         with path.open('rb') as file:
-            response = httpx.post(self.url + '/api/uploads', headers=self.headers, files={'file': (path.name, file)}, timeout=300, trust_env=False)
+            if project_id:
+                import re
+                if not re.fullmatch('[0-9a-f]{32}',project_id):raise ValueError('Invalid project ID')
+            endpoint='/api/projects/'+project_id+'/uploads' if project_id else '/api/uploads'
+            response = httpx.post(self.url + endpoint, headers=self.headers, files={'file': (path.name, file)}, timeout=300, trust_env=False)
         response.raise_for_status()
         return response.json()

@@ -1,0 +1,58 @@
+{
+  "version": "0.8.5.dev2",
+  "baseline": "0.8.4rc16",
+  "verified_archive_sha256": "4702c404e2492d77f8f31874bc90065dfb78baec752020d82b0f4fc530f27ae7",
+  "files": [
+    {
+      "path": "biopack/packaging/controller.py",
+      "sha256": "392e5032b5be852b859d0ba823a5c61fe9c976bfba4b99039cab82be007a7569"
+    },
+    {
+      "path": "biopack/packaging/evidence.py",
+      "sha256": "9d34aa63acbac3e2cd545c2478c40f2864cec2130cc331211022c8defa5b467a"
+    },
+    {
+      "path": "biopack/packaging/shared.py",
+      "sha256": "1be0925555cb1893be5846d111132fdd057acb6118ae24e6d7a3af1fbfc75cb7"
+    },
+    {
+      "path": "biopack/packaging/source_spans.py",
+      "sha256": "e9c29292dea3b0d8729d51c5816b96eb952876ce4fc8bc26d3d77011bd4c8785"
+    },
+    {
+      "path": "biopack/packaging/runtime_diagnostics.py",
+      "sha256": "086eb381f3da64811790019e516f9244b658061676a2f39f70b4a90b457a5b65"
+    },
+    {
+      "path": "biopack/registry.py",
+      "sha256": "5c55f8cee9d2945986dd5df392c88eb3393ea13ab96f4884cf93e4cd1affd81d"
+    },
+    {
+      "path": "evaluation/tests/test_registry_rejection.py",
+      "sha256": "9b7f10197a89319bed5cfe9ce495257562287491c8a29587f5de6a0abac60bcf"
+    },
+    {
+      "path": "evaluation/tests/test_runtime_host_failures.py",
+      "sha256": "981307b219a1c80c330e735568cc9adbbec40608eeb3e4a58efb9f27f0bc9a5e"
+    },
+    {
+      "path": "tests/test_runtime_context_diagnostics.py",
+      "sha256": "b43a774fa7be41f55062f3812ab104c89637a618656d1c338032271287f38ea3"
+    },
+    {
+      "path": "examples/data/real/bulk-rna.json",
+      "sha256": "aa80660ca29f86b15ef46aab168b62b027da1bd557ac1e31f84cebe55b6ca5ad"
+    },
+    {
+      "path": "examples/data/real/pasilla-subset.h5ad",
+      "sha256": "e62e119ab79c4ba1ea6e3126a4ab4fac73eaa2658749df1b7f83f20d78a3e6fd"
+    },
+    {
+      "path": "examples/data/real/data-provenance.json",
+      "sha256": "6f04c9be16494c8d696d5524a700b465651282f4bffcd63a9d487c47d9160aea"
+    }
+  ],
+  "previous_attempt": "pytest-merged.log",
+  "previous_failure_reason": "15 software checks require the existing public pasilla fixture omitted from the publication checkout",
+  "push_requested": false
+}

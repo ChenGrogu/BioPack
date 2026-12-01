@@ -1,0 +1,26 @@
+{
+  "contract_id": "differential_expression/blocked_bulk_lrt@1.0.0",
+  "tool": "edger_blocked_bulk_lrt",
+  "status": "failed",
+  "runtime": "docker",
+  "errors": [
+    {
+      "code": "E_RUNTIME_HOST",
+      "message": "Docker could not launch the container (125); inspect host storage/mounts and C:\\Users\\gerra\\.biopack\\runtime-jobs\\7ab06d10ffbc4394ab294840f8475484\\runtime.log"
+    }
+  ],
+  "outputs": {},
+  "runtime_process_returncode": 125,
+  "original_runtime_reports": {
+    "result.json": {
+      "status": "absent"
+    },
+    "provenance.json": {
+      "status": "absent"
+    },
+    "runtime.log": {
+      "path": "runtime-evidence-181abacdd5624fa587400877df528d0f/runtime.log",
+      "sha256": "58ba99b2eb3e50c81650aa4bc6feaa17a61f2d68cc00b7af9547a659280e14db"
+    }
+  }
+}

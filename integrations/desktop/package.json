@@ -1,0 +1,9 @@
+{
+  "name":"biopack-desktop",
+  "version":"0.8.5-dev.5",
+  "private":true,
+  "description":"Local client for the persistent BioPack research workbench",
+  "main":"main.cjs",
+  "scripts":{"start":"electron .","test":"node --test test/*.test.cjs"},
+  "devDependencies":{"electron":"45.5.0"}
+}

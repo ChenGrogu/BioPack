@@ -1,0 +1,174 @@
+{
+  "call_id": "afc13b9f1d624194b2e42cae9e8be54e",
+  "mode": "workbench_check",
+  "project_id": "2290b2750cd14b56be7384a35ff42bc0",
+  "session_id": "cd43a1e0d373457483e29f2d1ec938f0",
+  "controller_revision": "4f4afbe5c0d63a08a516363d3b5b8284e6ccb3b43f9b65b5cb3bc2355d111ae7",
+  "previous_job_id": null,
+  "record_references": {
+    "data_refs": [
+      {
+        "id": "d9a305b8355c40aab0939abbb9f7ebb9",
+        "version": 1
+      }
+    ],
+    "interface_method_ref": {
+      "id": "7e5e1c8b3d704090948a37005c24d440",
+      "version": 1
+    },
+    "request_refs": [
+      {
+        "id": "39044b41333d486c927013773659225b",
+        "version": 1
+      }
+    ]
+  },
+  "requests": {
+    "differential_expression/blocked_bulk_lrt@1.0.0": [
+      "D:\\BioPack\\workbench-development-20261130\\attempt-02\\state\\jobs\\87d8af3532e04b4f80397f052803bd04\\inputs\\request.json"
+    ]
+  },
+  "interfaces": {
+    "version": "1.0.0",
+    "mode": "custom",
+    "contracts": [
+      {
+        "contract_id": "differential_expression/blocked_bulk_lrt@1.0.0",
+        "name": "Blocked bulk count likelihood-ratio comparison",
+        "domains": [
+          "bulk_rna"
+        ],
+        "goal": "Fit a count likelihood-ratio model with an explicit fixed blocking factor. Retain every input feature, mark filtered features untested with null statistics. Effect is target minus reference conditional on observed blocks; do not infer additional donor replication.",
+        "inputs": [
+          {
+            "role": "matrix",
+            "type": "bulk_rna_observed_counts"
+          }
+        ],
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "block_column": {
+              "type": "string",
+              "minLength": 1
+            },
+            "condition_column": {
+              "type": "string",
+              "minLength": 1
+            },
+            "reference": {
+              "type": "string",
+              "minLength": 1
+            },
+            "target": {
+              "type": "string",
+              "minLength": 1
+            },
+            "cpm_threshold": {
+              "type": "number",
+              "minimum": 0
+            },
+            "low_sample_count": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "filter_scope": {
+              "const": "all_input_samples"
+            },
+            "filter_rule": {
+              "const": "exclude_if_low_in_at_least"
+            }
+          },
+          "required": [
+            "block_column",
+            "condition_column",
+            "reference",
+            "target",
+            "cpm_threshold",
+            "low_sample_count",
+            "filter_scope",
+            "filter_rule"
+          ],
+          "additionalProperties": false
+        },
+        "output": {
+          "format": "tsv",
+          "semantic_type": "blocked_bulk_lrt_results",
+          "filename": "differential.tsv",
+          "obs": "matrix.var",
+          "unit": "log2_effect_and_likelihood_ratio",
+          "identity_column": "feature_id",
+          "columns": {
+            "feature_id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "tested": {
+              "type": "boolean"
+            },
+            "log2_fold_change": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "log_cpm": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "likelihood_ratio": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "minimum": 0
+            },
+            "p_value": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "minimum": 0,
+              "maximum": 1
+            },
+            "p_adjusted": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "minimum": 0,
+              "maximum": 1
+            }
+          }
+        },
+        "checks": [
+          {
+            "kind": "obs_columns",
+            "roles": [
+              "matrix"
+            ],
+            "keys": [
+              "cell_line",
+              "treatment",
+              "biological_unit",
+              "donor_id"
+            ]
+          }
+        ],
+        "basis": [
+          "https://doi.org/10.1038/s41467-025-67725-1",
+          "https://git.bioconductor.org/packages/edgeR"
+        ],
+        "limitations": [
+          "Draft declarative interface. Full-rank design, within-block replication, tested/null coupling and BH scope are separately frozen evaluation requirements; declarative structure checks alone do not establish these.",
+          "This case uses distinct organoid cultures from two cell lines; not sixteen independent donors."
+        ]
+      }
+    ],
+    "preferred_contracts": [
+      "differential_expression/blocked_bulk_lrt@1.0.0"
+    ]
+  }
+}

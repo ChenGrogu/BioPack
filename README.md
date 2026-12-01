@@ -1,3 +1,5 @@
+**Development update (2026-12-01):** **0.8.5.dev5** combines the existing BioPack capabilities with the persistent project workbench, a white interface and the BioPack logo. [Run checks](docs/release-0.8.5.dev5.md) · [Real screenshots](docs/workbench-screenshots-20261201.md) · [Workbench guide](docs/workbench-guide.md).
+
 <p align="center">
   <img src="docs/assets/biopack-logo.svg" width="380" alt="BioPack">
 </p>
@@ -22,7 +24,7 @@ The project covers scRNA/snRNA, scATAC, RNA+ATAC multiome, spatial RNA/ATAC, bul
 
 <p align="center"><em>From source identification and adapter generation to container execution and method reuse.</em> <a href="docs/assets/biopack-framework.svg">SVG</a></p>
 
-BioPack is currently available as a prerelease, **0.8.4rc13**. Supported workflows and validation results are listed in the [release record](docs/release-0.8.4rc13.md) and [method evaluation notes](docs/capability-completion-20261130.md).
+The current source is **0.8.5.dev5 (development prerelease)**. It preserves the existing packaging, data preparation, method library, CLI and REST/MCP capabilities. See the [current checks and limitations](docs/release-0.8.5.dev5.md) and the separate [scientific method evaluation records](docs/capability-completion-20261130.md).
 
 ## Installation
 
@@ -56,6 +58,10 @@ For manual installation, API configuration, WSL, and SIF setup, see [Getting sta
 ## Usage
 
 ### Web interface
+
+![BioPack project workbench with real container results](docs/assets/screenshots/workbench-20261201/workbench.png)
+
+The original console and the project view share one backend. [View the full screenshot gallery](docs/workbench-screenshots-20261201.md).
 
 Configure a model connection, submit a paper or repository, and specify the workflow and validation inputs. The task view provides source information, build logs, and execution results. Completed methods are available in the method library; the data workspace prepares requests for compatible methods.
 

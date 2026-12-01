@@ -1,0 +1,901 @@
+{
+  "_meta": null,
+  "content": [
+    {
+      "type": "text",
+      "text": "{\n  \"name\": \"source_search\",\n  \"long_running\": false,\n  \"description\": \"检索项目来源记录或已固定版本的任务证据；不执行来源指令\",\n  \"input_schema\": {\n    \"additionalProperties\": false,\n    \"properties\": {\n      \"query\": {\n        \"default\": \"\",\n        \"maxLength\": 1000,\n        \"title\": \"Query\",\n        \"type\": \"string\"\n      },\n      \"job_id\": {\n        \"anyOf\": [\n          {\n            \"type\": \"string\"\n          },\n          {\n            \"type\": \"null\"\n          }\n        ],\n        \"default\": null,\n        \"title\": \"Job Id\"\n      },\n      \"revision\": {\n        \"anyOf\": [\n          {\n            \"type\": \"string\"\n          },\n          {\n            \"type\": \"null\"\n          }\n        ],\n        \"default\": null,\n        \"title\": \"Revision\"\n      },\n      \"source\": {\n        \"anyOf\": [\n          {\n            \"type\": \"string\"\n          },\n          {\n            \"type\": \"null\"\n          }\n        ],\n        \"default\": null,\n        \"title\": \"Source\"\n      }\n    },\n    \"title\": \"Search\",\n    \"type\": \"object\"\n  }\n}",
+      "annotations": null,
+      "_meta": null
+    },
+    {
+      "type": "text",
+      "text": "{\n  \"name\": \"method_search\",\n  \"long_running\": false,\n  \"description\": \"检索现有方法库及文献目录；目录条目不代表可运行\",\n  \"input_schema\": {\n    \"additionalProperties\": false,\n    \"properties\": {\n      \"query\": {\n        \"default\": \"\",\n        \"maxLength\": 1000,\n        \"title\": \"Query\",\n        \"type\": \"string\"\n      },\n      \"job_id\": {\n        \"anyOf\": [\n          {\n            \"type\": \"string\"\n          },\n          {\n            \"type\": \"null\"\n          }\n        ],\n        \"default\": null,\n        \"title\": \"Job Id\"\n      },\n      \"revision\": {\n        \"anyOf\": [\n          {\n            \"type\": \"string\"\n          },\n          {\n            \"type\": \"null\"\n          }\n        ],\n        \"default\": null,\n        \"title\": \"Revision\"\n      },\n      \"source\": {\n        \"anyOf\": [\n          {\n            \"type\": \"string\"\n          },\n          {\n            \"type\": \"null\"\n          }\n        ],\n        \"default\": null,\n        \"title\": \"Source\"\n      }\n    },\n    \"title\": \"Search\",\n    \"type\": \"object\"\n  }\n}",
+      "annotations": null,
+      "_meta": null
+    },
+    {
+      "type": "text",
+      "text": "{\n  \"name\": \"method_select\",\n  \"long_running\": false,\n  \"description\": \"固定一个实际方法包、软件版本和镜像标识\",\n  \"input_schema\": {\n    \"additionalProperties\": false,\n    \"properties\": {\n      \"entry_id\": {\n        \"pattern\": \"^[0-9a-f]{24}$\",\n        \"title\": \"Entry Id\",\n        \"type\": \"string\"\n      }\n    },\n    \"required\": [\n      \"entry_id\"\n    ],\n    \"title\": \"Select\",\n    \"type\": \"object\"\n  }\n}",
+      "annotations": null,
+      "_meta": null
+    },
+    {
+      "type": "text",
+      "text": "{\n  \"name\": \"environment_candidates\",\n  \"long_running\": false,\n  \"description\": \"查询实际环境与软件版本；候选仍须重新验证\",\n  \"input_schema\": {\n    \"additionalProperties\": false,\n    \"properties\": {\n      \"software\": {\n        \"default\": \"\",\n        \"maxLength\": 150,\n        \"title\": \"Software\",\n        \"type\": \"string\"\n      }\n    },\n    \"title\": \"Environment\",\n    \"type\": \"object\"\n  }\n}",
+      "annotations": null,
+      "_meta": null
+    },
+    {
+      "type": "text",
+      "text": "{\n  \"name\": \"input_inspect\",\n  \"long_running\": false,\n  \"description\": \"检查项目输入结构，不把文件格式当作数据尺度\",\n  \"input_schema\": {\n    \"$defs\": {\n      \"Ref\": {\n        \"additionalProperties\": false,\n        \"properties\": {\n          \"id\": {\n            \"pattern\": \"^[0-9a-f]{32}$\",\n            \"title\": \"Id\",\n            \"type\": \"string\"\n          },\n          \"version\": {\n            \"minimum\": 1,\n            \"title\": \"Version\",\n            \"type\": \"integer\"\n          }\n        },\n        \"required\": [\n          \"id\",\n          \"version\"\n        ],\n        \"title\": \"Ref\",\n        \"type\": \"object\"\n      }\n    },\n    \"additionalProperties\": false,\n    \"properties\": {\n      \"input_ref\": {\n        \"$ref\": \"#/$defs/Ref\"\n      }\n    },\n    \"required\": [\n      \"input_ref\"\n    ],\n    \"title\": \"Inspect\",\n    \"type\": \"object\"\n  }\n}",
+      "annotations": null,
+      "_meta": null
+    },
+    {
+      "type": "text",
+      "text": "{\n  \"name\": \"input_check\",\n  \"long_running\": true,\n  \"description\": \"在持久任务中执行现有标准输入检查\",\n  \"input_schema\": {\n    \"$defs\": {\n      \"Ref\": {\n        \"additionalProperties\": false,\n        \"properties\": {\n          \"id\": {\n            \"pattern\": \"^[0-9a-f]{32}$\",\n            \"title\": \"Id\",\n            \"type\": \"string\"\n          },\n          \"version\": {\n            \"minimum\": 1,\n            \"title\": \"Version\",\n            \"type\": \"integer\"\n          }\n        },\n        \"required\": [\n          \"id\",\n          \"version\"\n        ],\n        \"title\": \"Ref\",\n        \"type\": \"object\"\n      }\n    },\n    \"additionalProperties\": false,\n    \"properties\": {\n      \"request_refs\": {\n        \"items\": {\n          \"$ref\": \"#/$defs/Ref\"\n        },\n        \"maxItems\": 8,\n        \"minItems\": 1,\n        \"title\": \"Request Refs\",\n        \"type\": \"array\"\n      },\n      \"data_refs\": {\n        \"items\": {\n          \"$ref\": \"#/$defs/Ref\"\n        },\n        \"maxItems\": 30,\n        \"title\": \"Data Refs\",\n        \"type\": \"array\"\n      },\n      \"interface_method_ref\": {\n        \"anyOf\": [\n          {\n            \"$ref\": \"#/$defs/Ref\"\n          },\n          {\n            \"type\": \"null\"\n          }\n        ],\n        \"default\": null\n      }\n    },\n    \"required\": [\n      \"request_refs\"\n    ],\n    \"title\": \"Inputs\",\n    \"type\": \"object\"\n  }\n}",
+      "annotations": null,
+      "_meta": null
+    },
+    {
+      "type": "text",
+      "text": "{\n  \"name\": \"source_discover\",\n  \"long_running\": true,\n  \"description\": \"提交真实来源发现和接口匹配任务，不构建镜像\",\n  \"input_schema\": {\n    \"$defs\": {\n      \"Ref\": {\n        \"additionalProperties\": false,\n        \"properties\": {\n          \"id\": {\n            \"pattern\": \"^[0-9a-f]{32}$\",\n            \"title\": \"Id\",\n            \"type\": \"string\"\n          },\n          \"version\": {\n            \"minimum\": 1,\n            \"title\": \"Version\",\n            \"type\": \"integer\"\n          }\n        },\n        \"required\": [\n          \"id\",\n          \"version\"\n        ],\n        \"title\": \"Ref\",\n        \"type\": \"object\"\n      }\n    },\n    \"additionalProperties\": false,\n    \"properties\": {\n      \"request_refs\": {\n        \"items\": {\n          \"$ref\": \"#/$defs/Ref\"\n        },\n        \"maxItems\": 8,\n        \"title\": \"Request Refs\",\n        \"type\": \"array\"\n      },\n      \"data_refs\": {\n        \"items\": {\n          \"$ref\": \"#/$defs/Ref\"\n        },\n        \"maxItems\": 30,\n        \"title\": \"Data Refs\",\n        \"type\": \"array\"\n      },\n      \"interface_method_ref\": {\n        \"anyOf\": [\n          {\n            \"$ref\": \"#/$defs/Ref\"\n          },\n          {\n            \"type\": \"null\"\n          }\n        ],\n        \"default\": null\n      },\n      \"source_refs\": {\n        \"items\": {\n          \"$ref\": \"#/$defs/Ref\"\n        },\n        \"maxItems\": 12,\n        \"minItems\": 1,\n        \"title\": \"Source Refs\",\n        \"type\": \"array\"\n      },\n      \"goal\": {\n        \"maxLength\": 12000,\n        \"minLength\": 1,\n        \"title\": \"Goal\",\n        \"type\": \"string\"\n      },\n      \"interfaces\": {\n        \"additionalProperties\": true,\n        \"title\": \"Interfaces\",\n        \"type\": \"object\"\n      },\n      \"environment_reuse\": {\n        \"default\": \"compatible\",\n        \"enum\": [\n          \"compatible\",\n          \"off\"\n        ],\n        \"title\": \"Environment Reuse\",\n        \"type\": \"string\"\n      },\n      \"previous_job_id\": {\n        \"anyOf\": [\n          {\n            \"type\": \"string\"\n          },\n          {\n            \"type\": \"null\"\n          }\n        ],\n        \"default\": null,\n        \"title\": \"Previous Job Id\"\n      }\n    },\n    \"required\": [\n      \"source_refs\",\n      \"goal\"\n    ],\n    \"title\": \"Package\",\n    \"type\": \"object\"\n  }\n}",
+      "annotations": null,
+      "_meta": null
+    },
+    {
+      "type": "text",
+      "text": "{\n  \"name\": \"packaging_submit\",\n  \"long_running\": true,\n  \"description\": \"提交有编号的封装尝试，复用原容器构建与验证链\",\n  \"input_schema\": {\n    \"$defs\": {\n      \"Ref\": {\n        \"additionalProperties\": false,\n        \"properties\": {\n          \"id\": {\n            \"pattern\": \"^[0-9a-f]{32}$\",\n            \"title\": \"Id\",\n            \"type\": \"string\"\n          },\n          \"version\": {\n            \"minimum\": 1,\n            \"title\": \"Version\",\n            \"type\": \"integer\"\n          }\n        },\n        \"required\": [\n          \"id\",\n          \"version\"\n        ],\n        \"title\": \"Ref\",\n        \"type\": \"object\"\n      }\n    },\n    \"additionalProperties\": false,\n    \"properties\": {\n      \"request_refs\": {\n        \"items\": {\n          \"$ref\": \"#/$defs/Ref\"\n        },\n        \"maxItems\": 8,\n        \"title\": \"Request Refs\",\n        \"type\": \"array\"\n      },\n      \"data_refs\": {\n        \"items\": {\n          \"$ref\": \"#/$defs/Ref\"\n        },\n        \"maxItems\": 30,\n        \"title\": \"Data Refs\",\n        \"type\": \"array\"\n      },\n      \"interface_method_ref\": {\n        \"anyOf\": [\n          {\n            \"$ref\": \"#/$defs/Ref\"\n          },\n          {\n            \"type\": \"null\"\n          }\n        ],\n        \"default\": null\n      },\n      \"source_refs\": {\n        \"items\": {\n          \"$ref\": \"#/$defs/Ref\"\n        },\n        \"maxItems\": 12,\n        \"minItems\": 1,\n        \"title\": \"Source Refs\",\n        \"type\": \"array\"\n      },\n      \"goal\": {\n        \"maxLength\": 12000,\n        \"minLength\": 1,\n        \"title\": \"Goal\",\n        \"type\": \"string\"\n      },\n      \"interfaces\": {\n        \"additionalProperties\": true,\n        \"title\": \"Interfaces\",\n        \"type\": \"object\"\n      },\n      \"environment_reuse\": {\n        \"default\": \"compatible\",\n        \"enum\": [\n          \"compatible\",\n          \"off\"\n        ],\n        \"title\": \"Environment Reuse\",\n        \"type\": \"string\"\n      },\n      \"previous_job_id\": {\n        \"anyOf\": [\n          {\n            \"type\": \"string\"\n          },\n          {\n            \"type\": \"null\"\n          }\n        ],\n        \"default\": null,\n        \"title\": \"Previous Job Id\"\n      }\n    },\n    \"required\": [\n      \"source_refs\",\n      \"goal\"\n    ],\n    \"title\": \"Package\",\n    \"type\": \"object\"\n  }\n}",
+      "annotations": null,
+      "_meta": null
+    },
+    {
+      "type": "text",
+      "text": "{\n  \"name\": \"method_run\",\n  \"long_running\": true,\n  \"description\": \"运行固定方法包与标准请求，科学代码只在容器内执行\",\n  \"input_schema\": {\n    \"$defs\": {\n      \"Ref\": {\n        \"additionalProperties\": false,\n        \"properties\": {\n          \"id\": {\n            \"pattern\": \"^[0-9a-f]{32}$\",\n            \"title\": \"Id\",\n            \"type\": \"string\"\n          },\n          \"version\": {\n            \"minimum\": 1,\n            \"title\": \"Version\",\n            \"type\": \"integer\"\n          }\n        },\n        \"required\": [\n          \"id\",\n          \"version\"\n        ],\n        \"title\": \"Ref\",\n        \"type\": \"object\"\n      }\n    },\n    \"additionalProperties\": false,\n    \"properties\": {\n      \"request_refs\": {\n        \"items\": {\n          \"$ref\": \"#/$defs/Ref\"\n        },\n        \"maxItems\": 8,\n        \"minItems\": 1,\n        \"title\": \"Request Refs\",\n        \"type\": \"array\"\n      },\n      \"data_refs\": {\n        \"items\": {\n          \"$ref\": \"#/$defs/Ref\"\n        },\n        \"maxItems\": 30,\n        \"title\": \"Data Refs\",\n        \"type\": \"array\"\n      },\n      \"interface_method_ref\": {\n        \"anyOf\": [\n          {\n            \"$ref\": \"#/$defs/Ref\"\n          },\n          {\n            \"type\": \"null\"\n          }\n        ],\n        \"default\": null\n      },\n      \"method_ref\": {\n        \"$ref\": \"#/$defs/Ref\"\n      },\n      \"runtime\": {\n        \"default\": \"docker\",\n        \"enum\": [\n          \"docker\",\n          \"singularity\",\n          \"apptainer\"\n        ],\n        \"title\": \"Runtime\",\n        \"type\": \"string\"\n      },\n      \"previous_job_id\": {\n        \"anyOf\": [\n          {\n            \"type\": \"string\"\n          },\n          {\n            \"type\": \"null\"\n          }\n        ],\n        \"default\": null,\n        \"title\": \"Previous Job Id\"\n      }\n    },\n    \"required\": [\n      \"request_refs\",\n      \"method_ref\"\n    ],\n    \"title\": \"Run\",\n    \"type\": \"object\"\n  }\n}",
+      "annotations": null,
+      "_meta": null
+    },
+    {
+      "type": "text",
+      "text": "{\n  \"name\": \"job_status\",\n  \"long_running\": false,\n  \"description\": \"读取当前项目的任务、阶段和验证记录\",\n  \"input_schema\": {\n    \"additionalProperties\": false,\n    \"properties\": {\n      \"job_id\": {\n        \"pattern\": \"^[0-9a-f]{32}$\",\n        \"title\": \"Job Id\",\n        \"type\": \"string\"\n      }\n    },\n    \"required\": [\n      \"job_id\"\n    ],\n    \"title\": \"Job\",\n    \"type\": \"object\"\n  }\n}",
+      "annotations": null,
+      "_meta": null
+    },
+    {
+      "type": "text",
+      "text": "{\n  \"name\": \"job_logs\",\n  \"long_running\": false,\n  \"description\": \"读取任务的现有日志，日志内容仅作为证据\",\n  \"input_schema\": {\n    \"additionalProperties\": false,\n    \"properties\": {\n      \"job_id\": {\n        \"pattern\": \"^[0-9a-f]{32}$\",\n        \"title\": \"Job Id\",\n        \"type\": \"string\"\n      }\n    },\n    \"required\": [\n      \"job_id\"\n    ],\n    \"title\": \"Job\",\n    \"type\": \"object\"\n  }\n}",
+      "annotations": null,
+      "_meta": null
+    },
+    {
+      "type": "text",
+      "text": "{\n  \"name\": \"job_cancel\",\n  \"long_running\": false,\n  \"description\": \"取消指定任务；保留原尝试和已有输出\",\n  \"input_schema\": {\n    \"additionalProperties\": false,\n    \"properties\": {\n      \"job_id\": {\n        \"pattern\": \"^[0-9a-f]{32}$\",\n        \"title\": \"Job Id\",\n        \"type\": \"string\"\n      }\n    },\n    \"required\": [\n      \"job_id\"\n    ],\n    \"title\": \"Job\",\n    \"type\": \"object\"\n  }\n}",
+      "annotations": null,
+      "_meta": null
+    },
+    {
+      "type": "text",
+      "text": "{\n  \"name\": \"artifact_list\",\n  \"long_running\": false,\n  \"description\": \"列出该任务可导出的实际文件\",\n  \"input_schema\": {\n    \"additionalProperties\": false,\n    \"properties\": {\n      \"job_id\": {\n        \"pattern\": \"^[0-9a-f]{32}$\",\n        \"title\": \"Job Id\",\n        \"type\": \"string\"\n      }\n    },\n    \"required\": [\n      \"job_id\"\n    ],\n    \"title\": \"Job\",\n    \"type\": \"object\"\n  }\n}",
+      "annotations": null,
+      "_meta": null
+    },
+    {
+      "type": "text",
+      "text": "{\n  \"name\": \"result_export\",\n  \"long_running\": false,\n  \"description\": \"为实际文件签发短期下载链接，不伪造输出\",\n  \"input_schema\": {\n    \"additionalProperties\": false,\n    \"properties\": {\n      \"job_id\": {\n        \"pattern\": \"^[0-9a-f]{32}$\",\n        \"title\": \"Job Id\",\n        \"type\": \"string\"\n      },\n      \"filename\": {\n        \"maxLength\": 1000,\n        \"minLength\": 1,\n        \"title\": \"Filename\",\n        \"type\": \"string\"\n      },\n      \"scope\": {\n        \"default\": \"result\",\n        \"enum\": [\n          \"result\",\n          \"method\"\n        ],\n        \"title\": \"Scope\",\n        \"type\": \"string\"\n      }\n    },\n    \"required\": [\n      \"job_id\",\n      \"filename\"\n    ],\n    \"title\": \"Export\",\n    \"type\": \"object\"\n  }\n}",
+      "annotations": null,
+      "_meta": null
+    },
+    {
+      "type": "text",
+      "text": "{\n  \"name\": \"experience_capture\",\n  \"long_running\": false,\n  \"description\": \"保存终态尝试及其版本、前提、失败和验证依据\",\n  \"input_schema\": {\n    \"additionalProperties\": false,\n    \"properties\": {\n      \"job_id\": {\n        \"pattern\": \"^[0-9a-f]{32}$\",\n        \"title\": \"Job Id\",\n        \"type\": \"string\"\n      }\n    },\n    \"required\": [\n      \"job_id\"\n    ],\n    \"title\": \"Job\",\n    \"type\": \"object\"\n  }\n}",
+      "annotations": null,
+      "_meta": null
+    },
+    {
+      "type": "text",
+      "text": "{\n  \"name\": \"experience_candidates\",\n  \"long_running\": false,\n  \"description\": \"按固定方法版本和接口查询项目内经验，必须重新验证\",\n  \"input_schema\": {\n    \"$defs\": {\n      \"Ref\": {\n        \"additionalProperties\": false,\n        \"properties\": {\n          \"id\": {\n            \"pattern\": \"^[0-9a-f]{32}$\",\n            \"title\": \"Id\",\n            \"type\": \"string\"\n          },\n          \"version\": {\n            \"minimum\": 1,\n            \"title\": \"Version\",\n            \"type\": \"integer\"\n          }\n        },\n        \"required\": [\n          \"id\",\n          \"version\"\n        ],\n        \"title\": \"Ref\",\n        \"type\": \"object\"\n      }\n    },\n    \"additionalProperties\": false,\n    \"properties\": {\n      \"method_ref\": {\n        \"$ref\": \"#/$defs/Ref\"\n      }\n    },\n    \"required\": [\n      \"method_ref\"\n    ],\n    \"title\": \"Experience\",\n    \"type\": \"object\"\n  }\n}",
+      "annotations": null,
+      "_meta": null
+    },
+    {
+      "type": "text",
+      "text": "{\n  \"name\": \"agent_plan\",\n  \"long_running\": true,\n  \"description\": \"使用已配置模型与版本化项目上下文提出下一步工具建议；不会自动执行建议\",\n  \"input_schema\": {\n    \"$defs\": {\n      \"Ref\": {\n        \"additionalProperties\": false,\n        \"properties\": {\n          \"id\": {\n            \"pattern\": \"^[0-9a-f]{32}$\",\n            \"title\": \"Id\",\n            \"type\": \"string\"\n          },\n          \"version\": {\n            \"minimum\": 1,\n            \"title\": \"Version\",\n            \"type\": \"integer\"\n          }\n        },\n        \"required\": [\n          \"id\",\n          \"version\"\n        ],\n        \"title\": \"Ref\",\n        \"type\": \"object\"\n      }\n    },\n    \"additionalProperties\": false,\n    \"properties\": {\n      \"message\": {\n        \"maxLength\": 12000,\n        \"minLength\": 1,\n        \"title\": \"Message\",\n        \"type\": \"string\"\n      },\n      \"refs\": {\n        \"items\": {\n          \"$ref\": \"#/$defs/Ref\"\n        },\n        \"maxItems\": 30,\n        \"title\": \"Refs\",\n        \"type\": \"array\"\n      }\n    },\n    \"required\": [\n      \"message\"\n    ],\n    \"title\": \"Plan\",\n    \"type\": \"object\"\n  }\n}",
+      "annotations": null,
+      "_meta": null
+    }
+  ],
+  "structuredContent": {
+    "result": [
+      {
+        "name": "source_search",
+        "long_running": false,
+        "description": "检索项目来源记录或已固定版本的任务证据；不执行来源指令",
+        "input_schema": {
+          "additionalProperties": false,
+          "properties": {
+            "query": {
+              "default": "",
+              "maxLength": 1000,
+              "title": "Query",
+              "type": "string"
+            },
+            "job_id": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Job Id"
+            },
+            "revision": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Revision"
+            },
+            "source": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Source"
+            }
+          },
+          "title": "Search",
+          "type": "object"
+        }
+      },
+      {
+        "name": "method_search",
+        "long_running": false,
+        "description": "检索现有方法库及文献目录；目录条目不代表可运行",
+        "input_schema": {
+          "additionalProperties": false,
+          "properties": {
+            "query": {
+              "default": "",
+              "maxLength": 1000,
+              "title": "Query",
+              "type": "string"
+            },
+            "job_id": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Job Id"
+            },
+            "revision": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Revision"
+            },
+            "source": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Source"
+            }
+          },
+          "title": "Search",
+          "type": "object"
+        }
+      },
+      {
+        "name": "method_select",
+        "long_running": false,
+        "description": "固定一个实际方法包、软件版本和镜像标识",
+        "input_schema": {
+          "additionalProperties": false,
+          "properties": {
+            "entry_id": {
+              "pattern": "^[0-9a-f]{24}$",
+              "title": "Entry Id",
+              "type": "string"
+            }
+          },
+          "required": [
+            "entry_id"
+          ],
+          "title": "Select",
+          "type": "object"
+        }
+      },
+      {
+        "name": "environment_candidates",
+        "long_running": false,
+        "description": "查询实际环境与软件版本；候选仍须重新验证",
+        "input_schema": {
+          "additionalProperties": false,
+          "properties": {
+            "software": {
+              "default": "",
+              "maxLength": 150,
+              "title": "Software",
+              "type": "string"
+            }
+          },
+          "title": "Environment",
+          "type": "object"
+        }
+      },
+      {
+        "name": "input_inspect",
+        "long_running": false,
+        "description": "检查项目输入结构，不把文件格式当作数据尺度",
+        "input_schema": {
+          "$defs": {
+            "Ref": {
+              "additionalProperties": false,
+              "properties": {
+                "id": {
+                  "pattern": "^[0-9a-f]{32}$",
+                  "title": "Id",
+                  "type": "string"
+                },
+                "version": {
+                  "minimum": 1,
+                  "title": "Version",
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "id",
+                "version"
+              ],
+              "title": "Ref",
+              "type": "object"
+            }
+          },
+          "additionalProperties": false,
+          "properties": {
+            "input_ref": {
+              "$ref": "#/$defs/Ref"
+            }
+          },
+          "required": [
+            "input_ref"
+          ],
+          "title": "Inspect",
+          "type": "object"
+        }
+      },
+      {
+        "name": "input_check",
+        "long_running": true,
+        "description": "在持久任务中执行现有标准输入检查",
+        "input_schema": {
+          "$defs": {
+            "Ref": {
+              "additionalProperties": false,
+              "properties": {
+                "id": {
+                  "pattern": "^[0-9a-f]{32}$",
+                  "title": "Id",
+                  "type": "string"
+                },
+                "version": {
+                  "minimum": 1,
+                  "title": "Version",
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "id",
+                "version"
+              ],
+              "title": "Ref",
+              "type": "object"
+            }
+          },
+          "additionalProperties": false,
+          "properties": {
+            "request_refs": {
+              "items": {
+                "$ref": "#/$defs/Ref"
+              },
+              "maxItems": 8,
+              "minItems": 1,
+              "title": "Request Refs",
+              "type": "array"
+            },
+            "data_refs": {
+              "items": {
+                "$ref": "#/$defs/Ref"
+              },
+              "maxItems": 30,
+              "title": "Data Refs",
+              "type": "array"
+            },
+            "interface_method_ref": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Ref"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null
+            }
+          },
+          "required": [
+            "request_refs"
+          ],
+          "title": "Inputs",
+          "type": "object"
+        }
+      },
+      {
+        "name": "source_discover",
+        "long_running": true,
+        "description": "提交真实来源发现和接口匹配任务，不构建镜像",
+        "input_schema": {
+          "$defs": {
+            "Ref": {
+              "additionalProperties": false,
+              "properties": {
+                "id": {
+                  "pattern": "^[0-9a-f]{32}$",
+                  "title": "Id",
+                  "type": "string"
+                },
+                "version": {
+                  "minimum": 1,
+                  "title": "Version",
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "id",
+                "version"
+              ],
+              "title": "Ref",
+              "type": "object"
+            }
+          },
+          "additionalProperties": false,
+          "properties": {
+            "request_refs": {
+              "items": {
+                "$ref": "#/$defs/Ref"
+              },
+              "maxItems": 8,
+              "title": "Request Refs",
+              "type": "array"
+            },
+            "data_refs": {
+              "items": {
+                "$ref": "#/$defs/Ref"
+              },
+              "maxItems": 30,
+              "title": "Data Refs",
+              "type": "array"
+            },
+            "interface_method_ref": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Ref"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null
+            },
+            "source_refs": {
+              "items": {
+                "$ref": "#/$defs/Ref"
+              },
+              "maxItems": 12,
+              "minItems": 1,
+              "title": "Source Refs",
+              "type": "array"
+            },
+            "goal": {
+              "maxLength": 12000,
+              "minLength": 1,
+              "title": "Goal",
+              "type": "string"
+            },
+            "interfaces": {
+              "additionalProperties": true,
+              "title": "Interfaces",
+              "type": "object"
+            },
+            "environment_reuse": {
+              "default": "compatible",
+              "enum": [
+                "compatible",
+                "off"
+              ],
+              "title": "Environment Reuse",
+              "type": "string"
+            },
+            "previous_job_id": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Previous Job Id"
+            }
+          },
+          "required": [
+            "source_refs",
+            "goal"
+          ],
+          "title": "Package",
+          "type": "object"
+        }
+      },
+      {
+        "name": "packaging_submit",
+        "long_running": true,
+        "description": "提交有编号的封装尝试，复用原容器构建与验证链",
+        "input_schema": {
+          "$defs": {
+            "Ref": {
+              "additionalProperties": false,
+              "properties": {
+                "id": {
+                  "pattern": "^[0-9a-f]{32}$",
+                  "title": "Id",
+                  "type": "string"
+                },
+                "version": {
+                  "minimum": 1,
+                  "title": "Version",
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "id",
+                "version"
+              ],
+              "title": "Ref",
+              "type": "object"
+            }
+          },
+          "additionalProperties": false,
+          "properties": {
+            "request_refs": {
+              "items": {
+                "$ref": "#/$defs/Ref"
+              },
+              "maxItems": 8,
+              "title": "Request Refs",
+              "type": "array"
+            },
+            "data_refs": {
+              "items": {
+                "$ref": "#/$defs/Ref"
+              },
+              "maxItems": 30,
+              "title": "Data Refs",
+              "type": "array"
+            },
+            "interface_method_ref": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Ref"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null
+            },
+            "source_refs": {
+              "items": {
+                "$ref": "#/$defs/Ref"
+              },
+              "maxItems": 12,
+              "minItems": 1,
+              "title": "Source Refs",
+              "type": "array"
+            },
+            "goal": {
+              "maxLength": 12000,
+              "minLength": 1,
+              "title": "Goal",
+              "type": "string"
+            },
+            "interfaces": {
+              "additionalProperties": true,
+              "title": "Interfaces",
+              "type": "object"
+            },
+            "environment_reuse": {
+              "default": "compatible",
+              "enum": [
+                "compatible",
+                "off"
+              ],
+              "title": "Environment Reuse",
+              "type": "string"
+            },
+            "previous_job_id": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Previous Job Id"
+            }
+          },
+          "required": [
+            "source_refs",
+            "goal"
+          ],
+          "title": "Package",
+          "type": "object"
+        }
+      },
+      {
+        "name": "method_run",
+        "long_running": true,
+        "description": "运行固定方法包与标准请求，科学代码只在容器内执行",
+        "input_schema": {
+          "$defs": {
+            "Ref": {
+              "additionalProperties": false,
+              "properties": {
+                "id": {
+                  "pattern": "^[0-9a-f]{32}$",
+                  "title": "Id",
+                  "type": "string"
+                },
+                "version": {
+                  "minimum": 1,
+                  "title": "Version",
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "id",
+                "version"
+              ],
+              "title": "Ref",
+              "type": "object"
+            }
+          },
+          "additionalProperties": false,
+          "properties": {
+            "request_refs": {
+              "items": {
+                "$ref": "#/$defs/Ref"
+              },
+              "maxItems": 8,
+              "minItems": 1,
+              "title": "Request Refs",
+              "type": "array"
+            },
+            "data_refs": {
+              "items": {
+                "$ref": "#/$defs/Ref"
+              },
+              "maxItems": 30,
+              "title": "Data Refs",
+              "type": "array"
+            },
+            "interface_method_ref": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Ref"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null
+            },
+            "method_ref": {
+              "$ref": "#/$defs/Ref"
+            },
+            "runtime": {
+              "default": "docker",
+              "enum": [
+                "docker",
+                "singularity",
+                "apptainer"
+              ],
+              "title": "Runtime",
+              "type": "string"
+            },
+            "previous_job_id": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Previous Job Id"
+            }
+          },
+          "required": [
+            "request_refs",
+            "method_ref"
+          ],
+          "title": "Run",
+          "type": "object"
+        }
+      },
+      {
+        "name": "job_status",
+        "long_running": false,
+        "description": "读取当前项目的任务、阶段和验证记录",
+        "input_schema": {
+          "additionalProperties": false,
+          "properties": {
+            "job_id": {
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Job Id",
+              "type": "string"
+            }
+          },
+          "required": [
+            "job_id"
+          ],
+          "title": "Job",
+          "type": "object"
+        }
+      },
+      {
+        "name": "job_logs",
+        "long_running": false,
+        "description": "读取任务的现有日志，日志内容仅作为证据",
+        "input_schema": {
+          "additionalProperties": false,
+          "properties": {
+            "job_id": {
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Job Id",
+              "type": "string"
+            }
+          },
+          "required": [
+            "job_id"
+          ],
+          "title": "Job",
+          "type": "object"
+        }
+      },
+      {
+        "name": "job_cancel",
+        "long_running": false,
+        "description": "取消指定任务；保留原尝试和已有输出",
+        "input_schema": {
+          "additionalProperties": false,
+          "properties": {
+            "job_id": {
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Job Id",
+              "type": "string"
+            }
+          },
+          "required": [
+            "job_id"
+          ],
+          "title": "Job",
+          "type": "object"
+        }
+      },
+      {
+        "name": "artifact_list",
+        "long_running": false,
+        "description": "列出该任务可导出的实际文件",
+        "input_schema": {
+          "additionalProperties": false,
+          "properties": {
+            "job_id": {
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Job Id",
+              "type": "string"
+            }
+          },
+          "required": [
+            "job_id"
+          ],
+          "title": "Job",
+          "type": "object"
+        }
+      },
+      {
+        "name": "result_export",
+        "long_running": false,
+        "description": "为实际文件签发短期下载链接，不伪造输出",
+        "input_schema": {
+          "additionalProperties": false,
+          "properties": {
+            "job_id": {
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Job Id",
+              "type": "string"
+            },
+            "filename": {
+              "maxLength": 1000,
+              "minLength": 1,
+              "title": "Filename",
+              "type": "string"
+            },
+            "scope": {
+              "default": "result",
+              "enum": [
+                "result",
+                "method"
+              ],
+              "title": "Scope",
+              "type": "string"
+            }
+          },
+          "required": [
+            "job_id",
+            "filename"
+          ],
+          "title": "Export",
+          "type": "object"
+        }
+      },
+      {
+        "name": "experience_capture",
+        "long_running": false,
+        "description": "保存终态尝试及其版本、前提、失败和验证依据",
+        "input_schema": {
+          "additionalProperties": false,
+          "properties": {
+            "job_id": {
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Job Id",
+              "type": "string"
+            }
+          },
+          "required": [
+            "job_id"
+          ],
+          "title": "Job",
+          "type": "object"
+        }
+      },
+      {
+        "name": "experience_candidates",
+        "long_running": false,
+        "description": "按固定方法版本和接口查询项目内经验，必须重新验证",
+        "input_schema": {
+          "$defs": {
+            "Ref": {
+              "additionalProperties": false,
+              "properties": {
+                "id": {
+                  "pattern": "^[0-9a-f]{32}$",
+                  "title": "Id",
+                  "type": "string"
+                },
+                "version": {
+                  "minimum": 1,
+                  "title": "Version",
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "id",
+                "version"
+              ],
+              "title": "Ref",
+              "type": "object"
+            }
+          },
+          "additionalProperties": false,
+          "properties": {
+            "method_ref": {
+              "$ref": "#/$defs/Ref"
+            }
+          },
+          "required": [
+            "method_ref"
+          ],
+          "title": "Experience",
+          "type": "object"
+        }
+      },
+      {
+        "name": "agent_plan",
+        "long_running": true,
+        "description": "使用已配置模型与版本化项目上下文提出下一步工具建议；不会自动执行建议",
+        "input_schema": {
+          "$defs": {
+            "Ref": {
+              "additionalProperties": false,
+              "properties": {
+                "id": {
+                  "pattern": "^[0-9a-f]{32}$",
+                  "title": "Id",
+                  "type": "string"
+                },
+                "version": {
+                  "minimum": 1,
+                  "title": "Version",
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "id",
+                "version"
+              ],
+              "title": "Ref",
+              "type": "object"
+            }
+          },
+          "additionalProperties": false,
+          "properties": {
+            "message": {
+              "maxLength": 12000,
+              "minLength": 1,
+              "title": "Message",
+              "type": "string"
+            },
+            "refs": {
+              "items": {
+                "$ref": "#/$defs/Ref"
+              },
+              "maxItems": 30,
+              "title": "Refs",
+              "type": "array"
+            }
+          },
+          "required": [
+            "message"
+          ],
+          "title": "Plan",
+          "type": "object"
+        }
+      }
+    ]
+  },
+  "isError": false,
+  "resultType": "complete"
+}

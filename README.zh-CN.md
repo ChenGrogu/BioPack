@@ -1,3 +1,5 @@
+**开发更新（2026-12-01）：** **0.8.5.dev5** 保留旧版完整功能，新增持久项目工作台，并采用白色背景和 BioPack Logo。[实际运行检查](docs/release-0.8.5.dev5.md) · [真实截图](docs/workbench-screenshots-20261201.md) · [项目使用指南](docs/workbench-guide.md)。
+
 <p align="center">
   <img src="docs/assets/biopack-logo.svg" width="380" alt="BioPack">
 </p>
@@ -22,7 +24,7 @@ BioPack用于将RNA和ATAC分析软件封装为Docker与SIF容器。系统通过
 
 <p align="center"><em>从来源识别、适配器生成，到容器运行与方法复用。</em> <a href="docs/assets/biopack-framework.svg">SVG版本</a></p>
 
-当前发布版本为 **0.8.4rc13（预发布）**。具体支持的流程与验证结果见[版本记录](docs/release-0.8.4rc13.md)及[方法评估记录](docs/capability-completion-20261130.md)。
+当前源码为 **0.8.5.dev5（开发预发布）**。旧封装、方法顾问、数据工作区、镜像库、CLI 和 REST/MCP 均保留。见[本版本检查与限制](docs/release-0.8.5.dev5.md)以及单独记录的[科学方法评估](docs/capability-completion-20261130.md)。
 
 ## 安装
 
@@ -56,6 +58,10 @@ bash scripts/start-console.sh
 ## 使用
 
 ### 网页界面
+
+![BioPack 研究项目工作台与实际容器结果](docs/assets/screenshots/workbench-20261201/workbench.png)
+
+新旧视图共用同一后台。[查看完整图库](docs/workbench-screenshots-20261201.md)。
 
 配置模型连接后，提交论文或仓库，指定分析用途和验证输入。在任务页面查看来源信息、构建日志和运行结果。已交付的方法可在镜像库中选择；“我的数据”用于检查输入并生成相应方法的运行请求。
 

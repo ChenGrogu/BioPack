@@ -1,0 +1,42 @@
+{
+  "protocol_version": "1.0.0",
+  "contract_id": "differential_expression/blocked_bulk_lrt@1.0.0",
+  "task_id": "differential_expression",
+  "profile_id": "blocked_bulk_lrt",
+  "tool": "edger_blocked_bulk_lrt",
+  "version": "source-snapshot",
+  "status": "passed",
+  "outputs": {
+    "core": {
+      "path": "differential.tsv",
+      "format": "tsv",
+      "semantic_type": "blocked_bulk_lrt_results",
+      "sha256": "176835f0df0272ed3930ecfa07176fd8ec743d732509d7ec6d57dd7e949555c8"
+    }
+  },
+  "warnings": [
+    "Experimental draft contract: execution passed, full profile lifecycle is not validated"
+  ],
+  "errors": [],
+  "original_runtime_reports": {
+    "result.json": {
+      "status": "preserved",
+      "path": "runtime-evidence-ee4f79c868dc401186a2d7994da21ecc/result.json",
+      "sha256": "9eb5712adf078794dd26c66c2b6bf0cc160efa87d16a0143be75779d23fb6c45",
+      "size_bytes": 628
+    },
+    "provenance.json": {
+      "status": "preserved",
+      "path": "runtime-evidence-ee4f79c868dc401186a2d7994da21ecc/provenance.json",
+      "sha256": "e0628bcbe93c8f40b3362477fdb3e84b4ba8fd3075fcac29d62f285f2a27edb0",
+      "size_bytes": 11775
+    },
+    "runtime.log": {
+      "path": "runtime-evidence-ee4f79c868dc401186a2d7994da21ecc/runtime.log",
+      "sha256": "6966e506991504f8a8299179662c3e1768f20019a0fb5c07e37c0da6b94a9a15"
+    }
+  },
+  "runtime": "singularity",
+  "image_id": "9c81a32bf7c425eefba18be97fb0b464d409cfac492727a59eec57003ca3643c",
+  "runtime_process_returncode": 0
+}

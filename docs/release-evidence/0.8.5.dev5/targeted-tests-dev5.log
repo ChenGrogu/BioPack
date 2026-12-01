@@ -1,0 +1,8 @@
+.........................................................                [100%]
+============================== warnings summary ===============================
+evaluation/tests/test_method_data.py::test_prepare_rejects_lossy_or_semantically_invalid_data[duplicate]
+  E:\paper2container\.venv\Lib\site-packages\anndata\_core\anndata.py:1756: UserWarning: Observation names are not unique. To make them unique, call `.obs_names_make_unique`.
+    utils.warn_names_duplicates("obs")
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+57 passed, 1 warning in 25.47s

@@ -1,0 +1,20 @@
+{
+  "repository": "https://github.com/TytopiaAI/singularity-research-agent",
+  "commit": "f4d4ae14037d77839953a92dc0becc26852b8a5f",
+  "snapshot": "D:\\BioPack\\workbench-development-20261130\\reference-review",
+  "files": {
+    "commit.json": "9a52696472d2f4f266d1a15221f7df3eaf89dac2d5fed0ab50ea8a9bebe7d32e",
+    "package.json": "8dad02c599aa110cd2d12339f8b6203af96adcc92cfa1ce864f5b4a917ecc885",
+    "tree.json": "23033cc215c5e185c069f06fe155ec7ea1330e603365b7653226bdb30cd871a9",
+    "packages/harness-extension/client.js": "f7331ef62e94ecf513b25ae0d385f543b7557ee92dc1c94f66d2f20ab204f23d",
+    "packages/harness-extension/index.js": "46a91bab0cba9734c7a2e61a8fdd4eb317143698d9285b7e2c19459165bdd755",
+    "src/main/harness-api.ts": "60221a313818adacb63c57c102104b3c35c9b14911f5937c2a0e188fb4f3d85f",
+    "src/main/harness-launcher.ts": "cbe075fd770bcf824ae841a260f33c36b9fbba11693ba3e0d27f5cd85f499d4d",
+    "src/main/harness-runtime.ts": "2630e4f12d50269d1a6b7041e14af671969fa80fb880446481a541e72b377145",
+    "src/main/knowledge-store.ts": "7c3157d6274ca8a3cff55f3c190348060ef97912c5c5aab824fe7d113dff4eed",
+    "src/main/latex-store.ts": "3f056b97f15272e50240f4090852b9e4d0c1fc1518bb83897d13a98986063baf",
+    "src/main/paths.ts": "0fa0b9de7475997fbac2eb07b55a151dfd6c10f986092729b5d7dd1da2b73eb6"
+  },
+  "scope": "Read-only source review; third-party code not executed",
+  "failed_fetch": "git clone: Recv failure: Connection was reset; used pinned API/raw fallback"
+}

@@ -1,0 +1,156 @@
+{
+  "name": "biopack-console",
+  "displayName": "BioPack · RNA/ATAC 方法封装",
+  "description": "从 PDF / GitHub 提交方法封装任务，在统一后台查看容器构建、验证和交付。",
+  "version": "0.3.0",
+  "publisher": "biopack-local",
+  "license": "SEE LICENSE IN LICENSE.txt",
+  "engines": {
+    "vscode": "^1.96.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "main": "./extension.js",
+  "activationEvents": [
+    "onView:biopack.jobs"
+  ],
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": false
+    },
+    "virtualWorkspaces": false
+  },
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "package": "vsce package --allow-missing-repository --skip-license"
+  },
+  "files": [
+    "extension.js",
+    "client.js",
+    "media/**",
+    "README.md",
+    "LICENSE.txt"
+  ],
+  "contributes": {
+    "commands": [
+      {
+        "command": "biopack.open",
+        "title": "BioPack: 打开工作台",
+        "icon": "$(link-external)"
+      },
+      {
+        "command": "biopack.start",
+        "title": "BioPack: 启动本地服务"
+      },
+      {
+        "command": "biopack.connect",
+        "title": "BioPack: 选择连接文件"
+      },
+      {
+        "command": "biopack.submit",
+        "title": "BioPack: 封装分析方法",
+        "icon": "$(add)"
+      },
+      {
+        "command": "biopack.refresh",
+        "title": "BioPack: 刷新任务",
+        "icon": "$(refresh)"
+      },
+      {
+        "command": "biopack.inspect",
+        "title": "BioPack: 查看任务记录"
+      },
+      {
+        "command": "biopack.cancel",
+        "title": "BioPack: 取消任务",
+        "icon": "$(close)"
+      }
+    ],
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "biopack",
+          "title": "BioPack",
+          "icon": "media/biopack.svg"
+        }
+      ]
+    },
+    "views": {
+      "biopack": [
+        {
+          "id": "biopack.jobs",
+          "name": "封装与运行任务"
+        }
+      ]
+    },
+    "viewsWelcome": [
+      {
+        "view": "biopack.jobs",
+        "contents": "从论文与代码构建可复现的分析镜像。\n[打开工作台](command:biopack.open)\n[提交新方法](command:biopack.submit)\n[启动本地服务](command:biopack.start)\n首次使用请先在项目 Python 环境安装 BioPack。"
+      }
+    ],
+    "menus": {
+      "view/title": [
+        {
+          "command": "biopack.submit",
+          "when": "view == biopack.jobs",
+          "group": "navigation"
+        },
+        {
+          "command": "biopack.refresh",
+          "when": "view == biopack.jobs",
+          "group": "navigation"
+        },
+        {
+          "command": "biopack.open",
+          "when": "view == biopack.jobs",
+          "group": "navigation"
+        }
+      ],
+      "view/item/context": [
+        {
+          "command": "biopack.cancel",
+          "when": "view == biopack.jobs && viewItem == cancellable",
+          "group": "inline"
+        }
+      ],
+      "explorer/context": [
+        {
+          "command": "biopack.submit",
+          "when": "resourceExtname == .pdf",
+          "group": "biopack"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "BioPack",
+      "properties": {
+        "biopack.projectRoot": {
+          "type": "string",
+          "default": "",
+          "description": "BioPack 项目路径；仅启动本地服务时使用。"
+        },
+        "biopack.pythonPath": {
+          "type": "string",
+          "default": "",
+          "description": "已安装 BioPack 的 Python 可执行文件；留空使用项目 .venv。"
+        },
+        "biopack.connectionFile": {
+          "type": "string",
+          "default": "",
+          "description": "本地 connection.json；留空使用用户目录 ~/.biopack/connection.json。不要填写或分享令牌。"
+        }
+      }
+    }
+  },
+  "devDependencies": {
+    "@vscode/test-electron": "3.1.0",
+    "@vscode/vsce": "4.1.1"
+  },
+  "overrides": {
+    "@vscode/vsce": {
+      "minimatch": "11.0.9"
+    }
+  }
+}

@@ -1,0 +1,69 @@
+{
+  "started": "2026-12-01T03:17:48.090Z",
+  "scope": "Desktop development, not a GPB benchmark",
+  "project_records_restored": 4,
+  "webPreferences": {
+    "nodeIntegration": false,
+    "contextIsolation": true,
+    "sandbox": true,
+    "webSecurity": true
+  },
+  "rendererNode": "undefined",
+  "tokenInURL": false,
+  "electron": "45.5.0",
+  "background_job": {
+    "project_id": "692fb342749e41ac929f3ac69d0fd43b",
+    "job_id": "a0ae47201ca04f25863f43516ec741fe"
+  },
+  "status_at_close": "running",
+  "background_result": {
+    "status": "passed",
+    "summary": {
+      "protocol_version": "1.0.0",
+      "contract_id": "differential_expression/blocked_bulk_lrt@1.0.0",
+      "task_id": "differential_expression",
+      "profile_id": "blocked_bulk_lrt",
+      "tool": "edger_blocked_bulk_lrt",
+      "version": "source-snapshot",
+      "status": "passed",
+      "outputs": {
+        "core": {
+          "path": "differential.tsv",
+          "format": "tsv",
+          "semantic_type": "blocked_bulk_lrt_results",
+          "sha256": "176835f0df0272ed3930ecfa07176fd8ec743d732509d7ec6d57dd7e949555c8"
+        }
+      },
+      "warnings": [
+        "Experimental draft contract: execution passed, full profile lifecycle is not validated"
+      ],
+      "errors": [],
+      "original_runtime_reports": {
+        "result.json": {
+          "status": "preserved",
+          "path": "runtime-evidence-bf1293121a61422996be65481f0bdcfa/result.json",
+          "sha256": "9eb5712adf078794dd26c66c2b6bf0cc160efa87d16a0143be75779d23fb6c45",
+          "size_bytes": 628
+        },
+        "provenance.json": {
+          "status": "preserved",
+          "path": "runtime-evidence-bf1293121a61422996be65481f0bdcfa/provenance.json",
+          "sha256": "a6be4b5467a91e894706e48563ab7077ed7fd450f461401b8899a1050a9deb4a",
+          "size_bytes": 11782
+        },
+        "runtime.log": {
+          "path": "runtime-evidence-bf1293121a61422996be65481f0bdcfa/runtime.log",
+          "sha256": "e55892516ff90f808908bdd6e26c2b1f7d4f1cef544668d96768df31b3ac1a1a"
+        }
+      },
+      "runtime": "docker",
+      "image_id": "sha256:70a33f621d7e5245b7b21087e56b660e9dd088a4012b2a828730ba9e659903b2",
+      "runtime_process_returncode": 0,
+      "console_elapsed_seconds": 16.453000000008615
+    }
+  },
+  "reconnect_same_jobs": true,
+  "backend_alive_after_close": true,
+  "status": "passed",
+  "finished": "2026-12-01T03:18:12.018Z"
+}

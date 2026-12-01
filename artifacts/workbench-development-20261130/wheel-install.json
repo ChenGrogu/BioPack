@@ -1,0 +1,49 @@
+{
+  "status": "passed",
+  "started": "2026-11-30T12:57:53.350366+00:00",
+  "commands": [
+    {
+      "stage": "build",
+      "returncode": 0,
+      "log_sha256": "877d43ba3e5161e7a35153015c7c1c09918883c3992d0de0eb0efca7a7e62859"
+    },
+    {
+      "stage": "venv",
+      "returncode": 0,
+      "log_sha256": "c1be2c7eb709174161ec5a7bf8f88cafac669b111c7f475042a5eeb4b4c7bf1c"
+    },
+    {
+      "stage": "install",
+      "returncode": 0,
+      "log_sha256": "7ac8bd7a704df1e59e7253644d8e301dfc930524a7327713423c6df38596aef8"
+    },
+    {
+      "stage": "independent-check",
+      "returncode": 0,
+      "log_sha256": "8ac92f132b445dab1440cef2d99bf21e5ef5deb7e2a4ed61c03c0e748481672c"
+    }
+  ],
+  "scientific_analysis": false,
+  "wheel": "D:\\BioPack\\workbench-development-20261130\\wheel-02\\dist\\biopack_rna_atac-0.8.5.dev1-py3-none-any.whl",
+  "wheel_sha256": "4eb54f87b900a8feccaa01e844130235e59b165bc1bf16ef1f3bd2e82bec3ffc",
+  "independent_environment": "E:\\paper2container\\.runtime\\workbench-wheel-085-dev1",
+  "result": {
+    "status": "passed",
+    "version": "0.8.5.dev1",
+    "catalog": {
+      "status": "passed",
+      "task_families": 40,
+      "extension_families": 21,
+      "profiles": 91,
+      "P0": 20,
+      "P1": 20,
+      "validated_profiles": 0,
+      "input_rule_profiles": 33
+    },
+    "installed_module": "E:\\paper2container\\.runtime\\workbench-wheel-085-dev1\\Lib\\site-packages\\biopack\\__init__.py",
+    "persistent_project": "1e17602661e5460fa7fb5a145aabc0b5",
+    "mcp_import": "passed",
+    "web_assets": "passed"
+  },
+  "finished": "2026-11-30T12:58:55.992645+00:00"
+}

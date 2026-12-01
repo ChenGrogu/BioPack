@@ -11,10 +11,10 @@ import os
 
 DIRECTORIES=('biopack','agent','adapters','data_types','docs','evaluation','tests','examples','extensions',
              'figures','integrations','interfaces','research','runtimes','scripts','task_specs','taxonomy','tools')
-ROOT_FILES=('README.md','AGENTS.md','pyproject.toml','setup.py','requirements.lock','.dockerignore','.gitignore',
+ROOT_FILES=('README.md','README.zh-CN.md','AGENTS.md','pyproject.toml','setup.py','requirements.lock','.dockerignore','.gitignore','.gitattributes',
             'agent.config.example.yaml','agent.api.config.example.yaml','config.example.yaml',
             'Install-BioPack.cmd','Start-BioPack.cmd','Install-BioPack-Codex.cmd','acceptance.json','acceptance-ui.json')
-EXCLUDE={'.git','__pycache__','node_modules','.pytest_cache','.venv','.runtime','.bootstrap','model-credentials',
+EXCLUDE={'.git','__pycache__','node_modules','.pytest_cache','.venv','.runtime','.bootstrap','model-credentials','_plotdeps',
          'auth.json','connection.json','model-settings.json','token','playwright-report','test-results'}
 EXCLUDED_SUFFIXES={'.pyc','.pyo','.sif','.tar','.tiff','.db','.sqlite','.sqlite3'}
 
@@ -24,6 +24,14 @@ def included(path, source):
     relative=path.relative_to(source)
     lowered=[part.lower() for part in relative.parts]
     if any(part in EXCLUDE or part.startswith('.env') for part in lowered):return False
+    # Figure previews can leave Chromium user profiles with extensionless cookies,
+    # login stores and tokens. Never archive hidden runtime directories or a
+    # browser profile even when it lives under an otherwise public source folder.
+    for parent in (path,*path.parents):
+        if parent==source:break
+        if parent.is_dir() and parent.name.startswith('.') and parent.name!='.github':return False
+        if parent.is_dir() and (parent/'pyvenv.cfg').is_file():return False
+        if parent.is_dir() and ((parent/'Local State').is_file() or ((parent/'Preferences').is_file() and (parent/'History').is_file())):return False
     if path.suffix.lower() in EXCLUDED_SUFFIXES:return False
     if path.name.lower().endswith(('-wal','-shm','-journal')):return False
     if lowered[0]=='biopack' and '_resources' in lowered:return False
@@ -47,7 +55,7 @@ def build_release(source,out):
         raise ValueError('Release output must be outside collected source directories')
     out.mkdir(parents=True,exist_ok=True)
     version=tomllib.loads((source/'pyproject.toml').read_text(encoding='utf8'))['project']['version'] if (source/'pyproject.toml').exists() else '0.8.1'
-    if not re.fullmatch(r'\d+\.\d+\.\d+',version):raise ValueError('Release requires a simple semantic version')
+    if not re.fullmatch(r'\d+\.\d+\.\d+(?:rc\d+|\.dev\d+)?',version):raise ValueError('Release requires a numeric version with optional rc/dev suffix')
     target=out/('BioPack-'+version);target.mkdir(exist_ok=False)
     files=[source/n for n in ROOT_FILES if (source/n).is_file()]
     for name in DIRECTORIES:
@@ -67,6 +75,10 @@ def build_release(source,out):
                     source/'artifacts/engineering-081-acceptance.json',
                     source/'artifacts/acceptance-before-081.json']
     evidence_files.extend(sorted((source/'artifacts').glob('arena-*/acceptance.json')))
+    # This curated receipt directory contains no connection files, credentials,
+    # database, raw model prompts, uploads or build contexts.
+    workbench=source/'artifacts/workbench-development-20261130'
+    evidence_files.extend(sorted(p for p in workbench.rglob('*') if p.is_file() and p.suffix in ('.json','.log','.png')))
     for evidence in evidence_files:
         if evidence.is_file() and included(evidence,source):
             dst=target/evidence.relative_to(source);dst.parent.mkdir(parents=True,exist_ok=True);shutil.copyfile(evidence,dst)

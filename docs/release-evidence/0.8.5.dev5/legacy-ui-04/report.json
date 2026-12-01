@@ -1,0 +1,69 @@
+{
+  "started": "2026-12-01T03:16:25.468Z",
+  "status": "passed",
+  "scope": "Merged UI and existing local data/advisor services; not scientific benchmarking",
+  "checks": [
+    {
+      "view": "new",
+      "status": "passed"
+    },
+    {
+      "view": "jobs",
+      "status": "passed"
+    },
+    {
+      "view": "library",
+      "status": "passed"
+    },
+    {
+      "view": "data",
+      "status": "passed"
+    },
+    {
+      "view": "advisor",
+      "status": "passed"
+    },
+    {
+      "view": "catalog",
+      "status": "passed"
+    },
+    {
+      "view": "model",
+      "status": "passed"
+    },
+    {
+      "view": "connect",
+      "status": "passed"
+    },
+    {
+      "action": "local_advisor_and_reload",
+      "status": "passed",
+      "model_call": false
+    },
+    {
+      "action": "advisor_handoff_without_build_submission",
+      "status": "passed"
+    },
+    {
+      "action": "official_logo_old_new_navigation_mobile",
+      "status": "passed"
+    }
+  ],
+  "errors": [],
+  "data_preparation": {
+    "prepared_id": "355eaf53f37f454d9bf9d5a9755a70d0",
+    "goal": "GSE290979 完整培养数据：检查原始 bulk RNA 计数并匹配已有方法",
+    "status": "passed",
+    "datasets": [
+      {
+        "id": "dataset_1",
+        "name": "matrix.h5ad",
+        "shape": [
+          31,
+          19417
+        ]
+      }
+    ]
+  },
+  "finished": "2026-12-01T03:16:36.125Z"
+}

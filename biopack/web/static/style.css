@@ -36,3 +36,14 @@ input::placeholder,textarea::placeholder{color:#6a7562}
 #job-contract-evidence{min-width:0;overflow-wrap:anywhere}#evidence-search input{max-width:100%}#evidence-results pre{max-width:100%;overflow:auto}
 .main-usage{margin-top:20px}.main-usage>h4{font-size:22px;margin:8px 0}.main-usage>details{margin:16px 0}.main-usage li{margin:10px 0;line-height:1.7}.usage-io{display:grid;grid-template-columns:1fr 1fr;gap:16px;background:#f4f5ef;padding:4px 16px;border-radius:8px}.usage-io strong{display:inline-block;margin-bottom:6px}@media(max-width:640px){.usage-io{grid-template-columns:1fr;gap:0}}
 .environment-library{padding:22px;margin:20px 0}.environment-library>summary{font-size:18px;cursor:pointer}.environment-library input,.environment-library textarea{max-width:100%}.environment-record,.environment-match{border-top:1px solid #dce0d6;padding:15px 0;margin-top:12px;overflow-wrap:anywhere}.environment-controls{display:flex;flex-wrap:wrap;gap:16px;align-items:end;margin:15px 0}.environment-controls label{flex:1 1 150px;min-width:0}.environment-record .table-wrap{max-height:340px;overflow:auto}.environment-match p{margin:6px 0}
+
+/* Use the same supplied BioPack logo in both views. */
+.brand img.brand-logo{width:190px;height:66px;object-fit:contain;max-width:100%}@media(max-width:760px){.brand img.brand-logo{width:140px;height:49px}}
+
+/* White workspace theme shared with the project view. */
+:root{--paper:#ffffff;--white:#ffffff;--line:#e3e7e5}
+body,.sidebar,.paper-panel,.usage-panel,.data-dataset{background:#fff}
+.sidebar{border-right-color:var(--line)}
+.paper-panel{box-shadow:none}
+input,select,textarea,.dropzone{background:#fff}
+.workspace,.model-shortcut{background:#fff}

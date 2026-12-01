@@ -1,0 +1,27 @@
+args<-commandArgs(trailingOnly=TRUE)
+stopifnot(length(args)==7L,as.character(packageVersion('glmGamPoi'))=='1.18.0')
+suppressPackageStartupMessages(library(glmGamPoi))
+y<-as.matrix(read.delim(args[1],row.names=1,check.names=FALSE))
+samples<-read.delim(args[2],row.names=1,check.names=FALSE,colClasses='character')
+stopifnot(identical(colnames(y),rownames(samples)),all(is.finite(y)),all(y>=0),all(y==floor(y)))
+covariates<-readLines(args[6],warn=FALSE)
+design_data<-samples[,c(covariates,'condition'),drop=FALSE]
+for(n in covariates)design_data[[n]]<-factor(design_data[[n]],levels=sort(unique(design_data[[n]])))
+design_data$condition<-factor(design_data$condition,levels=c(args[4],args[5],sort(setdiff(unique(design_data$condition),args[4:5]))))
+design<-model.matrix(~.,design_data)
+stopifnot(qr(design)$rank==ncol(design),nrow(design)>ncol(design))
+contrast<-rep(0,ncol(design));contrast[which(attr(design,'assign')==length(covariates)+1L)[1]]<-1
+set.seed(as.integer(args[7]))
+fit<-glm_gp(y,design=design,offset=0,size_factors='ratio',overdispersion=TRUE,
+  overdispersion_shrinkage=TRUE,ridge_penalty=0,do_cox_reid_adjustment=TRUE,subsample=FALSE,on_disk=FALSE,verbose=TRUE)
+result<-test_de(fit,contrast=contrast,pval_adjust_method='BH',sort_by=NULL,n_max=Inf,max_lfc=Inf)
+stopifnot(identical(as.character(result$name),rownames(y)),nrow(result)==nrow(y))
+expected_lfc<-as.vector(fit$Beta %*% contrast/log(2))
+stopifnot(isTRUE(all.equal(as.vector(result$lfc),expected_lfc,tolerance=1e-10)))
+stopifnot(all(is.na(result$pval)|(is.finite(result$pval)&result$pval>=0&result$pval<=1)))
+stopifnot(isTRUE(all.equal(result$adj_pval,p.adjust(result$pval,'BH'),tolerance=1e-10)))
+write.table(result,args[3],sep='\t',row.names=FALSE,quote=FALSE,na='NA')
+write.table(design,file.path(dirname(args[3]),'native-design.tsv'),sep='\t',col.names=NA,quote=FALSE)
+saveRDS(fit,file.path(dirname(args[3]),'native-fit.rds'))
+write.table(data.frame(check=c('unclipped_native_beta','BH_all_input_features','ordered_feature_identity'),passed=TRUE),
+  file.path(dirname(args[3]),'native-checks.tsv'),sep='\t',row.names=FALSE,quote=FALSE)

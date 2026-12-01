@@ -1,0 +1,666 @@
+{
+  "call_id": "43ef51714d6d43a090297088facaeb60",
+  "mode": "run",
+  "project_id": "2290b2750cd14b56be7384a35ff42bc0",
+  "session_id": "cd43a1e0d373457483e29f2d1ec938f0",
+  "controller_revision": "129e40bb02792e4fc0636a6b2e59ab2d0df7c267bef39b8e795bd58ad5db96d2",
+  "previous_job_id": "31ff1ae5b2ec4062b3ada2c1377ff78c",
+  "record_references": {
+    "data_refs": [
+      {
+        "id": "d9a305b8355c40aab0939abbb9f7ebb9",
+        "version": 1
+      }
+    ],
+    "interface_method_ref": {
+      "id": "7e5e1c8b3d704090948a37005c24d440",
+      "version": 1
+    },
+    "method_ref": {
+      "id": "7e5e1c8b3d704090948a37005c24d440",
+      "version": 1
+    },
+    "previous_job_id": "31ff1ae5b2ec4062b3ada2c1377ff78c",
+    "request_refs": [
+      {
+        "id": "39044b41333d486c927013773659225b",
+        "version": 1
+      }
+    ],
+    "runtime": "docker"
+  },
+  "selected_method": {
+    "bundle_sha256": "ddff491839611b748a327b3db2cf105783de339bf16230258814db410f5bcfc4",
+    "contract_id": "differential_expression/blocked_bulk_lrt@1.0.0",
+    "created": 1796012470.341236,
+    "data_kind": "see_request_provenance",
+    "default_title": "edger blocked bulk lrt",
+    "domains": [
+      "bulk_rna"
+    ],
+    "entry_id": "b2efea7a63de689a4239435a",
+    "example_available": false,
+    "example_source": null,
+    "fact_scope": "Registered delivery metadata; not validation on this project data",
+    "generation": {
+      "adapter_sha256": "b9cf7aa6556518bbb2740e09b33ec2a92ab6cb742ec37e2344c391c164af98e9",
+      "human_modifications": [],
+      "model": "gpt-6-astra",
+      "provider": "codex"
+    },
+    "has_sif": true,
+    "image_id": "sha256:70a33f621d7e5245b7b21087e56b660e9dd088a4012b2a828730ba9e659903b2",
+    "job_id": null,
+    "lifecycle": "draft",
+    "organization": {
+      "archived": false,
+      "collection": "",
+      "favorite": false,
+      "notes": "",
+      "tags": [],
+      "title": ""
+    },
+    "profile_id": "blocked_bulk_lrt",
+    "software_inventory": {
+      "coverage": {
+        "python": "complete_metadata",
+        "r": "measured_library_search_order",
+        "system": "dpkg_measured"
+      },
+      "image_id": "sha256:70a33f621d7e5245b7b21087e56b660e9dd088a4012b2a828730ba9e659903b2",
+      "image_size_bytes": 526592331,
+      "measured_at": 1796012075.752903,
+      "platform": {
+        "architecture": "amd64",
+        "os": "linux"
+      },
+      "python": "3.11.18",
+      "python_environment": "inherited",
+      "python_executable": "/usr/local/bin/python",
+      "python_packages": {
+        "PyYAML": "6.0.2",
+        "anndata": "0.11.4",
+        "array-api-compat": "1.16.0",
+        "attrs": "26.1.0",
+        "biopack-rna-atac": "0.1.0",
+        "cloudpickle": "3.1.3",
+        "colorama": "0.4.6",
+        "contourpy": "1.3.3",
+        "cycler": "0.12.1",
+        "fonttools": "4.68.0",
+        "formulaic": "1.2.2",
+        "formulaic-contrasts": "1.0.0",
+        "h5py": "3.16.0",
+        "iniconfig": "2.3.1",
+        "interface_meta": "2.0.1",
+        "joblib": "1.6.0",
+        "jsonschema": "4.23.0",
+        "jsonschema-specifications": "2025.9.1",
+        "kiwisolver": "1.5.1",
+        "legacy-api-wrap": "1.5",
+        "llvmlite": "0.50.0",
+        "matplotlib": "3.11.2",
+        "narwhals": "2.29.0",
+        "natsort": "8.4.0",
+        "networkx": "3.6.1",
+        "numba": "0.68.1",
+        "numpy": "2.2.6",
+        "packaging": "26.3",
+        "pandas": "2.2.3",
+        "patsy": "1.0.3",
+        "pillow": "13.0.0",
+        "pip": "24.0",
+        "pluggy": "1.7.0",
+        "pydeseq2": "0.5.2",
+        "pynndescent": "0.7.0",
+        "pyparsing": "3.3.3",
+        "pytest": "8.3.5",
+        "python-dateutil": "4.0.0",
+        "pytz": "2026.6",
+        "referencing": "0.37.0",
+        "rpds-py": "2026.9.1",
+        "scanpy": "1.11.2",
+        "scikit-learn": "1.6.1",
+        "scipy": "1.15.3",
+        "seaborn": "0.13.2",
+        "session-info2": "0.4.1",
+        "session_info": "1.0.1",
+        "setuptools": "79.0.1",
+        "statsmodels": "0.15.0",
+        "stdlib-list": "0.12.0",
+        "threadpoolctl": "3.8.0",
+        "tqdm": "4.70.1",
+        "typing_extensions": "4.16.0",
+        "tzdata": "2026.6",
+        "umap-learn": "0.6.0",
+        "wheel": "0.46.3",
+        "wrapt": "2.5.2"
+      },
+      "r_package_locations": {
+        "BiocGenerics": "/usr/lib/R/site-library",
+        "Matrix": "/opt/recent-r-lib",
+        "Rcpp": "/opt/recent-r-lib",
+        "base": "/usr/lib/R/library",
+        "compiler": "/usr/lib/R/library",
+        "datasets": "/usr/lib/R/library",
+        "edgeR": "/opt/recent-r-lib",
+        "grDevices": "/usr/lib/R/library",
+        "graphics": "/usr/lib/R/library",
+        "grid": "/usr/lib/R/library",
+        "jsonlite": "/opt/recent-r-lib",
+        "lattice": "/usr/lib/R/library",
+        "limma": "/usr/lib/R/site-library",
+        "locfit": "/usr/lib/R/site-library",
+        "methods": "/usr/lib/R/library",
+        "parallel": "/usr/lib/R/library",
+        "splines": "/usr/lib/R/library",
+        "statmod": "/usr/lib/R/site-library",
+        "stats": "/usr/lib/R/library",
+        "stats4": "/usr/lib/R/library",
+        "tcltk": "/usr/lib/R/library",
+        "tools": "/usr/lib/R/library",
+        "utils": "/usr/lib/R/library"
+      },
+      "r_packages": {
+        "BiocGenerics": "0.52.0",
+        "Matrix": "1.6-5",
+        "Rcpp": "1.0.14",
+        "base": "4.5.0",
+        "compiler": "4.5.0",
+        "datasets": "4.5.0",
+        "edgeR": "4.0.2",
+        "grDevices": "4.5.0",
+        "graphics": "4.5.0",
+        "grid": "4.5.0",
+        "jsonlite": "1.9.1",
+        "lattice": "0.22-7",
+        "limma": "3.62.2",
+        "locfit": "1.5-9.12",
+        "methods": "4.5.0",
+        "parallel": "4.5.0",
+        "splines": "4.5.0",
+        "statmod": "1.5.0",
+        "stats": "4.5.0",
+        "stats4": "4.5.0",
+        "tcltk": "4.5.0",
+        "tools": "4.5.0",
+        "utils": "4.5.0"
+      },
+      "r_shadowed_packages": {
+        "edgeR": [
+          {
+            "library": "/usr/lib/R/site-library",
+            "version": "4.4.2"
+          }
+        ]
+      },
+      "runtime_root": "/opt/biopack",
+      "schema_version": "1.0.0",
+      "scope": "Installed metadata in default library search order, not proof that every package/API works or GPU is available; explicit runtime library overrides require a new probe",
+      "status": "passed",
+      "system_packages": {
+        "adduser": "3.152",
+        "apt": "3.0.4",
+        "base-files": "13.8+deb13u7",
+        "base-passwd": "3.6.7",
+        "bash": "5.2.37-2+b10",
+        "binutils": "2.44-3",
+        "binutils-common:amd64": "2.44-3",
+        "binutils-x86-64-linux-gnu": "2.44-3",
+        "bsdutils": "1:2.41.5-0+deb13u1",
+        "ca-certificates": "20250419+deb13u1",
+        "coreutils": "9.7-3",
+        "cpp": "4:14.2.0-1",
+        "cpp-14": "14.2.0-19",
+        "cpp-14-x86-64-linux-gnu": "14.2.0-19",
+        "cpp-x86-64-linux-gnu": "4:14.2.0-1",
+        "dash": "0.5.12-12",
+        "debconf": "1.5.91",
+        "debian-archive-keyring": "2025.1",
+        "debianutils": "5.23.2",
+        "diffutils": "1:3.10-4",
+        "dpkg": "1.22.22",
+        "findutils": "4.10.0-3",
+        "fontconfig": "2.15.0-2.3",
+        "fontconfig-config": "2.15.0-2.3",
+        "fonts-dejavu-core": "2.37-8",
+        "fonts-dejavu-mono": "2.37-8",
+        "g++": "4:14.2.0-1",
+        "g++-14": "14.2.0-19",
+        "g++-14-x86-64-linux-gnu": "14.2.0-19",
+        "g++-x86-64-linux-gnu": "4:14.2.0-1",
+        "gcc": "4:14.2.0-1",
+        "gcc-14": "14.2.0-19",
+        "gcc-14-base:amd64": "14.2.0-19",
+        "gcc-14-x86-64-linux-gnu": "14.2.0-19",
+        "gcc-x86-64-linux-gnu": "4:14.2.0-1",
+        "gfortran": "4:14.2.0-1",
+        "gfortran-14": "14.2.0-19",
+        "gfortran-14-x86-64-linux-gnu": "14.2.0-19",
+        "gfortran-x86-64-linux-gnu": "4:14.2.0-1",
+        "grep": "3.11-4",
+        "gzip": "1.13-1+deb13u1",
+        "hostname": "3.25",
+        "init-system-helpers": "1.69~deb13u1",
+        "libacl1:amd64": "2.3.2-2+b1",
+        "libapt-pkg7.0:amd64": "3.0.4",
+        "libasan8:amd64": "14.2.0-19",
+        "libatomic1:amd64": "14.2.0-19",
+        "libattr1:amd64": "1:2.5.2-3",
+        "libaudit-common": "1:4.0.2-2+deb13u1",
+        "libaudit1:amd64": "1:4.0.2-2+deb13u1",
+        "libbinutils:amd64": "2.44-3",
+        "libblas-dev:amd64": "3.12.1-6",
+        "libblas3:amd64": "3.12.1-6",
+        "libblkid1:amd64": "2.41.5-0+deb13u1",
+        "libbrotli1:amd64": "1.1.0-2+deb13u1",
+        "libbsd0:amd64": "0.12.2-2",
+        "libbz2-1.0:amd64": "1.0.8-6",
+        "libc-bin": "2.41-12+deb13u5",
+        "libc-dev-bin": "2.41-12+deb13u5",
+        "libc6-dev:amd64": "2.41-12+deb13u5",
+        "libc6:amd64": "2.41-12+deb13u5",
+        "libcairo2:amd64": "1.18.4-1+b1",
+        "libcap-ng0:amd64": "0.8.5-4+b1",
+        "libcap2:amd64": "1:2.75-10+deb13u1+b3",
+        "libcc1-0:amd64": "14.2.0-19",
+        "libcom-err2:amd64": "1.47.2-3+b12",
+        "libcrypt-dev:amd64": "1:4.4.38-1",
+        "libcrypt1:amd64": "1:4.4.38-1",
+        "libctf-nobfd0:amd64": "2.44-3",
+        "libctf0:amd64": "2.44-3",
+        "libcurl4t64:amd64": "8.14.1-2+deb13u7",
+        "libdatrie1:amd64": "0.2.13-3+b1",
+        "libdb5.3t64:amd64": "5.3.28+dfsg2-9",
+        "libdebconfclient0:amd64": "0.280",
+        "libdeflate0:amd64": "1.23-2",
+        "libexpat1:amd64": "2.9.0-1~deb13u1",
+        "libffi8:amd64": "3.4.8-2",
+        "libfontconfig1:amd64": "2.15.0-2.3",
+        "libfreetype6:amd64": "2.13.3+dfsg-1+deb13u2",
+        "libfribidi0:amd64": "1.0.16-1",
+        "libgcc-14-dev:amd64": "14.2.0-19",
+        "libgcc-s1:amd64": "14.2.0-19",
+        "libgdbm6t64:amd64": "1.24-2",
+        "libgfortran-14-dev:amd64": "14.2.0-19",
+        "libgfortran5:amd64": "14.2.0-19",
+        "libglib2.0-0t64:amd64": "2.84.4-3~deb13u5",
+        "libgmp10:amd64": "2:6.3.0+dfsg-3",
+        "libgnutls30t64:amd64": "3.8.9-3+deb13u4",
+        "libgomp1:amd64": "14.2.0-19",
+        "libgprofng0:amd64": "2.44-3",
+        "libgraphite2-3:amd64": "1.3.14-2+deb13u1",
+        "libgssapi-krb5-2:amd64": "1.21.3-5+deb13u2",
+        "libharfbuzz0b:amd64": "10.2.0-1+deb13u1",
+        "libhogweed6t64:amd64": "3.10.1-1",
+        "libhwasan0:amd64": "14.2.0-19",
+        "libice6:amd64": "2:1.1.1-1",
+        "libicu76:amd64": "76.1-4",
+        "libidn2-0:amd64": "2.3.8-2",
+        "libisl23:amd64": "0.27-1",
+        "libitm1:amd64": "14.2.0-19",
+        "libjansson4:amd64": "2.14-2+b3",
+        "libjbig0:amd64": "2.1-6.1+b2",
+        "libjpeg62-turbo:amd64": "1:2.1.5-4",
+        "libk5crypto3:amd64": "1.21.3-5+deb13u2",
+        "libkeyutils1:amd64": "1.6.3-6",
+        "libkrb5-3:amd64": "1.21.3-5+deb13u2",
+        "libkrb5support0:amd64": "1.21.3-5+deb13u2",
+        "liblapack-dev:amd64": "3.12.1-6",
+        "liblapack3:amd64": "3.12.1-6",
+        "liblastlog2-2:amd64": "2.41.5-0+deb13u1",
+        "libldap2:amd64": "2.6.10+dfsg-1",
+        "liblerc4:amd64": "4.0.0+ds-5",
+        "liblsan0:amd64": "14.2.0-19",
+        "liblz4-1:amd64": "1.10.0-4",
+        "liblzma5:amd64": "5.8.1-1+deb13u2",
+        "libmd0:amd64": "1.1.0-2+b1",
+        "libmount1:amd64": "2.41.5-0+deb13u1",
+        "libmpc3:amd64": "1.3.1-1+b3",
+        "libmpfr6:amd64": "4.2.2-1",
+        "libncursesw6:amd64": "6.5+20250216-2",
+        "libnettle8t64:amd64": "3.10.1-1",
+        "libnghttp2-14:amd64": "1.64.0-1.1+deb13u2",
+        "libnghttp3-9:amd64": "1.8.0-1",
+        "libp11-kit0:amd64": "0.25.5-3",
+        "libpam-modules-bin": "1.7.0-5",
+        "libpam-modules:amd64": "1.7.0-5",
+        "libpam-runtime": "1.7.0-5",
+        "libpam0g:amd64": "1.7.0-5",
+        "libpango-1.0-0:amd64": "1.56.3-1",
+        "libpangocairo-1.0-0:amd64": "1.56.3-1",
+        "libpangoft2-1.0-0:amd64": "1.56.3-1",
+        "libpaper-utils": "2.2.5-0.3+b2",
+        "libpaper2:amd64": "2.2.5-0.3+b2",
+        "libpcre2-8-0:amd64": "10.46-1~deb13u3",
+        "libpixman-1-0:amd64": "0.44.0-3",
+        "libpng16-16t64:amd64": "1.6.48-1+deb13u6",
+        "libproc2-0:amd64": "2:4.0.4-9",
+        "libpsl5t64:amd64": "0.21.2-1.1+b1",
+        "libquadmath0:amd64": "14.2.0-19",
+        "libreadline8t64:amd64": "8.2-6",
+        "librtmp1:amd64": "2.4+20151223.gitfa8646d.1-2+b5",
+        "libsasl2-2:amd64": "2.1.28+dfsg1-9",
+        "libsasl2-modules-db:amd64": "2.1.28+dfsg1-9",
+        "libseccomp2:amd64": "2.6.0-2",
+        "libselinux1:amd64": "3.8.1-1",
+        "libsemanage-common": "3.8.1-1",
+        "libsemanage2:amd64": "3.8.1-1",
+        "libsepol2:amd64": "3.8.1-1",
+        "libsframe1:amd64": "2.44-3",
+        "libsharpyuv0:amd64": "1.5.0-0.1",
+        "libsm6:amd64": "2:1.2.6-1",
+        "libsmartcols1:amd64": "2.41.5-0+deb13u1",
+        "libsqlite3-0:amd64": "3.46.1-7+deb13u2",
+        "libssh2-1t64:amd64": "1.11.1-1+deb13u2",
+        "libssl3t64:amd64": "3.5.7-1~deb13u3",
+        "libstdc++-14-dev:amd64": "14.2.0-19",
+        "libstdc++6:amd64": "14.2.0-19",
+        "libsystemd0:amd64": "257.13-1~deb13u1",
+        "libtasn1-6:amd64": "4.20.0-2+deb13u1",
+        "libtcl8.6:amd64": "8.6.16+dfsg-1",
+        "libtext-charwidth-perl:amd64": "0.04-11+b4",
+        "libtext-wrapi18n-perl": "0.06-10",
+        "libthai-data": "0.1.29-2",
+        "libthai0:amd64": "0.1.29-2+b1",
+        "libtiff6:amd64": "4.7.0-3+deb13u3",
+        "libtinfo6:amd64": "6.5+20250216-2",
+        "libtirpc-common": "1.3.6+ds-1",
+        "libtirpc3t64:amd64": "1.3.6+ds-1",
+        "libtk8.6:amd64": "8.6.16-1",
+        "libtsan2:amd64": "14.2.0-19",
+        "libubsan1:amd64": "14.2.0-19",
+        "libudev1:amd64": "257.13-1~deb13u1",
+        "libunistring5:amd64": "1.3-2",
+        "libuuid1:amd64": "2.41.5-0+deb13u1",
+        "libwebp7:amd64": "1.5.0-0.1",
+        "libx11-6:amd64": "2:1.8.12-1",
+        "libx11-data": "2:1.8.12-1",
+        "libxau6:amd64": "1:1.0.11-1",
+        "libxcb-render0:amd64": "1.17.0-2+b1",
+        "libxcb-shm0:amd64": "1.17.0-2+b1",
+        "libxcb1:amd64": "1.17.0-2+b1",
+        "libxdmcp6:amd64": "1:1.1.5-1",
+        "libxext6:amd64": "2:1.3.4-1+b3",
+        "libxft2:amd64": "2.3.6-1+b4",
+        "libxrender1:amd64": "1:0.9.12-1",
+        "libxss1:amd64": "1:1.2.3-1+b3",
+        "libxt6t64:amd64": "1:1.2.1-1.2+b2",
+        "libxxhash0:amd64": "0.8.3-2",
+        "libzstd1:amd64": "1.5.7+dfsg-1",
+        "linux-libc-dev": "6.12.118-1",
+        "login": "1:4.16.0-2+really2.41.5-0+deb13u1",
+        "login.defs": "1:4.17.4-2",
+        "make": "4.4.1-2",
+        "mawk": "1.3.4.20250131-1",
+        "mount": "2.41.5-0+deb13u1",
+        "ncurses-base": "6.5+20250216-2",
+        "ncurses-bin": "6.5+20250216-2",
+        "netbase": "6.5",
+        "openssl": "3.5.7-1~deb13u3",
+        "openssl-provider-legacy": "3.5.7-1~deb13u3",
+        "passwd": "1:4.17.4-2",
+        "perl-base": "5.40.1-6+deb13u1",
+        "procps": "2:4.0.4-9",
+        "r-base-core": "4.5.0-3",
+        "r-bioc-biocgenerics": "0.52.0-2",
+        "r-bioc-edger": "4.4.2+dfsg-1",
+        "r-bioc-limma": "3.62.2+dfsg-1",
+        "r-cran-lattice": "0.22-7-1",
+        "r-cran-locfit": "1.5-9.12-1",
+        "r-cran-statmod": "1.5.0-1",
+        "readline-common": "8.2-6",
+        "rpcsvc-proto": "1.4.3-1",
+        "sed": "4.9-2+deb13u1",
+        "sensible-utils": "0.0.25",
+        "sqv": "1.3.0-3+b2",
+        "sysvinit-utils": "3.14-4",
+        "tar": "1.35+dfsg-3.1",
+        "tzdata": "2026f-0+deb13u1",
+        "ucf": "3.0052",
+        "unzip": "6.0-29+deb13u1",
+        "util-linux": "2.41.5-0+deb13u1",
+        "x11-common": "1:7.7+24+deb13u1",
+        "xdg-utils": "1.2.1-2",
+        "zip": "3.0-15+deb13u1",
+        "zlib1g:amd64": "1:1.3.dfsg+really1.3.1-1+b1"
+      },
+      "target_attestation": "actual image OS/architecture; requested device tracked separately"
+    },
+    "source": {
+      "snapshots": [
+        {
+          "commit": null,
+          "original": "D:/BioPack/paper-knowledge-20261124/papers/wet_dry.pdf",
+          "snapshot_sha256": "360b0d80e109a97a2f3972ae3d51b0c9f2f2b8d472f3dc974e097e979ba7b8f9",
+          "source_id": "sma_paper"
+        },
+        {
+          "commit": "3b722704f90ee983e89449f3ca9eac6cb9cb2561",
+          "original": "https://git.bioconductor.org/packages/edgeR",
+          "snapshot_sha256": "a78a8fca6388ddbc5852e8df516c2662277b388a61b5f395d5dca9ea1d638951",
+          "source_id": "edger_paper_exact"
+        },
+        {
+          "commit": null,
+          "original": "E:\\paper2container\\artifacts\\gpb-capability-execution-20261130\\recent-paper-selection-05\\environment-evidence.json",
+          "snapshot_sha256": "c30434cf5df49bdf308e61ff07ab37d6b689eac3ebd71d97f6579d9e5baa9719",
+          "source_id": "measured_environment"
+        },
+        {
+          "commit": null,
+          "original": "D:\\BioPack\\gpb-capability-study-20261130\\recent-edger-source-04\\receipt.json",
+          "snapshot_sha256": "b3bdac7003988c3387743b9fd7670569748ac32c03d15178fd63933329b0cd0f",
+          "source_id": "official_source_receipt"
+        },
+        {
+          "commit": null,
+          "original": "E:\\paper2container\\artifacts\\gpb-capability-execution-20261130\\recent-paper-selection-05\\official-guide-evidence.md",
+          "snapshot_sha256": "3fea64a1eb7f535b35a75e1bfc2174f1f5818a3578e8678a013c8421a9040d83",
+          "source_id": "official_count_model_guide"
+        },
+        {
+          "commit": null,
+          "original": "E:\\paper2container\\artifacts\\gpb-capability-execution-20261130\\recent-public-metadata-01\\data-dictionary.json",
+          "snapshot_sha256": "7633ce018df067cc955851fc4cc7575413bdb186aec2b5004b4fe403e1f1f6af",
+          "source_id": "public_input_metadata_dictionary"
+        }
+      ],
+      "source_ids": [
+        "sma_paper",
+        "edger_paper_exact",
+        "official_count_model_guide",
+        "public_input_metadata_dictionary",
+        "measured_environment",
+        "official_source_receipt"
+      ]
+    },
+    "source_commit": null,
+    "task_id": "differential_expression",
+    "task_name": "Blocked bulk count likelihood-ratio comparison",
+    "tool_id": "edger_blocked_bulk_lrt",
+    "validation": {
+      "apptainer": "not_run",
+      "contract_mapping": "grounded_model_interpretation",
+      "data_kind": "see_request_provenance",
+      "docker": "passed",
+      "input_preflight": "passed",
+      "interface_and_execution": "passed",
+      "original_method_comparison": "passed",
+      "request_count": 2,
+      "request_hashes": [
+        "7257ccae1d2f1ebe924e32c44668d683fd43caf5273f1cfc3d9ced875076f384",
+        "da2f5e11518d55687850ea090e935ef587d4644d3dde4e8940aa811199df09e5"
+      ],
+      "scientific_fidelity": "not_run",
+      "singularity": "passed",
+      "standalone_launcher": "passed"
+    },
+    "validation_scope": {
+      "运行环境（交付声明）": "Docker on project WSL; native SIF with nonroot offline SingularityCE helper. Direct HPC not_run."
+    },
+    "version": "source-snapshot",
+    "version_count": 1
+  },
+  "goal": "",
+  "repositories": [],
+  "pdf_ids": [],
+  "validation": "uploaded",
+  "data_ids": [
+    "39df52d5e85f4f1cad782694c87db5ee"
+  ],
+  "request_ids": [
+    "7c03950a2ef8464fb4373b692119cba8"
+  ],
+  "tool_id": "edger_blocked_bulk_lrt",
+  "bundle_id": "b2efea7a63de689a4239435a",
+  "workflow_id": null,
+  "runtime": "docker",
+  "environment_reuse": "compatible",
+  "interfaces": {
+    "version": "1.0.0",
+    "mode": "custom",
+    "contracts": [
+      {
+        "contract_id": "differential_expression/blocked_bulk_lrt@1.0.0",
+        "name": "Blocked bulk count likelihood-ratio comparison",
+        "domains": [
+          "bulk_rna"
+        ],
+        "goal": "Fit a count likelihood-ratio model with an explicit fixed blocking factor. Retain every input feature, mark filtered features untested with null statistics. Effect is target minus reference conditional on observed blocks; do not infer additional donor replication.",
+        "inputs": [
+          {
+            "role": "matrix",
+            "type": "bulk_rna_observed_counts"
+          }
+        ],
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "block_column": {
+              "type": "string",
+              "minLength": 1
+            },
+            "condition_column": {
+              "type": "string",
+              "minLength": 1
+            },
+            "reference": {
+              "type": "string",
+              "minLength": 1
+            },
+            "target": {
+              "type": "string",
+              "minLength": 1
+            },
+            "cpm_threshold": {
+              "type": "number",
+              "minimum": 0
+            },
+            "low_sample_count": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "filter_scope": {
+              "const": "all_input_samples"
+            },
+            "filter_rule": {
+              "const": "exclude_if_low_in_at_least"
+            }
+          },
+          "required": [
+            "block_column",
+            "condition_column",
+            "reference",
+            "target",
+            "cpm_threshold",
+            "low_sample_count",
+            "filter_scope",
+            "filter_rule"
+          ],
+          "additionalProperties": false
+        },
+        "output": {
+          "format": "tsv",
+          "semantic_type": "blocked_bulk_lrt_results",
+          "filename": "differential.tsv",
+          "obs": "matrix.var",
+          "unit": "log2_effect_and_likelihood_ratio",
+          "identity_column": "feature_id",
+          "columns": {
+            "feature_id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "tested": {
+              "type": "boolean"
+            },
+            "log2_fold_change": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "log_cpm": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "likelihood_ratio": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "minimum": 0
+            },
+            "p_value": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "minimum": 0,
+              "maximum": 1
+            },
+            "p_adjusted": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "minimum": 0,
+              "maximum": 1
+            }
+          }
+        },
+        "checks": [
+          {
+            "kind": "obs_columns",
+            "roles": [
+              "matrix"
+            ],
+            "keys": [
+              "cell_line",
+              "treatment",
+              "biological_unit",
+              "donor_id"
+            ]
+          }
+        ],
+        "basis": [
+          "https://doi.org/10.1038/s41467-025-67725-1",
+          "https://git.bioconductor.org/packages/edgeR"
+        ],
+        "limitations": [
+          "Draft declarative interface. Full-rank design, within-block replication, tested/null coupling and BH scope are separately frozen evaluation requirements; declarative structure checks alone do not establish these.",
+          "This case uses distinct organoid cultures from two cell lines; not sixteen independent donors."
+        ]
+      }
+    ],
+    "preferred_contracts": [
+      "differential_expression/blocked_bulk_lrt@1.0.0"
+    ]
+  },
+  "bundle": "D:\\BioPack\\gpb-capability-study-20261130\\portable-recent-paper-02\\bundle.json",
+  "bundle_sha256": "ddff491839611b748a327b3db2cf105783de339bf16230258814db410f5bcfc4",
+  "request": "D:\\BioPack\\workbench-development-20261130\\attempt-02\\state\\jobs\\cf577f7c2638428ca1f19b52473a1fc9\\inputs\\request.json"
+}

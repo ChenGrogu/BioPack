@@ -1,0 +1,21 @@
+{
+  "calls": [
+    {
+      "purpose": "project-plan",
+      "status": "passed",
+      "provider": "codex",
+      "model": "gpt-6-astra",
+      "prompt_sha256": "222e26697e674c64645fa44509b8f0d9e86d789fb403870370f6197e352aa15a",
+      "elapsed_seconds": 129.21900000001187,
+      "usage": {
+        "input_tokens": 57374,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 311,
+        "reasoning_output_tokens": 46
+      },
+      "cost": null
+    }
+  ],
+  "cost": null
+}

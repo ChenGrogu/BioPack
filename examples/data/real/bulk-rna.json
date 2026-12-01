@@ -1,0 +1,37 @@
+{
+  "protocol_version": "1.0.0",
+  "contract_id": "differential_expression/bulk_counts@1.0.0",
+  "inputs": {
+    "matrix": {
+      "path": "pasilla-subset.h5ad",
+      "sha256": "e62e119ab79c4ba1ea6e3126a4ab4fac73eaa2658749df1b7f83f20d78a3e6fd",
+      "format": "h5ad",
+      "semantic_type": "bulk_rna_counts",
+      "axis": "observations_by_features",
+      "layer": "counts",
+      "modality": "rna",
+      "scale": "raw_counts",
+      "unit": "fragment",
+      "observation_unit": "biological_sample",
+      "species": "Drosophila melanogaster",
+      "feature_namespace": "FlyBase",
+      "feature_version": "pasilla-3c91e8d",
+      "normalization": "none"
+    }
+  },
+  "parameters": {
+    "contrast": {
+      "column": "condition",
+      "numerator": "treated",
+      "denominator": "untreated"
+    },
+    "alpha": 0.05
+  },
+  "execution": {
+    "seed": 17,
+    "cpus": 1,
+    "memory_mb": 2048,
+    "timeout_seconds": 180,
+    "network": false
+  }
+}

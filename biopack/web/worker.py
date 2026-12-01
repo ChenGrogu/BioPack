@@ -12,12 +12,18 @@ def main(folder):
     record_worker(folder, os.getpid())
     job = read_json(folder / 'job.json')
     try:
-        if job['mode'] in ('package','classify') and job.get('model_credential_id'):
+        if job['mode'] in ('package','classify','workbench_plan') and job.get('model_credential_id'):
             import yaml
             from biopack.web.model_settings import ModelSettings
             config=yaml.safe_load((folder/'agent.yaml').read_text(encoding='utf-8'))
             os.environ['BIOPACK_JOB_MODEL_API_KEY']=ModelSettings(folder.parent.parent,{}).read_key(job['model_credential_id'],config['model']['base_url'])
-        if job['mode'] == 'run':
+        if job['mode']=='workbench_plan':
+            from biopack.workbench.planner import plan
+            result=plan(folder)
+        elif job['mode']=='workbench_check':
+            from biopack.workbench.planner import check_inputs
+            result=check_inputs(folder,job)
+        elif job['mode'] == 'run':
             if job.get('bundle'):
                 from biopack.packaging.controller import run_bundle
                 from biopack.common import require,sha256

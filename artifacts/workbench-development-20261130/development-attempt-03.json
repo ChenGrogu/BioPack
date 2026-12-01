@@ -1,0 +1,27 @@
+{
+  "reason": "Payload mode preservation, per-session context isolation, explicit lifespan and UI retry handling; no scientific algorithm/schema change",
+  "previous_state": "D:/BioPack/workbench-development-20261130/attempt-02/state",
+  "terminal_jobs": [
+    {
+      "id": "8e60a4728a4343c1b3966f0cf848d2bb",
+      "status": "passed",
+      "controller_revision": "4f4afbe5c0d63a08a516363d3b5b8284e6ccb3b43f9b65b5cb3bc2355d111ae7"
+    },
+    {
+      "id": "a2e812ffb34d483090b4bf3dc5666b7c",
+      "status": "passed",
+      "controller_revision": "4f4afbe5c0d63a08a516363d3b5b8284e6ccb3b43f9b65b5cb3bc2355d111ae7"
+    },
+    {
+      "id": "31ff1ae5b2ec4062b3ada2c1377ff78c",
+      "status": "passed",
+      "controller_revision": "4f4afbe5c0d63a08a516363d3b5b8284e6ccb3b43f9b65b5cb3bc2355d111ae7"
+    },
+    {
+      "id": "87d8af3532e04b4f80397f052803bd04",
+      "status": "passed",
+      "controller_revision": "4f4afbe5c0d63a08a516363d3b5b8284e6ccb3b43f9b65b5cb3bc2355d111ae7"
+    }
+  ],
+  "new_port": 8772
+}

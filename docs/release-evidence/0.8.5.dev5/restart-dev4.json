@@ -1,0 +1,26 @@
+{
+  "old_version": "0.8.5.dev3",
+  "next_version": "0.8.5.dev4",
+  "jobs_before": [
+    {
+      "id": "ba6fc8e2fb56464c817581326862aa8f",
+      "status": "passed"
+    },
+    {
+      "id": "8914fe7a4cd24bcbac21b93474d70811",
+      "status": "passed"
+    }
+  ],
+  "reason": "UI hash navigation fix; prior runs complete, no automatic resubmission.",
+  "jobs_after": [
+    {
+      "id": "ba6fc8e2fb56464c817581326862aa8f",
+      "status": "passed"
+    },
+    {
+      "id": "8914fe7a4cd24bcbac21b93474d70811",
+      "status": "passed"
+    }
+  ],
+  "status": "passed"
+}

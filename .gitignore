@@ -37,3 +37,29 @@ dist/
 
 # Obtain vendor runtime installers separately; see runtimes/README.md
 runtimes/**/*.deb
+
+# Private controller state, browser profiles and generated local environments
+**/auth.json
+**/model-credentials/
+**/model-settings.json
+**/connection.json
+**/token
+**/.edge-preview/
+**/_plotdeps/
+**/.venv*/
+**/.runtime/
+**/.bootstrap/
+**/playwright-report/
+**/test-results/
+**/Local State
+**/Cookies
+**/Login Data
+**/Trust Tokens
+*.db-wal
+*.db-shm
+*.sqlite-wal
+*.sqlite-shm
+*.sqlite3-wal
+*.sqlite3-shm
+*.pyc
+*.pyo

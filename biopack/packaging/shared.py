@@ -159,6 +159,11 @@ def build_group(group_id, caps, model, sources, manifest, manifest_path, folder,
         write_json(Path(folder)/'state.json',state)
         if built['returncode']:
             log=(where/'build.log').read_text(encoding='utf-8',errors='replace')[-18000:]
+            from biopack.packaging.runtime_diagnostics import missing_wsl_context
+            context_failure=missing_wsl_context(where/'context',log)
+            if context_failure:
+                write_json(where/'runtime-context-diagnostic.json',context_failure)
+                require(False,'E_RUNTIME_HOST','Shared build context exists on the controller but WSL could not read it; restore the mount before a new attempt. No method-code repair is attempted.')
             require(not any(x in log.lower() for x in ('input/output error','no space left on device','cannot connect to the docker daemon')),
                     'E_RUNTIME_HOST','Container host failure; inspect '+str(where/'build.log'))
             feedback={c['capability_id']:{'stage':'shared_build','log':log} for c in caps};continue

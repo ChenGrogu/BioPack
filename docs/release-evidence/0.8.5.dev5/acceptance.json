@@ -1,0 +1,281 @@
+{
+  "schema_version": "1.0.0",
+  "version": "0.8.5.dev5",
+  "date": "2026-12-01",
+  "status": "passed_with_documented_limits",
+  "baseline": "0.8.4rc16 plus persistent workbench",
+  "software_checks": {
+    "passed": 1012,
+    "skipped": 2,
+    "status": "passed",
+    "log": "pytest-final-dev5.log"
+  },
+  "release_checks": {
+    "passed": 9,
+    "status": "passed",
+    "log": "release-tests-final.log"
+  },
+  "installed_wheel": {
+    "status": "passed",
+    "sha256": "3b23069aa2e1b523586b5d75ef4d921628a93d0b79456393b913d22b68cce515",
+    "matched_source_files": 113,
+    "catalog": {
+      "status": "passed",
+      "task_families": 40,
+      "extension_families": 22,
+      "profiles": 95,
+      "P0": 20,
+      "P1": 20,
+      "validated_profiles": 0,
+      "input_rule_profiles": 37
+    }
+  },
+  "legacy_and_project_web": {
+    "status": "passed",
+    "legacy_views": 8,
+    "white_background": true,
+    "supplied_biopack_logo": true,
+    "mobile_width": 390,
+    "record": "legacy-ui-04/report.json"
+  },
+  "actual_method": {
+    "method": "edgeR",
+    "software_version": "4.0.2",
+    "interface_id": "differential_expression/blocked_bulk_lrt@1.0.0",
+    "interface_lifecycle": "draft",
+    "data": "GSE290979 full culture matrix",
+    "observations": 31,
+    "genes": 19417,
+    "docker": "passed",
+    "native_sif_via_singularityce_helper": "passed",
+    "sif_seconds": 32.937999999994645,
+    "new_image_build": "not_run",
+    "independent_original_method_comparison": "not_run",
+    "core_result_sha256": "176835f0df0272ed3930ecfa07176fd8ec743d732509d7ec6d57dd7e949555c8",
+    "scope": "Existing environment execution only; not full paper reproduction or a new automatic packaging success"
+  },
+  "execution_attempts": [
+    {
+      "job_id": "377b6334476e470bb49035a223786118",
+      "mode": "workbench_check",
+      "status": "passed",
+      "runtime": null,
+      "elapsed_seconds": 5.9689999999827705,
+      "controller_revision": "6b458bd727850f472613794f0dc922d44f481a28be705580ba5375791c5cf5bb"
+    },
+    {
+      "job_id": "bba57cf4140d4169b11e82106d88c410",
+      "mode": "run",
+      "status": "failed",
+      "runtime": "docker",
+      "elapsed_seconds": 4.01600000000326,
+      "controller_revision": "6b458bd727850f472613794f0dc922d44f481a28be705580ba5375791c5cf5bb"
+    },
+    {
+      "job_id": "8914fe7a4cd24bcbac21b93474d70811",
+      "mode": "workbench_check",
+      "status": "passed",
+      "runtime": null,
+      "elapsed_seconds": 1.8280000000086147,
+      "controller_revision": "6b458bd727850f472613794f0dc922d44f481a28be705580ba5375791c5cf5bb"
+    },
+    {
+      "job_id": "ba6fc8e2fb56464c817581326862aa8f",
+      "mode": "run",
+      "status": "passed",
+      "runtime": "docker",
+      "elapsed_seconds": 17.046999999991385,
+      "controller_revision": "6b458bd727850f472613794f0dc922d44f481a28be705580ba5375791c5cf5bb"
+    },
+    {
+      "job_id": "6e5bfa9ca0944015875aa4eb38d44e4a",
+      "mode": "run",
+      "status": "passed",
+      "runtime": "singularity",
+      "elapsed_seconds": 32.937999999994645,
+      "controller_revision": "440f0800d5d0b087ef0213608b03f19bf23c35c9ae2d8c70893b3ccbfd0ff47e"
+    },
+    {
+      "job_id": "efc14db997e1485eaf2553e75d8de904",
+      "mode": "workbench_pending",
+      "status": "cancelled",
+      "runtime": null,
+      "elapsed_seconds": null,
+      "controller_revision": "440f0800d5d0b087ef0213608b03f19bf23c35c9ae2d8c70893b3ccbfd0ff47e"
+    },
+    {
+      "job_id": "a0ae47201ca04f25863f43516ec741fe",
+      "mode": "run",
+      "status": "passed",
+      "runtime": "docker",
+      "elapsed_seconds": 16.453000000008615,
+      "controller_revision": "440f0800d5d0b087ef0213608b03f19bf23c35c9ae2d8c70893b3ccbfd0ff47e"
+    },
+    {
+      "job_id": "3ae39231f6df4ba58b46364cd38305a0",
+      "mode": "workbench_plan",
+      "status": "passed",
+      "runtime": null,
+      "elapsed_seconds": 130.21900000001187,
+      "controller_revision": "440f0800d5d0b087ef0213608b03f19bf23c35c9ae2d8c70893b3ccbfd0ff47e"
+    }
+  ],
+  "cancel_and_reconnect": {
+    "status": "passed",
+    "status_before_cancel": "preparing",
+    "status_after_cancel": "cancelled",
+    "reload_did_not_submit": true
+  },
+  "desktop": {
+    "status": "passed",
+    "platform": "Windows x64",
+    "electron": "45.5.0",
+    "closed_while_running": "running",
+    "analysis_after_close": "passed",
+    "backend_alive": true,
+    "record": "electron-01/report.json"
+  },
+  "mcp": {
+    "status": "passed",
+    "tools": [
+      "health",
+      "catalog_search",
+      "contract_details",
+      "upload_file",
+      "submit_package",
+      "list_jobs",
+      "job_details",
+      "cancel_job",
+      "list_bundles",
+      "recommendation_catalog",
+      "consult_methods",
+      "consultation_details",
+      "recommendation_package_draft",
+      "run_method",
+      "list_artifacts",
+      "artifact_download",
+      "research_projects",
+      "create_research_project",
+      "research_context",
+      "research_tool_catalog",
+      "research_upload",
+      "research_material",
+      "research_tool_call",
+      "research_calls"
+    ],
+    "workbench_tools": 17,
+    "records_restored": 9,
+    "project_id": "692fb342749e41ac929f3ac69d0fd43b",
+    "jobs_created": 0,
+    "scope": "Actual installed MCP stdio, project retrieval and method search; no analysis or model call"
+  },
+  "model": {
+    "status": "passed",
+    "provider": "codex",
+    "model": "gpt-6-astra",
+    "job_id": "3ae39231f6df4ba58b46364cd38305a0",
+    "console_seconds": 130.21900000001187,
+    "suggestions_executed": false,
+    "cost": null,
+    "cost_status": "not_collected"
+  },
+  "failed_attempts_preserved": [
+    {
+      "record": "ui-01/report.json",
+      "cause": "WSL could not access D drive; container launch failed before analysis."
+    },
+    {
+      "record": "legacy-ui-01/report.json",
+      "cause": "Legacy hash navigation was not handled; fixed."
+    },
+    {
+      "record": "legacy-ui-02/report.json",
+      "cause": "Valid counts-layer-only h5ad rejected during inspection; fixed without changing scientific validators."
+    },
+    {
+      "record": "legacy-ui-03/report.json",
+      "cause": "Verifier authenticated before server readiness; public log redacted."
+    },
+    {
+      "record": "final-ui-01/report.json",
+      "cause": "Verifier clicked during initial loading; no planning job was submitted. Corrected readiness check; final-ui-02 passed."
+    },
+    {
+      "record": "targeted-tests-dev4.log",
+      "cause": "Wrong test path; no tests ran. Corrected invocation retained separately."
+    }
+  ],
+  "not_run": [
+    "new-source discovery-to-build end-to-end rerun",
+    "new OCI/SIF build",
+    "new independent original-method comparison",
+    "direct HPC",
+    "Apptainer",
+    "Linux/macOS desktop",
+    "signed desktop installer"
+  ],
+  "production_service": "not_replaced",
+  "gpb_success_rate_changed": false,
+  "evidence_checksums": {
+    "execution-index.json": "3e7ed4fc91b7e281d6311e246ea25489ec0de21e24974c1f474e11dea122142b",
+    "installed-source-check.json": "97f3622c82f08b148662178c61d600d17f92a307ac1fe5365ffc5c28bef56a23",
+    "pytest-final-dev5.log": "c72a25312dcd56ce195b566d78d87e229e400382b604933ab216a7bb502fb955",
+    "release-tests-final.log": "b14d39086cb7d9b63c7303a4f8630b2a8f743684f10caeeb2eb2a78193eaa616",
+    "restart-dev4.json": "d1444620c4483fdcbb7d6e87aa19a7754f721009e14103d7962b8b9b001bf9f1",
+    "restart-dev5.json": "4994d1f72c2efea8922f32787f033310cb91b2ac87824705e5a1ac2a99f291ba",
+    "targeted-tests-dev4-02.log": "20a02dd5fa3128b496e70992c0154fd55a8467ed0f72d6cb399f8c62b07ea30f",
+    "targeted-tests-dev4.log": "f6c3e18c1779b31d63f044716bd3fdfc14d78a85cc8d6f39f4920b7cb5221838",
+    "targeted-tests-dev5.log": "363fdca9ebc780abfc676924413afa5a0957871b18d181cad4b51cc822b87f32",
+    "electron-01/report.json": "8aa02875f89685fdf632997a29896ab3f8456ce29a95ce7981302038f0cf4e87",
+    "execution/377b6334476e470bb49035a223786118/completion.json": "65ad5a0d52de3497d47797aa8cf18da335d13d22e81feb820b79205c348d747e",
+    "execution/377b6334476e470bb49035a223786118/worker.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "execution/3ae39231f6df4ba58b46364cd38305a0/completion.json": "3baf49a5c752464858fdb2086ef6d3c2e38e19195d3b3a7fecd40b47e915a9cd",
+    "execution/3ae39231f6df4ba58b46364cd38305a0/worker.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "execution/3ae39231f6df4ba58b46364cd38305a0/model/usage.json": "b2b0df6fb2a2b55431ca34a4882ee0a6459e937e65412acf4b1aa6e13d148cf4",
+    "execution/3ae39231f6df4ba58b46364cd38305a0/output/plan.json": "760ca4a023a1f8b6099add8d5233d31b4671d6410d0badf9a965c6cff2af8e11",
+    "execution/6e5bfa9ca0944015875aa4eb38d44e4a/completion.json": "f372243958f3bc51c287a2caedc5f0e1a2baff4f50c6f19af8af52dbdcb855d9",
+    "execution/6e5bfa9ca0944015875aa4eb38d44e4a/worker.log": "c7353a4f88339350d110930b4efe2fd6c902ada8c455e6693745b6be9cbb3afb",
+    "execution/6e5bfa9ca0944015875aa4eb38d44e4a/output/provenance.json": "dc708f72d27456c7cd8fc9bcb61aaaf07fad1122733a391cdcaf45926fa51122",
+    "execution/6e5bfa9ca0944015875aa4eb38d44e4a/output/result.json": "f372243958f3bc51c287a2caedc5f0e1a2baff4f50c6f19af8af52dbdcb855d9",
+    "execution/6e5bfa9ca0944015875aa4eb38d44e4a/output/runtime-evidence-21f2cc59e05b457c832a7d2f49a9f469/runtime.log": "0ed69b06a283df3ef57a7f8375e587dd60e85f71eab00c709ef045227d7668c8",
+    "execution/8914fe7a4cd24bcbac21b93474d70811/completion.json": "65ad5a0d52de3497d47797aa8cf18da335d13d22e81feb820b79205c348d747e",
+    "execution/8914fe7a4cd24bcbac21b93474d70811/worker.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "execution/a0ae47201ca04f25863f43516ec741fe/completion.json": "595bfde119d2590b78e30d9a28658dd112b54dc697d2036b3c0fd4b8883620f4",
+    "execution/a0ae47201ca04f25863f43516ec741fe/worker.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "execution/a0ae47201ca04f25863f43516ec741fe/output/provenance.json": "610e24612b54d2ae310b5ead23e3469565f31603361b6e2e8d5da22c4a77fd14",
+    "execution/a0ae47201ca04f25863f43516ec741fe/output/result.json": "595bfde119d2590b78e30d9a28658dd112b54dc697d2036b3c0fd4b8883620f4",
+    "execution/a0ae47201ca04f25863f43516ec741fe/output/runtime-evidence-bf1293121a61422996be65481f0bdcfa/runtime.log": "368ef19c48d2274118e1651706de93b421d4f9e8008f32e55dc6969bdfb2f52e",
+    "execution/ba6fc8e2fb56464c817581326862aa8f/completion.json": "43116b761bd21d821869e0d07bf1c5d1e9b93fb920277a9ffb360ecf7e07f462",
+    "execution/ba6fc8e2fb56464c817581326862aa8f/worker.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "execution/ba6fc8e2fb56464c817581326862aa8f/output/provenance.json": "f8c8196f851c15d0889cfd70792ee16b56cc862868ca5f3f936ce6bab28a86c3",
+    "execution/ba6fc8e2fb56464c817581326862aa8f/output/result.json": "43116b761bd21d821869e0d07bf1c5d1e9b93fb920277a9ffb360ecf7e07f462",
+    "execution/ba6fc8e2fb56464c817581326862aa8f/output/runtime-evidence-afe380af68f644cda5c8173d666da6f8/runtime.log": "368ef19c48d2274118e1651706de93b421d4f9e8008f32e55dc6969bdfb2f52e",
+    "execution/bba57cf4140d4169b11e82106d88c410/completion.json": "5093ab1fc6430d3cc2e13f7c6e788274f322b093976834c39c5711eadd4bd8f7",
+    "execution/bba57cf4140d4169b11e82106d88c410/worker.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "execution/bba57cf4140d4169b11e82106d88c410/output/provenance.json": "d17121b05d625d1050b04441a7de8478bf3453f7bfad1476d8a1f4cab24a8811",
+    "execution/bba57cf4140d4169b11e82106d88c410/output/result.json": "5093ab1fc6430d3cc2e13f7c6e788274f322b093976834c39c5711eadd4bd8f7",
+    "execution/bba57cf4140d4169b11e82106d88c410/output/runtime-evidence-181abacdd5624fa587400877df528d0f/runtime.log": "1d473b8dc55f7e15b99df07c3c3732a8cbbbac9d1c7abb2a15491a0812dee002",
+    "final-ui-01/report.json": "a62b6df21a0462f90389a939e8c49467f17ea1fa046c63296255e52b76ee3cff",
+    "final-ui-02/report.json": "c446c9002facbdb21f306e6820f0826130c15c4a1289127537846e3869507561",
+    "legacy-ui-01/report.json": "d888ef602ffe2153cdd204cbfac5f58205861bba9f73822c2bf8c7f62c6d5ae0",
+    "legacy-ui-02/report.json": "040658f9cc6b534d3698e98000dca0520a33c2b13f639dba2c42a58d857da92e",
+    "legacy-ui-03/report.json": "c8f630b6740d90322d41314ad58ab5dbbc6b5074bab0d11471744a6e64827a04",
+    "legacy-ui-04/report.json": "2b8f1e859b78d159266d300eec35b153af0f5d1c4343f0232ced4f79dfa50015",
+    "mcp-final/report.json": "b39b2bc681888e1373815c7240fe9229a93aec14da9d144515d373ad582a1cae",
+    "runtime-ui-01/report.json": "479e2b0d76f7017ae5c8fa52f9ccd51ad145d28230b473d6a8bd2ffddc47f3aa",
+    "screenshots-final/report.json": "29a35c6165556b6ba7ee5c3111291ad626c82cde341c57d58f8a7aad8d301334",
+    "ui-01/report.json": "7f22e19bb4d45970c10220cd280673e3ccc1c3ff3d0245c8a091e88089ca61b2",
+    "ui-02/report.json": "d1a662bff8ba82074c2a124a8d9de5be64667bf4204e0c80af996845bb997d73",
+    "wheel-04/report.json": "b6197741edcdac1b88e5956576828c6bdfd7d4e20058b3627c367b08b036e517"
+  },
+  "screenshots": {
+    "docs/assets/screenshots/workbench-20261201/data-workspace.png": "9bd939a5f97e1348a1b83d5dd759758bc23cca5c70357f4d3a6aa392e4f83185",
+    "docs/assets/screenshots/workbench-20261201/desktop.png": "b172bb3cf2749f78d880da9f196b6882daa4212ad69fca2038fe35ecd6d6ab54",
+    "docs/assets/screenshots/workbench-20261201/editor-integration.png": "3d48371894714c038d2d6d6d0e511525e94e5845420370be7650a9fee2a64158",
+    "docs/assets/screenshots/workbench-20261201/method-advisor.png": "25315d22e6362f40d5744b61b049833027736e95c2adcf93ca37e398198da37c",
+    "docs/assets/screenshots/workbench-20261201/method-library.png": "f20c5bfacc1d94eb70c441b9c9b32d49ea2c5a4b34093eeac539e766b040cb46",
+    "docs/assets/screenshots/workbench-20261201/mobile.png": "57d23beafcd673530c0959e81ed2082a8ff60bf7adcdc27f63342702d53d1d93",
+    "docs/assets/screenshots/workbench-20261201/source-packaging.png": "c5ec9704b589957a1f4d019bd9f8e4406e7a0fc1970b368d8b3bda38f1c35490",
+    "docs/assets/screenshots/workbench-20261201/workbench.png": "a0053784932932c82a3db1ee6bd0198b72faf2b86e1653be665aa592cb8bdbf0"
+  }
+}
