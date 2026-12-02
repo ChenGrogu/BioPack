@@ -1,20 +1,3 @@
-**0.8.5.dev18:** GitHub links in all three main views; local test records archived, existing functionality retained. [Release notes](docs/release-0.8.5.dev18.md).
-
-**2026-12-02 / 0.8.5.dev17:** Retains the clean-workbench improvements and reports stalled model calls explicitly as model timeouts. The actual PDF development attempts remain on frozen dev16. [Current release and evidence](docs/release-0.8.5.dev18.md).
-
-**0.8.5.dev16:** Clean installed workbench retest, checked model tool arguments, notebook evidence and separate original-environment preparation. Existing methods and jobs are preserved. [Usage, real screenshots and exact validation limits](docs/release-0.8.5.dev16.md).
-
-**Historical 0.8.5.dev12:** Fixed PDF-backed project conversations, oversized retrieval history and failed-turn retry. [Repair and verification](docs/release-0.8.5.dev12.md).
-
-**2026-12-02 / 0.8.5.dev11:** Benchmark preparation now accepts a method list, shared input/output requirements and reference formats, proposes one interface, and queues compatible shared or separate images. Bilingual layout fixes retain form state. [Usage, screenshots and verification limits](docs/release-0.8.5.dev11.md).
-
-**2026-12-02 / 0.8.5.dev10:** Offline retrieval over 464 catalogue methods, data-linked recommendations, shared-input benchmark preparation/export, and Docker/SIF/Slurm usage documentation. Existing PDF/free-text packaging and conversion are retained. [Usage and exact validation scope](docs/release-0.8.5.dev10.md).
-
-**Submission-preparation checkpoint:** two new known-source workbench routes completed full-data Docker/SingularityCE-helper and standalone checks, with a separate historical delivery recovery. [Results and limits](docs/gpb-workbench-final-20261201.md). No unseen-method automatic success rate is claimed.
-
-**Local development checkout: 0.8.5.dev18.** Both web clients default to English and provide an English/中文 switch. Language changes preserve user data and running tasks. See [current files and evidence](CURRENT.md) and [validation and installation](docs/release-0.8.5.dev18.md). The scientific case runs retain version 0.8.5.dev8.
-
-**Development update (2026-12-01):** **0.8.5.dev5** combines the existing BioPack capabilities with the persistent project workbench, a white interface and the BioPack logo. [Run checks](docs/release-0.8.5.dev5.md) · [Real screenshots](docs/workbench-screenshots-20261201.md) · [Workbench guide](docs/workbench-guide.md).
 
 <p align="center">
   <img src="docs/assets/biopack-logo.svg" width="380" alt="BioPack">
