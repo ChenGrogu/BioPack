@@ -21,7 +21,7 @@ Installing the controller does not install or start Docker. Windows can use Dock
 Run in PowerShell:
 
 ```powershell
-git clone https://github.com/Alice-chenjj/BioPack.git
+git clone https://github.com/ChenGrogu/BioPack.git
 cd BioPack
 .\Install-BioPack.cmd
 .\Start-BioPack.cmd
@@ -32,7 +32,7 @@ Alternatively, extract the repository ZIP and double-click the two launchers in 
 ### Linux
 
 ```bash
-git clone https://github.com/Alice-chenjj/BioPack.git
+git clone https://github.com/ChenGrogu/BioPack.git
 cd BioPack
 bash scripts/install.sh
 bash scripts/start-console.sh

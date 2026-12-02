@@ -43,6 +43,8 @@ def diagnose(classification, sources=None, state=None):
 
 def write_diagnostics(folder, classification, sources, state=None):
     report = diagnose(classification, sources, state)
+    from .readiness import readiness
+    report['readiness'] = readiness(classification, sources, state)
     write_json(folder / 'diagnostics.json', report)
     # These are evidence-backed proposals, not executable/validated contract registrations.
     proposals = [c for c in classification.get('capabilities', []) if c['status'] in ('needs_contract_extension','unknown_task')]

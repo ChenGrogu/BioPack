@@ -1,3 +1,17 @@
+**0.8.5.dev18：** 三个主要界面加入 GitHub 入口，清理本地测试记录并保留旧功能。[发布说明](docs/release-0.8.5.dev18.md)。
+
+**2026-12-02，0.8.5.dev17：** 保留dev16的干净版和全部旧功能，补充明确的模型响应超时错误；本轮PDF任务保持冻结dev16，不中途替换执行代码。[当前交付与版本对应](docs/release-0.8.5.dev18.md)。
+
+**2026-12-02，0.8.5.dev16：** 干净安装后用真实 PDF 从头操作，修复模型建议把用户描述误用为请求文件的问题；增加建议参数的记录类型、版本和接口检查，保留失败并反馈修正。1,062 项回归通过，2 项跳过，独立安装校验通过。已有方法库、转换、benchmark、REST/MCP 和容器功能保留。[安装、真实截图与验证边界](docs/release-0.8.5.dev16.md)。LUNA 尚未完成方法镜像和科学分析，不能作为封装成功案例。
+
+**历史版本0.8.5.dev12：** 修复 PDF 正文、检索上下文和失败重试。[原修复记录](docs/release-0.8.5.dev12.md)。
+
+**2026-12-02 / 0.8.5.dev11：** Benchmark 准备改为输入方法清单、共同输入输出或参考格式，确认接口后创建兼容共享或独立镜像，导出镜像组合及逐方法说明。已修复中英文切换排版并验证表单状态保留。[使用与实际验证范围](docs/release-0.8.5.dev11.md)。
+
+**2026-12-02 / 0.8.5.dev10：** 新增464方法的离线检索、数据转换后的推荐、统一输入输出的benchmark准备与导出，以及Docker/SIF/Slurm使用说明。已有自然语言＋PDF封装和数据转换继续复用。[操作与实测范围](docs/release-0.8.5.dev10.md)。
+
+**历史界面版本0.8.5.dev9：** 新旧网页默认英文，可使用顶部 English / 中文切换，保留用户输入与任务状态。[当时的安装、验证与限制](docs/release-0.8.5.dev9.md)。科学实验仍保留dev8的独立记录。
+
 **开发更新（2026-12-01）：** **0.8.5.dev5** 保留旧版完整功能，新增持久项目工作台，并采用白色背景和 BioPack Logo。[实际运行检查](docs/release-0.8.5.dev5.md) · [真实截图](docs/workbench-screenshots-20261201.md) · [项目使用指南](docs/workbench-guide.md)。
 
 <p align="center">
@@ -8,7 +22,7 @@
   <a href="#安装">安装</a> ·
   <a href="docs/usage-guide.zh-CN.md">使用指南</a> ·
   <a href="#文档">文档</a> ·
-  <a href="https://github.com/Alice-chenjj/BioPack/issues">问题反馈</a>
+  <a href="https://github.com/ChenGrogu/BioPack/issues">问题反馈</a>
 </p>
 <p align="center">
   <a href="README.md"><img src="docs/assets/language-en.svg" height="26" alt="English"></a>　<strong>简体中文</strong>
@@ -33,7 +47,7 @@ BioPack需要 **Python ≥3.11** 和 **支持Linux容器的Docker**，建议使�
 克隆仓库：
 
 ```bash
-git clone https://github.com/Alice-chenjj/BioPack.git
+git clone https://github.com/ChenGrogu/BioPack.git
 cd BioPack
 ```
 
@@ -128,4 +142,4 @@ python -m pytest -q
 biopack catalog check
 ```
 
-请通过[GitHub Issues](https://github.com/Alice-chenjj/BioPack/issues)提交问题或功能建议，附BioPack版本、操作系统、命令或操作步骤，以及移除凭据和私有数据后的相关日志。
+请通过[GitHub Issues](https://github.com/ChenGrogu/BioPack/issues)提交问题或功能建议，附BioPack版本、操作系统、命令或操作步骤，以及移除凭据和私有数据后的相关日志。

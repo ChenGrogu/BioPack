@@ -24,6 +24,9 @@ def prepare_delivery(bundle_path):
         files.append({'role':'asset','path':p.relative_to(root).as_posix(),'sha256':sha256(p),'size_bytes':p.stat().st_size})
     shutil.copyfile(ROOT/'biopack/standalone.py',root/'run.py')
     files.append({'role':'launcher','path':'run.py','sha256':sha256(root/'run.py')})
+    from biopack.usage_docs import prepare_usage
+    for name in prepare_usage(root,bundle):
+        files.append({'role':'usage_documentation','path':name,'sha256':sha256(root/name)})
     (root/'README.md').write_text(f'''# Offline method bundle
 
 Contract: `{bundle['contract_id']}`
@@ -44,6 +47,9 @@ python3 run.py --request /data/job.json --output /results/method-ce --runtime si
 The exact same request works for implementations of this exact contract when its
 scientific prerequisites hold. Paths are resolved relative to the request file.
 Source/input data files are not implicitly included. Output directories must be empty.
+INPUT_OUTPUT.md explains data roles and includes Docker/SIF/Slurm examples;
+input-output-specification.json contains the complete public schemas and checks.
+run-slurm.sh is an editable site submission template, not an HPC validation receipt.
 Native SIF execution uses network namespace and resource flags; a target cluster
 must permit these. Runtime restrictions cause a reported failure, never silent removal.
 
@@ -51,5 +57,6 @@ See bundle.json for separately recorded build, interface, fidelity and runtime
 states. A passing small-data execution does not imply full-scale performance,
 new biological validity, or support for all functions of the source repository.
 ''',encoding='utf-8')
+    files.append({'role':'usage_documentation','path':'README.md','sha256':sha256(root/'README.md')})
     result={'status':'passed','bundle_sha256':sha256(path),'files':files,'offline_inventory_scope':'image and declared assets; test inputs supplied separately','launcher_validation':'see acceptance evidence'}
     write_json(root/'delivery.json',result); return result

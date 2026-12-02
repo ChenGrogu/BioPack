@@ -18,8 +18,11 @@ from biopack.packaging.contracts import preflight, verify_plan, verify_preflight
 from biopack.packaging.resources import check_build_storage
 
 
-def candidates(capabilities):
+def candidates(capabilities, cross_source=False):
     """Do not merge unrelated papers or infer that version ranges are compatible."""
+    if cross_source:
+        from biopack.packaging.benchmark_groups import candidates as benchmark_candidates
+        return benchmark_candidates(capabilities)
     groups = {}
     for cap in capabilities:
         if cap.get('status') != 'matched' or not cap.get('execution_plan'):
@@ -34,15 +37,19 @@ def candidates(capabilities):
     return [(key, members) for key, members in groups.items() if len(members) > 1]
 
 
-def merge_generations(capabilities, generations):
+def merge_generations(capabilities, generations, cross_source=False):
     merged = copy.deepcopy(generations[capabilities[0]['capability_id']])
     pins, apt, helpers = {}, {}, {}
-    commands = merged['install_commands']
+    commands = [] if cross_source else merged['install_commands']
     for cap in capabilities:
         item = generations[cap['capability_id']]
         verify_generation(item, cap)
-        require(item['install_commands'] == commands, 'E_SHARED_CONFLICT',
-                'Different source installation commands require separate environments')
+        if cross_source:
+            for command in item['install_commands']:
+                if command not in commands:commands.append(command)
+        else:
+            require(item['install_commands'] == commands, 'E_SHARED_CONFLICT',
+                    'Different source installation commands require separate environments')
         for raw in item['pip_requirements']:
             req = Requirement(raw); key = req.name.lower().replace('_','-')
             require(key not in pins or pins[key] == str(req), 'E_SHARED_CONFLICT',
@@ -57,14 +64,16 @@ def merge_generations(capabilities, generations):
             require(key not in helpers or helpers[key]['content'] == helper['content'],
                     'E_SHARED_CONFLICT', 'Supporting files conflict: '+key)
             helpers[key] = helper
-    merged.update(pip_requirements=sorted(pins.values()), apt_packages=sorted(apt.values()),
+    merged.update(pip_requirements=sorted(pins.values()), apt_packages=sorted(apt.values()),install_commands=commands,
                   supporting_files=list(helpers.values()))
     return merged
 
 
 def make_shared_context(folder, capabilities, generations, sources, base, target):
-    merged = merge_generations(capabilities, generations)
-    make_context(folder, capabilities[0], merged, sources, base, target)
+    merged = merge_generations(capabilities, generations,target.get('benchmark_cross_source',False))
+    context_capability=copy.deepcopy(capabilities[0])
+    context_capability['source_ids']=sorted({s for c in capabilities for s in c['source_ids']})
+    make_context(folder, context_capability, merged, sources, base, target)
     folder = Path(folder)
     template = read_json(folder/'tools/registry.json')['tools'][0]
     records = {}
@@ -78,7 +87,9 @@ def make_shared_context(folder, capabilities, generations, sources, base, target
         record = copy.deepcopy(template)
         record.update(tool_id=key, contract_id=cap['contract_id'], adapter=module+':run',
                       original_entrypoint=cap['entrypoint'],assets=cap['required_assets'],
-                      evidence=cap['evidence'],execution_plan=cap['execution_plan'])
+                      evidence=cap['evidence'],execution_plan=cap['execution_plan'],
+                      source={'source_ids':cap['source_ids'],'snapshots':[{k:s.get(k) for k in ('source_id','original','commit','snapshot_sha256')}
+                          for s in sources['sources'] if s['source_id'] in cap['source_ids']]})
         records[key] = record
     write_json(folder/'tools/registry.json',{'tools':list(records.values())})
     dockerfile = (folder/'Dockerfile').read_text(encoding='utf-8')
@@ -99,6 +110,7 @@ def build_group(group_id, caps, model, sources, manifest, manifest_path, folder,
     from biopack.registry import register_bundle
     if group_id in state.get('shared_delivery_checkpoints',{}):
         deliver_checkpoint(group_id,folder,state,cfg);return
+    target={**target,'benchmark_cross_source':bool(cfg.get('benchmark_cross_source',False))}
     group = Path(folder)/'shared-images'/group_id; group.mkdir(parents=True,exist_ok=True)
     requests, receipts, specs, generations = {}, {}, {}, {}
     feedback = {}
@@ -124,7 +136,7 @@ def build_group(group_id, caps, model, sources, manifest, manifest_path, folder,
             if key not in generations or key in feedback:
                 guidance=feedback.get(key)
                 first=caps[0]['capability_id']
-                if key != first and first in generations:
+                if key != first and first in generations and not target['benchmark_cross_source']:
                     common=generations[first]
                     guidance={**(guidance or {'stage':'shared_environment'}),
                               'shared_environment_instruction':'The first usage has already proposed or repaired the shared installation. Copy its requirements, commands and supporting file paths/contents EXACTLY when compatible. Do not independently produce an alternative fix for the same environment problem. Repair this usage adapter independently; if a genuinely different installation is needed, explain the conflict. Never alter either scientific algorithm.',
@@ -138,7 +150,7 @@ def build_group(group_id, caps, model, sources, manifest, manifest_path, folder,
             feedback=generation_errors;write_json(group/f'generation-errors-{attempt}.json',generation_errors)
             write_json(Path(folder)/'state.json',state);continue
         # Conflicting generated installations must fall back before any shared build.
-        merge_generations(caps,generations)
+        merge_generations(caps,generations,target['benchmark_cross_source'])
         where=group/('attempt-'+uuid.uuid4().hex[:8]);where.mkdir()
         write_json(where/'generation.json',generations)
         if feedback:
@@ -171,7 +183,7 @@ def build_group(group_id, caps, model, sources, manifest, manifest_path, folder,
         pins=isolated_requirements(merged['pip_requirements']) if target.get('python_environment')=='isolated' else merged['pip_requirements']
         version_result=process(['docker','run','--rm','--network','none','--read-only','--cap-drop','ALL',
             '--security-opt','no-new-privileges','--entrypoint','python',image['Id'],'-c',version_receipt_code(pins)],where/'installed-versions.json',60)
-        require(version_result['returncode']==0,'E_PAPER_VERSION','Shared image installed-version check failed')
+        require(version_result['returncode']==0,'E_SHARED_CONFLICT' if target['benchmark_cross_source'] else 'E_PAPER_VERSION','Shared image installed-version check failed; isolated environments required')
         feedback={}
         for cap in caps:
             key=cap['capability_id'];tools[key]['image']=image['Id']; item=state['capabilities'][key]
@@ -193,6 +205,13 @@ def build_group(group_id, caps, model, sources, manifest, manifest_path, folder,
         write_json(Path(folder)/'state.json',state)
         if feedback:continue
         inventory=environments.probe(image['Id'])
+        if target['benchmark_cross_source']:
+            from biopack.packaging.benchmark_groups import check_installed
+            try:requirement_check=check_installed(caps,generations,inventory)
+            except Exception as exc:
+                write_json(where/'shared-requirement-check.json',{'status':'failed','code':getattr(exc,'code','E_ENVIRONMENT'),'message':str(exc),'inventory':inventory})
+                raise
+            write_json(where/'shared-requirement-check.json',requirement_check)
         drafts={}
         for cap in caps:
             key=cap['capability_id'];tool=tools[key];module=tool['adapter'].split(':')[0]
@@ -218,6 +237,8 @@ def build_group(group_id, caps, model, sources, manifest, manifest_path, folder,
         deliver_checkpoint(group_id,folder,state,cfg)
         return
     for cap in caps:state['capabilities'][cap['capability_id']].update(status='failed',reason='Shared build repair budget exhausted')
+    if target['benchmark_cross_source']:
+        require(False,'E_SHARED_CONFLICT','Combined benchmark environment failed validation; retain these attempts and try isolated environments')
 
 
 def deliver_checkpoint(group_id,folder,state,cfg):

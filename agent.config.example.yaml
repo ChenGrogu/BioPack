@@ -1,9 +1,9 @@
 model:
   provider: codex
   # Uses your existing Codex login; generated containers never receive credentials.
-  max_calls: 8
+  max_calls: null  # No task-wide model-call budget; actual usage is recorded.
   timeout_seconds: 420
-  max_prompt_chars: 350000
+  max_prompt_chars: null  # No default prompt budget; source passages are retrieved separately.
   # Alternatively use provider: openai_compatible, model, base_url, api_key_env.
 interfaces:
   version: 1.0.0

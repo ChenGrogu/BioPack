@@ -161,6 +161,26 @@ def prepare(store,payload):
         report.update(status='failed',error={'code':getattr(exc,'code','E_CONVERSION'),'message':str(exc)});write_json(folder/'conversion.json',report);raise
 
 
+def recommendations(store,report):
+    """Recommendations use declarations; full method prerequisites still apply."""
+    from biopack.advisor.schemas import Profile
+    from biopack.advisor.engine import infer_local,recommend
+    from biopack.web.method_library import inventory
+    profile=infer_local(report.get('goal',''),Profile().model_dump());domains=[];scales=set()
+    for item in report['datasets']:
+        d=item['descriptor'];mod=d.get('modality','');unit=d.get('observation_unit','');scales.add(d.get('scale'))
+        if unit=='spatial_location':domain='spatial'
+        elif mod=='rna':domain='bulk_rna' if unit in ('sample','biological_sample') else 'scrna'
+        elif mod=='atac':domain='bulk_atac' if unit in ('sample','biological_sample') else 'scatac'
+        else:continue
+        domains.append(domain)
+    if {'scrna','scatac'}<=set(domains):domains.append('rna_atac')
+    profile['domains']=list(dict.fromkeys(domains));profile['formats']=['h5ad']
+    allowed=Profile.model_fields['representation'].annotation.__args__
+    if len(scales)==1 and next(iter(scales)) in allowed:profile['representation']=next(iter(scales))
+    return recommend(profile,report.get('goal',''),inventory(store),index_root=store.root/'knowledge')
+
+
 def expanded_schema(value):
     origin=ROOT if isinstance(value,dict) else (ROOT/value).parent
     value=schema_value(value)

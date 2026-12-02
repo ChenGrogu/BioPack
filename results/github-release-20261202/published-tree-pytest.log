@@ -1,0 +1,45 @@
+........................................................................ [  6%]
+........................................................................ [ 13%]
+........................................................................ [ 20%]
+........................................................................ [ 27%]
+........................................................................ [ 33%]
+........................................................................ [ 40%]
+........................................................................ [ 47%]
+........................................................................ [ 54%]
+........................................................................ [ 60%]
+........................................................................ [ 67%]
+......s................................................................. [ 74%]
+........................................................................ [ 81%]
+........................................................................ [ 87%]
+.....................................................s.................. [ 94%]
+.........................................................                [100%]
+============================== warnings summary ===============================
+evaluation/tests/test_adversarial.py::test_same_h5ad_does_not_imply_same_semantics[duplicate]
+evaluation/tests/test_atac_representation.py::test_file_semantics_not_just_descriptor[duplicate_cells-E_ID]
+evaluation/tests/test_interfaces.py::test_semantic_input_negatives[duplicate]
+evaluation/tests/test_method_data.py::test_prepare_rejects_lossy_or_semantically_invalid_data[duplicate]
+evaluation/tests/test_pretrained_representation.py::test_actual_input_content_and_meaning_are_checked[duplicate_cell]
+evaluation/tests/test_spatial_coordinates.py::test_reject_misleading_spatial_inputs[duplicate_id-E_ID]
+  E:\paper2container\.venv\Lib\site-packages\anndata\_core\anndata.py:1756: UserWarning: Observation names are not unique. To make them unique, call `.obs_names_make_unique`.
+    utils.warn_names_duplicates("obs")
+
+evaluation/tests/test_atac_representation.py::test_file_semantics_not_just_descriptor[zero_cell-E_ZERO_LIBRARY]
+evaluation/tests/test_atac_representation.py::test_file_semantics_not_just_descriptor[zero_region-E_ZERO_FEATURE]
+evaluation/tests/test_pretrained_representation.py::test_actual_input_content_and_meaning_are_checked[zero_cell]
+  E:\paper2container\.venv\Lib\site-packages\scipy\sparse\_index.py:210: SparseEfficiencyWarning: Changing the sparsity structure of a csr_matrix is expensive. lil and dok are more efficient.
+    self._set_arrayXarray(i, j, x)
+
+evaluation/tests/test_paired_de.py::test_pairing_and_scientific_units[sample_order-E_ID]
+  D:\BioPack\cleanup-before-github-20261202\publish-checkout\evaluation\tests\test_paired_de.py:36: FutureWarning: Series.__getitem__ treating keys as positions is deprecated. In a future version, integer keys will always be treated as labels (consistent with DataFrame behavior). To access a value by position, use `ser.iloc[pos]`
+    elif case=='sample_order':a.obs['sample_id']=list(reversed(a.obs.sample_id))
+
+evaluation/tests/test_pretrained_representation.py::test_actual_input_content_and_meaning_are_checked[duplicate_gene]
+  E:\paper2container\.venv\Lib\site-packages\anndata\_core\anndata.py:1758: UserWarning: Variable names are not unique. To make them unique, call `.var_names_make_unique`.
+    utils.warn_names_duplicates("var")
+
+evaluation/tests/test_scpred_seed_summary.py::test_no_jointly_available_score_does_not_claim_zero_difference
+  D:\BioPack\cleanup-before-github-20261202\publish-checkout\evaluation\summarize_recovered_scpred_seeds.py:21: FutureWarning: Downcasting behavior in `replace` is deprecated and will be removed in a future version. To retain the old behavior, explicitly call `result.infer_objects(copy=False)`. To opt-in to the future behavior, set `pd.set_option('future.no_silent_downcasting', True)`
+    values = pd.to_numeric(table.score.replace('', np.nan), errors='coerce')
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+1063 passed, 2 skipped, 12 warnings in 178.73s (0:02:58)

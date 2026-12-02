@@ -15,6 +15,8 @@ def main(argv=None):
         return serve(supplied[1:])
     parser=argparse.ArgumentParser(prog='biopack'); sub=parser.add_subparsers(dest='command',required=True)
     doctor=sub.add_parser('doctor',help='Check installation and container backends without changing configuration');doctor.add_argument('--output')
+    kb=sub.add_parser('knowledge',help='Build/query the offline, versioned method vector index')
+    kb.add_argument('action',choices=['index','search','ingest','refresh']);kb.add_argument('--query',default='');kb.add_argument('--root');kb.add_argument('--sources');kb.add_argument('--domain',action='append',default=[]);kb.add_argument('--output')
     arena=sub.add_parser('arena',help='Freeze/run a development comparison with existing fixed adapters')
     arena.add_argument('action',choices=['freeze','run']);arena.add_argument('--manifest');arena.add_argument('--lock');arena.add_argument('--output',required=True)
     cat=sub.add_parser('catalog'); cs=cat.add_subparsers(dest='action',required=True); cs.add_parser('list'); show=cs.add_parser('show'); show.add_argument('--contract',required=True); cs.add_parser('check')
@@ -31,6 +33,7 @@ def main(argv=None):
     cl.add_argument('--engine',choices=['agent','rules'],default='agent'); cl.add_argument('--goal'); cl.add_argument('--config')
     bu=sub.add_parser('build'); bu.add_argument('--sources'); bu.add_argument('--auto-classify',action='store_true'); bu.add_argument('--output',required=True); bu.add_argument('--goal'); bu.add_argument('--config'); bu.add_argument('--resume',action='store_true')
     pack=sub.add_parser('package'); pack.add_argument('--sources',required=True); pack.add_argument('--goal'); pack.add_argument('--config'); pack.add_argument('--output',required=True); pack.add_argument('--resume',action='store_true')
+    native=sub.add_parser('environment-build',help='Build original software separately from standard-interface qualification');native.add_argument('--sources',required=True);native.add_argument('--goal',required=True);native.add_argument('--config',required=True);native.add_argument('--output',required=True)
     flow=sub.add_parser('workflow'); flow.add_argument('--manifest',required=True); flow.add_argument('--output',required=True); flow.add_argument('--runtime',choices=['local','docker','apptainer','singularity'],default='docker')
     flow.add_argument('--runtime-helper',help='Optional Linux helper image for native SIF on Windows; recorded separately from bare-metal execution')
     sub.add_parser('web',help='Open the local web console (biopack web --help)')
@@ -39,7 +42,19 @@ def main(argv=None):
     run.add_argument('--runtime-helper',help='Optional Docker image containing a native SIF runtime; records nested-runtime evidence')
     args=parser.parse_args(argv)
     try:
-        if args.command=='arena':
+        if args.command=='knowledge':
+            from biopack.advisor.vector_index import MethodIndex
+            index=MethodIndex(args.root)
+            if args.action=='ingest':
+                require(args.sources,'E_PARAMETER','--sources requires a pinned sources.json snapshot')
+                result=index.ingest_sources(read_json(args.sources))
+            elif args.action=='index':result=index.ensure()[1]
+            elif args.action=='refresh':
+                from biopack.packaging.environments import list_environments
+                result={'ingested':index.ingest_environments(list_environments()),'index':index.ensure()[1]}
+            else:result=index.search(args.query,args.domain)
+            if args.output:write_json(args.output,result)
+        elif args.command=='arena':
             from biopack.arena import freeze,execute
             require(args.manifest if args.action=='freeze' else args.lock,'E_PARAMETER','--manifest (freeze) or --lock (run) required')
             result=freeze(args.manifest,args.output) if args.action=='freeze' else execute(args.lock,args.output)
@@ -107,6 +122,9 @@ def main(argv=None):
         elif args.command=='workflow':
             from biopack.workflow import workflow
             result=workflow(args.manifest,args.output,args.runtime,args.runtime_helper)
+        elif args.command=='environment-build':
+            from biopack.packaging.native_environment import package_native
+            result=package_native(args.sources,args.output,args.goal,args.config)
         elif args.command=='package' or (args.command=='build' and args.sources):
             from biopack.packaging.controller import package
             result=package(args.sources,args.output,args.goal,args.config,args.resume)

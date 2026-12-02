@@ -10,7 +10,7 @@ import urllib.request
 import yaml
 from biopack.common import BioPackError,require,sha256,write_json,resolve
 
-ALLOWED_TEXT={'.py','.pyx','.pxd','.pxi','.R','.r','.Rmd','.Rd','.md','.rst','.txt','.toml','.yaml','.yml','.json','.cfg','.ini','.sh','.c','.cpp','.h','.f','.f90','.in'}
+ALLOWED_TEXT={'.ipynb','.qmd','.py','.pyx','.pxd','.pxi','.R','.r','.Rmd','.Rd','.md','.rst','.txt','.toml','.yaml','.yml','.json','.cfg','.ini','.sh','.c','.cpp','.h','.f','.f90','.in'}
 EXCLUDED={'.git','.venv','node_modules','__pycache__','.env','.ssh','.aws','.codex','.biopack','model-credentials','model-settings.json','connection.json'}
 ASSET_SUFFIXES={'.rda','.rdata','.rds','.h5','.h5ad','.pkl','.pt','.pth','.feather','.parquet'}
 SOURCE_NAMES={'Dockerfile','LICENSE','Makefile','GNUmakefile','NAMESPACE','DESCRIPTION',
@@ -218,6 +218,14 @@ def resolve_sources(manifest,output,policy=None):
                 candidates.sort(key=lambda f:(0 if Path(f['path']).name.lower() in ('readme.md','pyproject.toml','setup.py','requirements.txt','environment.yml','description') else 1,f['size']))
                 text=[]; remaining=160000
                 for f in candidates[:80]:
+                    if Path(f['path']).suffix == '.ipynb':
+                        from .notebooks import notebook_evidence
+                        try:
+                            cells=notebook_evidence(tree/f['path'],f['path'],min(remaining,35000))
+                            text.extend(cells); remaining-=sum(len(c['text']) for c in cells)
+                        except BioPackError as exc:
+                            record['warnings'].append(f'{exc.code}: {exc}. Raw notebook retained; other source evidence remains available.')
+                        continue
                     content=(tree/f['path']).read_text(encoding='utf-8',errors='replace'); content=content[:min(remaining,35000)]
                     if not content: break
                     text.append({'file':f['path'],'sha256':f['sha256'],'text':content,'truncated':len(content)<f['size']}); remaining-=len(content)

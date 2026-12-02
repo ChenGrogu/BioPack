@@ -125,12 +125,27 @@ class Workbench:
             payload={**job['payload'],'controller_revision':self.controller_revision,'previous_job_id':args.get('previous_job_id'),'record_references':args}
             self.jobs.update_payload(key,payload)
             if tool=='agent_plan':
-                message=self.records.add_record(project,'message','user_requirement','任务对话',{'text':args['message'],'session_id':call['session_id']},args['refs'])
+                message=self.records.add_record(project,'message','user_requirement','任务对话',{'text':args['message'],'session_id':call['session_id'],'job_id':key},args['refs'])
                 context=self.context(project,call['session_id'],[*args['refs'],ref(message)])
                 selected=self.models.snapshot()
                 folder=self.jobs.root/'jobs'/key; folder.mkdir(parents=True)
                 write_json(folder/'context.json',context)
-                (folder/'agent.yaml').write_text(yaml.safe_dump({'model':{**selected['model'],'max_calls':1}}),encoding='utf-8')
+                # Stage checked bytes, not controller paths, credentials or mutable record edits.
+                import shutil
+                from .papers import upload_path
+                sources=[]
+                for row in context['records']:
+                    if row['kind']!='paper':continue
+                    upload_id=row['body']['upload_id']; self.records.check_upload(project,upload_id)
+                    upload=self.jobs.upload(upload_id)
+                    require(upload['sha256']==row['body']['file']['sha256'],'E_CHECKSUM','PDF record version no longer matches its upload')
+                    path=upload_path(self.jobs,upload)
+                    relative=f"paper-inputs/{row['id']}-v{row['version']}.pdf"
+                    dest=folder/relative;dest.parent.mkdir(exist_ok=True);shutil.copyfile(path,dest)
+                    require(sha256(dest)==upload['sha256'],'E_CHECKSUM','Staged PDF checksum mismatch')
+                    sources.append({'record_ref':ref(row),'title':row['title'],'path':relative,'sha256':upload['sha256']})
+                write_json(folder/'paper-inputs.json',{'sources':sources,'query':args['message']})
+                (folder/'agent.yaml').write_text(yaml.safe_dump({'model':selected['model']}),encoding='utf-8')
                 payload.update(mode='workbench_plan',model_credential_id=selected.get('credential_id'),model_settings_revision=selected['revision'],selected_model={k:selected['model'].get(k) for k in ('provider','model','base_url')})
                 write_json(folder/'job.json',payload); self.jobs.update_payload(key,payload)
                 self.jobs.transition(key,'preparing','queued'); return
@@ -152,7 +167,7 @@ class Workbench:
             else:
                 sources=[self.records.record(project,r) for r in args['source_refs']]
                 require(all(r['kind'] in ('paper','repository') for r in sources),'E_SOURCE','来源必须是论文或仓库记录')
-                submission.update(mode='classify' if tool=='source_discover' else 'package',goal=args['goal'],environment_reuse=args['environment_reuse'],
+                submission.update(mode='classify' if tool=='source_discover' else 'environment' if tool=='environment_build' else 'package',goal=args['goal'],environment_reuse=args['environment_reuse'],
                                   repositories=[{'url':r['body']['url'],'revision':r['body']['revision']} for r in sources if r['kind']=='repository'],
                                   pdf_ids=self.upload_refs(project,[ref(r) for r in sources if r['kind']=='paper'],'paper'))
             self.submit(self.Submission(**submission),reserved_job_id=key)
@@ -189,16 +204,27 @@ class Workbench:
         return call
 
     def dispatch(self, project, tool, args):
+        if tool=='paper_read':
+            from .papers import extract,upload_path
+            from .context import select_passages
+            row=self.records.record(project,args['source_ref'])
+            require(row['kind']=='paper','E_RECORD_KIND','需要 PDF 论文记录')
+            uid=row['body']['upload_id'];self.records.check_upload(project,uid)
+            upload=self.jobs.upload(uid)
+            require(upload['sha256']==row['body']['file']['sha256'],'E_CHECKSUM','PDF record checksum mismatch')
+            document=extract(upload_path(self.jobs,upload),upload['sha256'],self.jobs.root/'paper-text')
+            return {'record_ref':ref(row),'title':row['title'],**select_passages(document,args['query'],args['pages'])}
         if tool=='source_search':
             if args.get('job_id'):
                 self.records.job(project,args['job_id'])
                 return self.evidence(args['job_id'],args['query'],args.get('source'),args.get('revision'))
             return {'records':[r for r in self.records.records(project) if r['kind'] in ('paper','repository') and args['query'].casefold() in encoded(r).casefold()]}
         if tool=='method_search':
-            from biopack.advisor.knowledge import knowledge
+            from biopack.advisor.vector_index import MethodIndex
             query=args['query'].casefold()
+            retrieved=MethodIndex(self.jobs.root/'knowledge').search(args['query'],limit=20)
             return {'bundles':[library.public(r) for r in library.inventory(self.jobs) if query in encoded(r).casefold()][:30],
-                    'literature_candidates':[r for r in knowledge()['methods'] if query in encoded(r).casefold()][:20],
+                    'literature_candidates':retrieved['results'],'retrieval_index':retrieved['index'],
                     'notice':'文献目录不代表已适配或已验证；以实际 bundle 的验证范围为准。'}
         if tool=='environment_candidates':
             from biopack.packaging.environments import list_environments

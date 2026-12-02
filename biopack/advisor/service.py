@@ -95,8 +95,8 @@ class Consultations:
         with self.store.connect() as db:db.execute('UPDATE consultation_turns SET status=?,updated=?,result=? WHERE id=?',(status,time.time(),json.dumps(result,ensure_ascii=False),tid))
 
     def _model(self,snapshot,folder):
-        config=copy.deepcopy(snapshot['model']);config['max_calls']=min(2,config.get('max_calls',2))
-        config['timeout_seconds']=min(180,config.get('timeout_seconds',180));config['max_prompt_chars']=min(100000,config.get('max_prompt_chars',100000))
+        config=copy.deepcopy(snapshot['model'])
+        config['timeout_seconds']=min(180,config.get('timeout_seconds',180))
         config['max_output_tokens']=min(5000,config.get('max_output_tokens',5000));key=None
         if snapshot.get('credential_id'):key=self.settings.read_key(snapshot['credential_id'],config['base_url'])
         return self.model_factory(config,folder,system_prompt=SYSTEM,api_key=key)
@@ -152,7 +152,7 @@ class Consultations:
             if scope_conflict(body['message']):
                 result.update(recommendations=[],excluded=[],questions=['当前目录覆盖六类 RNA/ATAC 与空间场景。请提供这些范围内的数据与分析目标。'],scope_status='out_of_scope',summary='这次问题超出当前目录范围，未使用不相关方法凑推荐。')
             else:
-                candidates=recommend(profile,body['message'],method_library.inventory(self.store),limit=8)
+                candidates=recommend(profile,body['message'],method_library.inventory(self.store),limit=8,index_root=self.store.root/'knowledge')
                 result.update(candidates,scope_status='in_scope')
                 if result['model_status']=='passed' and model and candidates['recommendations']:
                     self._update(tid,'running',{'phase':'comparing_methods'})
@@ -181,7 +181,7 @@ class Consultations:
             if model:
                 config=getattr(model,'config',{})
                 result['model_usage']={'calls':[{k:r.get(k) for k in ('purpose','status','elapsed_seconds','usage','cost','model')} for r in model.usage['calls']],'cost':None,
-                    'limits':{'max_calls':config.get('max_calls',2),'timeout_seconds_per_call':config.get('timeout_seconds',180),
+                    'limits':{'max_calls':config.get('max_calls'),'timeout_seconds_per_call':config.get('timeout_seconds',180),
                               'max_prompt_chars':config.get('max_prompt_chars',100000),
                               'output_tokens_api_limit':config.get('max_output_tokens') if config.get('provider')=='openai_compatible' else None,
                               'codex_output_limit':'response schema string/list bounds; no CLI token cap asserted' if config.get('provider')=='codex' else None}}

@@ -81,6 +81,47 @@ def test_model_provider_uses_transport_and_records_real_usage_without_key(endpoi
     assert len(state['calls'])==1
 
 
+@pytest.mark.parametrize('limit', ['omitted', None])
+def test_default_model_usage_is_recorded_without_eight_call_cutoff(endpoint,tmp_path,limit):
+    url,state=endpoint
+    config=settings(url);config.pop('api_key')
+    if limit != 'omitted':config['max_calls']=limit
+    model=Model(config,tmp_path,api_key=KEY)
+    for index in range(8):
+        assert model.ask('probe',{'index':index},SCHEMA)=={'status':'ok'}
+    # Reloading a persistent usage log must not reinstate a hidden default budget.
+    resumed=Model(config,tmp_path,api_key=KEY)
+    assert resumed.ask('after-reconnect',{},SCHEMA)=={'status':'ok'}
+    usage=read_json(tmp_path/'usage.json')['calls']
+    assert len(state['calls'])==len(usage)==9
+    assert sum(c['usage']['total_tokens'] for c in usage)==225
+    assert all(c['status']=='passed' for c in usage)
+
+
+def test_settings_roundtrip_unlimited_calls_and_explicit_opt_in_limit(tmp_path):
+    store=ModelSettings(tmp_path,{})
+    assert store.public()['max_calls'] is None
+    assert store.snapshot()['model'].get('max_prompt_chars') is None
+    store.save(SettingsInput(max_calls=None))
+    assert ModelSettings(tmp_path,{}).public()['max_calls'] is None
+    store.save(SettingsInput(max_calls=40))
+    assert ModelSettings(tmp_path,{}).public()['max_calls']==40
+
+
+def test_prompt_context_limit_is_opt_in_and_failure_persisted(endpoint,tmp_path):
+    url,state=endpoint
+    config=settings(url);config.pop('api_key')
+    model=Model(config,tmp_path,api_key=KEY)
+    assert model.ask('large-context',{'text':'a'*350001},SCHEMA)=={'status':'ok'}
+    model.config['max_prompt_chars']=10
+    with pytest.raises(BioPackError) as error:model.ask('explicit-context-limit',{},SCHEMA)
+    assert error.value.code=='E_MODEL_CONTEXT'
+    usage=read_json(tmp_path/'usage.json')['calls']
+    assert len(usage)==2 and usage[1]['status']=='failed' and len(state['calls'])==1
+    model.config['max_prompt_chars']=None
+    assert model.ask('new-attempt',{},SCHEMA)=={'status':'ok'}
+
+
 def test_settings_save_api_auth_privacy_and_job_snapshot(endpoint,tmp_path,monkeypatch):
     url,state=endpoint;app=create_app(tmp_path,token='fixture-console-token',start_worker=False)
     with TestClient(app,headers={'Authorization':'Bearer fixture-console-token'}) as client:

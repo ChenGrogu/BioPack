@@ -1,0 +1,7 @@
+{
+  "name": "biopack",
+  "version": "0.3.0",
+  "description": "RNA/ATAC source-to-container packaging via the local BioPack engine.",
+  "skills": "./skills/",
+  "mcpServers": "./.mcp.json"
+}

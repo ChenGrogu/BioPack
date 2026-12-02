@@ -1,52 +1,27 @@
-# BioPack：GPB 小工具论文工作框架
+# BioPack：GPB Application note 当前工作框架
 
-更新：2026-11-30。本文件整理用户确认的六组14方法与两篇论文案例方案，不修改冻结实验。此前全部框架和阶段记录已原样保存到[历史框架](history/manuscript-outline-before-capability-consolidation-20261130.md)。实验选择和计时规则见[能力研究计划](gpb-capability-study-20261129.md)，当前执行证据见[补齐记录](capability-completion-20261130.md)。
+更新：2026-12-01。按用户确认的工具稿方案修订。旧框架保留于[历史文件](history/manuscript-outline-before-workbench-20261201.md)，原实验、图件和稿件不变。
 
-## 投稿定位
+拟题：BioPack: an agent-assisted workbench for packaging and reusing omics workflows。
 
-拟题：**BioPack: reusable containers for omics methods from papers and repositories**。
+## 主线与证据
 
-文章回答一个具体的使用问题：研究者选定论文或仓库中的方法后，如何将其常用流程变成版本清楚、输入输出明确、能在离线Linux上运行的方法包，并把兼容方法加入同一评测任务。方法库条目数不等于可运行方法数，内部函数也不各占一个工具或镜像。
+文章围绕用户如何把论文/仓库中的选定方法转成可检查、可独立运行的分析包展开。正文顺序为Introduction、Implementation and user workflow、Application examples and validation、Evaluation methods、Discussion、Availability。
 
-按GPB的Application note准备紧凑正文，目标4–6页；这是期刊当前列出的篇幅范围，最终版式以投稿时要求为准。图1保留既定框架，图2/3使用本轮真实记录。人工封装对照和单细胞基础模型均不再安排。[GPB作者指南](https://academic.oup.com/gpb/pages/general-instructions)。
+已有六类14工作流、12环境及两篇论文选定路线按其冻结版本引用，不计作未见方法自动成功率。0.8.5.dev1的项目、工具接口、实际已有环境分析和桌面重连另列。模型建议由用户执行；新版本从来源到镜像的整链验证尚待执行。
 
-## 主张与边界
+## 图表
 
-核心主张是：BioPack把来源版本、标准输入输出和实际运行检查连接到同一个可交付的方法包，使准备好的包既可单独分析，也可在同一接口的算法比较中复用。区别落实在交付物和记录，不声称提出新的RAG算法。
+图1沿用已批准框架。图2改为真实工作台使用链。图3展示近期与历史论文选定路线及各自有明确定义的时间。14方法以主表概括，原覆盖图和详细计时移至补充；不增加算法排行榜。新图2/3仍待按布局制作，当前提供图注与来源方案。
 
-Paper2Agent已支持将论文与仓库转为经过检查的MCP工具和技能；Open Problems已有共同任务输入输出规范。不能把“用Agent读论文”“统一接口”或“运行测试”单独称为首创，也不能说其他系统只读文档而不执行代码。本文聚焦组学数据含义、论文版本对齐、离线Docker/SIF方法包及同请求调用的结合。没有相同条件的正式比较，不主张优于这些系统。[Paper2Agent官方仓库](https://github.com/jmiao24/Paper2Agent)、[Open Problems任务API](https://www.openproblems.bio/documentation/create_task/design-api/)。
+## 下一步与交付
 
-## 正文组织
+仅补两条已知Python/R路线的新版封装桥接验证，按影响决定重测范围。不扩展方法数，不新增人工效率对照、基础模型或湿实验。
 
-| 部分 | 内容 | 证据及图表 |
-|---|---|---|
-| Introduction | 定位入口、恢复环境、对齐数据的使用问题；多个方法比较时重复这些工作 | 简短相关工作，不编写人工耗时 |
-| Design and implementation | 来源、版本、主要用法、标准输入输出、适配、受限构建和修复、方法包；网页与CLI作为入口 | 图1和真实接口示例 |
-| Results: representative workflows | 六组14方法的常用流程、输入规模、方法包与共享环境 | 图2a、方法与数据表 |
-| Results: completion and time | 可运行比例、各次尝试终态、封装时间和已有镜像分析时间；冷准备与复用分开 | 图2b/c、完整尝试和计时表 |
-| Results: paper case studies | 近期SMA研究选定bulk路线、2020论文选定单细胞路线；各用两个完整合法输入 | 图3、版本与偏离说明 |
-| Discussion and availability | 数据检查和原方法比较的边界、资产维护、缺失作者信息和运行时范围 | 真实归档地址待定，不虚构DOI |
+- [英文正文](../manuscript/application-note-20261201/manuscript.md)
+- [Word正文](../manuscript/application-note-20261201/manuscript.docx)
+- [实验计划](gpb-workbench-experiment-plan-20261201.md)
+- [图件与补充材料安排](../manuscript/application-note-20261201/figures-and-supplements.zh-CN.md)
+- [编辑状态与待办](../manuscript/application-note-20261201/editorial-notes.zh-CN.md)
 
-英文实验方法见[六组能力研究Methods](manuscript-methods-capability-20261130.md)。旧[工作稿](manuscript-working-draft.md)保留历史结果，尚未改成可投稿的新正文；新摘要和结果段在本轮终态后从机器记录生成。
-
-## 主图与主表
-
-图1保留已确定的结构图，说明来源解析、版本与数据检查、适配构建、执行反馈及方法包复用。独立原方法验收与代码生成清楚分隔。
-
-图2a按六个组学场景展开14个方法和主要用途，采用开放分支布局。图2b为时间点图，分别展示单次封装端点和已有镜像的分析时间，保留失败和缺测。图2c展示通过数/固定预选数，标签写为“可运行比例”。该清单包含开发恢复；自动尝试结果如需展示，必须另列同口径分母，不能把修复后的14方法比例命名为全自动成功率。不以箱线图、热图或算法准确率排名填充主图。
-
-图3为两条论文案例横向流程：论文与固定版本、完整输入、选定步骤、Docker/SIF、真实输出。时间仅用实际记录。近期bulk路线不是原计划scRNA/pseudobulk的替代完成，也不是整篇论文复现；旧论文缺少作者锁文件和原特征空间的情况注明。第二输入是同一研究的完整生物学队列，不写成独立研究。
-
-主表列方法版本、主要用法、输入、公开数据规模、标准接口和实际运行时状态。知识库的经典性、引用和最新版本信息只是选取背景，不能覆盖论文指定版本。
-
-## 补充材料
-
-补充表保留全部尝试、失败阶段、预算、时间、模型用量、开发介入、镜像标识和校验值。独立原方法脚本、输入收据、输出检查和比较容差随代码提供。旧Full/Generic等正式比较按原结论留在历史或补充材料，不以修复改写结果，也不再作为主文优势论点。
-
-同请求替换和输入错误拒绝沿用已有实测证据，写清接口和数据前提。相同文件扩展名不等于相同科学输入，执行成功不表示模型假设适合所有新研究。
-
-## 写入结果前的关口
-
-最终分层验收为14/14项方法能力与2/2篇论文选定路线。方法包镜像校验、最终图2/3和英文稿已完成，入口见[最终交付](gpb-capability-final-20261130.md)。MultiVI历史第二输入比较失败与后来另行冻结的参考复跑通过并列。目录95个profile尚无完整validated生命周期，实际方法通过不能推广为目录全部支持。
-
-已由最终快照生成方法/尝试/计时表、镜像索引、图和正文。直接HPC、未验证运行时、未采集成本和作者未公开信息继续留空。公开仓库、许可证、长期归档、作者和资助信息按实际提交材料填写。
+实验计划的所有新增任务仍为planned。公开归档、发布资产、作者声明和匹配新布局的图件完成后，才能转为投稿终稿。精简篇幅不删除失败，也不降低科学验收要求。

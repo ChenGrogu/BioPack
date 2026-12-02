@@ -8,6 +8,7 @@ import anndata as ad
 from biopack.common import write_json, sha256, require, BioPackError
 
 def create_requests(spec,folder):
+    require(all(s['properties']['format'].get('const')=='h5ad' for s in spec['input_schema']['properties'].values()),'E_VALIDATION_DATA','This interface needs explicit validation requests and data; no model weights or real table semantics are fabricated')
     folder=Path(folder);folder.mkdir(parents=True,exist_ok=True);d=spec['interface_definition'];requests=[]
     for case in (1,2):
         rng=np.random.default_rng(8730+case);loaded={};descriptors={}

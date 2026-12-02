@@ -48,6 +48,8 @@ def checked_schema(schema):
 
 def data_schema(name):
     require(re.fullmatch(NAME,name),'E_INTERFACE','Invalid data type')
+    from .file_types import schemas
+    if name in schemas(): return copy.deepcopy(schemas()[name])
     p=ROOT/'data_types'/(name+'.schema.json')
     if p.is_file(): return read_json(p)
     types=default_pack()['data_types']
@@ -63,12 +65,13 @@ def data_schema(name):
 def supported_data_types():
     names=[p.name.removesuffix('.schema.json') for p in (ROOT/'data_types').glob('*.schema.json') if read_json(p).get('properties',{}).get('format',{}).get('const')=='h5ad']
     names += [name for name,item in default_pack()['data_types'].items() if item.get('executable')]
-    return {name:data_schema(name) for name in names}
+    from .file_types import schemas
+    return {**{name:data_schema(name) for name in names}, **schemas()}
 
 def definition_schema():
     inp=object_schema({'role':{'type':'string','pattern':NAME},'type':{'type':'string','pattern':NAME}})
     check={'type':'object','properties':{'kind':{'enum':['shared_features','equal_metadata','obs_columns','coordinates','axis_equal']},'roles':{'type':'array','items':string(),'minItems':1},'keys':{'type':'array','items':string()}},'required':['kind','roles','keys'],'additionalProperties':False}
-    output={'type':'object','properties':{'format':{'enum':['h5ad','tsv']},'semantic_type':string(),'filename':string(),'obs':string(),'var':string(),'nonnegative':{'type':'boolean'},'row_sum_one':{'type':'boolean'},'columns':{'type':'object'},'identity_column':string(),'unit':string()},'required':['format','semantic_type','filename','obs','unit'],'additionalProperties':False}
+    output={'type':'object','properties':{'format':{'enum':['h5ad','tsv','csv','zip']},'semantic_type':string(),'filename':string(),'obs':string(),'var':string(),'nonnegative':{'type':'boolean'},'row_sum_one':{'type':'boolean'},'columns':{'type':'object'},'identity_column':string(),'unit':string()},'required':['format','semantic_type','filename','unit'],'additionalProperties':False}
     return object_schema({'contract_id':{'type':'string','pattern':CID},'name':string(),'domains':{'type':'array','items':{'enum':sorted(DOMAINS)},'minItems':1,'uniqueItems':True},'goal':string(),'inputs':{'type':'array','items':inp,'minItems':1,'maxItems':8},'parameters':{'type':'object'},'output':output,'checks':{'type':'array','items':check,'maxItems':30},'basis':{'type':'array','items':string(),'minItems':1},'limitations':{'type':'array','items':string()}})
 
 def compile_definition(definition):
@@ -78,10 +81,12 @@ def compile_definition(definition):
     roles=[x['role'] for x in d['inputs']]
     require(len(set(roles))==len(roles),'E_INTERFACE','Duplicate input roles')
     ins={x['role']:data_schema(x['type']) for x in d['inputs']}
-    require(all(s['properties'].get('format',{}).get('const')=='h5ad' for s in ins.values()),'E_INTERFACE','Declarative v1 supports h5ad inputs; other types retain existing registered validators')
+    from .file_types import schemas as file_schemas
+    require(all(ins[x['role']]['properties'].get('format',{}).get('const')=='h5ad' or x['type'] in file_schemas() for x in d['inputs']),'E_INTERFACE','Input type requires a registered content reader')
     params=checked_schema(d['parameters']); out=d['output']
-    require(re.fullmatch(r'[a-zA-Z0-9_-]+\.(h5ad|tsv)',out['filename']) and out['filename'].endswith('.'+out['format']),'E_INTERFACE','Output filename must be a simple matching basename')
-    for axis in (out['obs'],out.get('var')):
+    require(re.fullmatch(r'[a-zA-Z0-9_-]+\.(h5ad|tsv|csv|zip)',out['filename']) and out['filename'].endswith('.'+out['format']),'E_INTERFACE','Output filename must be a simple matching basename')
+    require(out['format']=='zip' or 'obs' in out,'E_INTERFACE','Output observation identity is required')
+    for axis in (out.get('obs'),out.get('var')):
         if axis is None: continue
         pieces=axis.split('.')
         require(len(pieces)==2,'E_INTERFACE','Output axis must refer to input role.obs/var or parameter.<integer>')
@@ -89,6 +94,8 @@ def compile_definition(definition):
             require(pieces[1] in params.get('properties',{}) and params['properties'][pieces[1]].get('type')=='integer' and params['properties'][pieces[1]].get('minimum',0)>0,'E_INTERFACE','Dimension parameter must be a positive integer')
         else: require(pieces[0] in roles and pieces[1] in ('obs','var'),'E_INTERFACE','Unknown output identity axis')
     if out['format']=='h5ad': require('var' in out,'E_INTERFACE','Both matrix axes must be defined')
+    elif out['format']=='zip':
+        require(out['semantic_type']=='model_bundle' and out['unit']=='model_artifact' and 'var' in out and not {'obs','columns','identity_column','nonnegative','row_sum_one'} & set(out),'E_INTERFACE','Model output requires ordered feature axis, model_bundle semantics and model_artifact unit')
     else:
         require(out.get('columns') and out.get('identity_column') in out['columns'],'E_INTERFACE','Typed TSV fields and an identity column required')
         checked_schema(object_schema(out['columns']))

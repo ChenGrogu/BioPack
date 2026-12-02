@@ -35,7 +35,7 @@ class SettingsInput(BaseModel):
     model: str = Field(default='', max_length=160)
     api_key: SecretStr | None = None
     response_mode: Literal['json_schema','json_object','text_json'] = 'json_object'
-    max_calls: int = Field(default=8,ge=1,le=30)
+    max_calls: int | None = Field(default=None,ge=1)
     timeout_seconds: int = Field(default=420,ge=10,le=900)
     max_output_tokens: int = Field(default=8192,ge=256,le=65536)
     token_limit_field: Literal['max_tokens','max_completion_tokens'] = 'max_tokens'
@@ -75,7 +75,7 @@ class ModelSettings:
         has_key=bool(identity or os.environ.get(env))
         return {'provider':model.get('provider','codex'),'preset':item.get('preset','custom'),
                 'base_url':model.get('base_url',''),'model':model.get('model',''),'response_mode':model.get('response_mode','json_object'),
-                'max_calls':model.get('max_calls',8),'timeout_seconds':model.get('timeout_seconds',420),
+                'max_calls':model.get('max_calls'),'timeout_seconds':model.get('timeout_seconds',420),
                 'max_output_tokens':model.get('max_output_tokens',8192),'token_limit_field':model.get('token_limit_field','max_tokens'),
                 'has_api_key':has_key,'key_source':'saved' if identity else 'environment' if has_key else 'none',
                 'storage':'windows_dpapi' if os.name=='nt' else 'local_file_mode_0600',
@@ -85,7 +85,7 @@ class ModelSettings:
         model=payload.model_dump(exclude={'api_key','preset'});model['model']=model['model'].strip()
         require(payload.preset in {p['id'] for p in PRESETS},'E_MODEL_CONFIG','未知服务商预设')
         previous=self.current();identity=None;key=None
-        model['max_prompt_chars']=self.default.get('max_prompt_chars',350000)
+        model['max_prompt_chars']=self.default.get('max_prompt_chars')
         if model['provider']=='openai_compatible':
             model['base_url']=base_url(model['base_url'])
             require(model['model'],'E_MODEL_CONFIG','请填写 Model Name')
@@ -118,6 +118,9 @@ class ModelSettings:
     def snapshot(self):
         with self.lock:
             item=copy.deepcopy(self.current());model=item['model']
+            # This field is a launch configuration, never a user-editable preference.
+            # Do not carry a previous release's hidden default into newly queued jobs.
+            model['max_prompt_chars']=self.default.get('max_prompt_chars')
             if model.get('provider')=='openai_compatible':
                 endpoint=base_url(model['base_url'])
                 key=self.read_key(item['credential_id'],endpoint) if item.get('credential_id') else os.environ.get(model.get('api_key_env','BIOPACK_MODEL_API_KEY'))

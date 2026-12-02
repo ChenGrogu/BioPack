@@ -104,4 +104,6 @@ def guide(method):
         text+='使用其他原生 API 前，先核对该镜像是否包含所需依赖与资产；不能仅凭函数可导入判断可以运行。依赖满足后按原文档编写 `analysis.py`，这属于原生 API 使用，不自动获得公共接口验收状态：\n\n'
         text+=f"```bash\ndocker run --rm --network none --read-only --tmpfs /tmp -v /absolute/data:/inputs:ro -v /absolute/results:/outputs --entrypoint python {cap['image_id']} /inputs/analysis.py\napptainer exec --containall --bind /absolute/data:/inputs:ro --bind /absolute/results:/outputs image.sif python /inputs/analysis.py\n```\n\n"
     text+='\n## 数据准备\n\n从“我的数据”上传 h5ad 或显式轴方向的 CSV/TSV，声明观测模态与数值尺度。转换保留对象 ID，不执行隐式归一化、预测、配对或 ID 合并。缺少空间坐标、注释、重复或另一模态时补充真实输入，不能从文件格式推断。\n'
+    from biopack.usage_docs import SLURM
+    text+='\n## Slurm submission template / Slurm 提交模板\n\nSave as run-slurm.sh; choose site partition/account and resources matching your unchanged request. This is a template, not an HPC validation result.\n\n```bash\n'+SLURM+'```\n'
     return text

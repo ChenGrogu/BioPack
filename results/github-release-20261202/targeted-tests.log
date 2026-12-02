@@ -1,0 +1,2 @@
+Command: python -m pytest -q evaluation/tests/test_console.py evaluation/tests/test_workbench.py evaluation/tests/test_workbench_suggestions.py evaluation/tests/test_model_timeout.py
+54 passed in 36.88s

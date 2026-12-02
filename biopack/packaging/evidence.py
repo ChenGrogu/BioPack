@@ -42,6 +42,7 @@ def capture(report):
                         'revision': source.get('commit') or source.get('snapshot_sha256') or identity['evidence_sha256'],
                         'requested_revision': source.get('requested_revision'), 'file': document['file'],
                         'page': document.get('page'),
+                        **({k: document[k] for k in ('cell', 'cell_type', 'outputs_omitted') if k in document}),
                         'line_start': document.get('line_start',1) + start, 'line_end': document.get('line_start',1) + end - 1, 'text': text,
                         'document_sha256': hashlib.sha256(document['text'].encode()).hexdigest(),
                         'truncated_document': document.get('truncated', False)}

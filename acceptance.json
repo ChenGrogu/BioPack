@@ -1,0 +1,7 @@
+{
+  "version": "0.8.5.dev18",
+  "status": "passed",
+  "scope": "engineering release only",
+  "evidence": "results/github-release-20261202/acceptance.json",
+  "scientific_validation": "No new scientific result claimed"
+}

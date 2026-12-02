@@ -115,6 +115,7 @@ def test_web_configuration_snapshot_and_no_global_override(tmp_path):
         assert r.status_code==201
         snapshot=yaml.safe_load((tmp_path/'jobs'/r.json()['id']/'agent.yaml').read_text())
         assert snapshot['interfaces']==config
+        assert list(snapshot['interfaces']['contracts'][0]['output']['columns'])==list(config['contracts'][0]['output']['columns'])
         assert config['contracts'][0]['contract_id'] not in [s['contract_id'] for s in client.get('/api/catalog').json()]
         for text in ('[]','null','plain scalar'):
             assert client.post('/api/interfaces/check',json={'text':text}).status_code==422

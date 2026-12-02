@@ -23,6 +23,14 @@ def validate_inputs(request,base):
         p=resolve(base,d['path'])
         require(p.is_file(),'E_INPUT_MISSING',f'Missing input: {role}')
         require(sha256(p)==d['sha256'],'E_CHECKSUM',f'Input checksum mismatch: {role}')
+        if d['format'] in ('csv','tsv'):
+            from .file_types import table_input
+            loaded[role]=table_input(p,d)
+            continue
+        if d['format']=='zip':
+            from .file_types import model_bundle
+            loaded[role]=model_bundle(p,d)
+            continue
         loaded[role]=matrix(d,base); a,x=loaded[role]
         for key in ('tissue','coordinate_system','coordinate_unit'):
             if key in d:require(a.uns.get('biopack',{}).get(key)==d[key],'E_SEMANTICS',f'Metadata mismatch: {role}.{key}')
@@ -43,6 +51,7 @@ def validate_inputs(request,base):
                 expected=axis(roles[0]+'.'+key,request,loaded)
                 require(all(axis(role+'.'+key,request,loaded)==expected for role in roles[1:]),'E_ID',f'Input {key} IDs or order differ')
                 if key=='obs':
+                    require(all('sample_id' in loaded[r][0].obs for r in roles),'E_PAIRING','Explicit sample assignments required for object alignment')
                     require(all(list(loaded[r][0].obs.sample_id)==list(loaded[roles[0]][0].obs.sample_id) for r in roles[1:]),'E_PAIRING','Same IDs have conflicting sample assignments')
         elif kind=='obs_columns':
             for role in roles:
@@ -63,6 +72,11 @@ def validate_output(request,loaded,output,base):
     path=resolve(base,output['path'])
     require(path.is_relative_to(Path(base).resolve()) and path.is_file(),'E_OUTPUT','Missing or escaped output file')
     require(sha256(path)==output['sha256'],'E_OUTPUT','Output checksum mismatch')
+    if rule['format']=='zip':
+        from .file_types import model_bundle
+        _, manifest=model_bundle(path)
+        require(manifest['features']==axis(rule['var'],request,loaded),'E_OUTPUT','Model feature identity/order mismatch')
+        return True
     expected=axis(rule['obs'],request,loaded)
     if rule['format']=='h5ad':
         a=ad.read_h5ad(path); ids(a.obs_names,'output observations'); ids(a.var_names,'output features')
@@ -75,7 +89,7 @@ def validate_output(request,loaded,output,base):
         meta=a.uns.get('biopack',{})
         require(meta.get('semantic_type')==rule['semantic_type'] and meta.get('unit')==rule['unit'],'E_OUTPUT','Output semantic type/unit metadata missing or conflicting')
     else:
-        df=pd.read_csv(path,sep='\t',dtype=str,keep_default_na=False)
+        df=pd.read_csv(path,sep=',' if rule['format']=='csv' else '\t',dtype=str,keep_default_na=False)
         require(list(df.columns)==list(rule['columns']),'E_OUTPUT','Output fields or order differ from public interface')
         require(list(df[rule['identity_column']])==expected,'E_OUTPUT','Missing/reordered/duplicate output objects')
         schema={'type':'object','properties':rule['columns'],'required':list(rule['columns']),'additionalProperties':False}

@@ -63,10 +63,10 @@ def _classify_only(manifest,output,goal=None,config_file=None):
     cfg=yaml.safe_load(Path(config_file).read_text(encoding='utf-8')) if config_file else {}
     report,source_manifest=resolve_sources(manifest,folder/'sources',cfg)
     goal=goal or source_manifest.get('goal') or 'Discover complete executable single-cell, bulk and spatial RNA/ATAC analysis capabilities, distinguish all input modes and report unmatched or out-of-scope functions.'
-    model=Model((cfg or {}).get('model',{'provider':'codex','max_calls':8,'timeout_seconds':420}),folder/'model')
+    model=Model((cfg or {}).get('model',{'provider':'codex','max_calls':None,'timeout_seconds':420}),folder/'model')
     report=select_evidence(model,report,goal); write_json(folder/'selected-sources.json',report)
     target=effective_target(source_manifest,cfg or {},report)
-    result=discover(model,report,goal,target)
+    result=discover(model,report,goal,target,**({'knowledge_root':cfg['knowledge_index_root']} if (cfg or {}).get('knowledge_index_root') else {}))
     record_contract_plans(folder,result,report)
     result.update(source_resolution=[{'source_id':s['source_id'],'status':s['status'],'error':s.get('error')} for s in report['sources']],model_usage=model.usage)
     write_diagnostics(folder,result,report)
@@ -178,7 +178,7 @@ def _package(manifest,output,goal=None,config_file=None,resume=False):
     require(not folder.exists() or resume or not any(folder.iterdir()),'E_OUTPUT_EXISTS','Agent output must be new, or use --resume')
     folder.mkdir(parents=True,exist_ok=True)
     cfg=yaml.safe_load(Path(config_file).read_text(encoding='utf-8')) if config_file else {}
-    cfg=cfg or {}; model_config=cfg.get('model',{'provider':'codex','max_calls':8,'timeout_seconds':360})
+    cfg=cfg or {}; model_config=cfg.get('model',{'provider':'codex','max_calls':None,'timeout_seconds':360})
     state_path=folder/'state.json'
     state=read_json(state_path) if resume and state_path.exists() else {'version':'0.2.0','status':'running','manifest_sha256':sha256(manifest),'frozen_contracts_sha256':frozen_hash(),'capabilities':{},'human_interventions':[]}
     require(state['manifest_sha256']==sha256(manifest) and state['frozen_contracts_sha256']==frozen_hash(),'E_RESUME','Sources manifest or frozen validators changed; start a new job')
@@ -220,7 +220,7 @@ def _package(manifest,output,goal=None,config_file=None,resume=False):
             source_report=select_evidence(model,source_report,goal); write_json(folder/'selected-sources.json',source_report)
             discovery_target={**target}
             discovery_target['packaging_context']=public_context(goal,target,native_inventory,base_inventory)
-            classification=discover(model,source_report,goal,discovery_target); write_json(folder/'classification.json',classification)
+            classification=discover(model,source_report,goal,discovery_target,**({'knowledge_root':cfg['knowledge_index_root']} if cfg.get('knowledge_index_root') else {})); write_json(folder/'classification.json',classification)
         for cap in classification['capabilities']:
             cap['python_environment']=target.get('python_environment','inherited')
             cap['packaging_context']=public_context(goal,target,native_inventory,base_inventory)
@@ -229,7 +229,7 @@ def _package(manifest,output,goal=None,config_file=None,resume=False):
         record_contract_plans(folder,classification,source_report)
         write_json(folder/'interface-configuration.json',active_config())
         state['interface_configuration_sha256']=sha256(folder/'interface-configuration.json')
-        plan=environment_plan(classification['capabilities'],cfg.get('shared_images','compatible')); write_json(folder/'environment-plan.json',plan)
+        plan=environment_plan(classification['capabilities'],cfg.get('shared_images','compatible'),**({'cross_source':True} if cfg.get('benchmark_cross_source') else {})); write_json(folder/'environment-plan.json',plan)
         write_diagnostics(folder,classification,source_report)
         if not any(c['status']=='matched' for c in classification['capabilities']):
             state['capabilities']={c['capability_id']:{'classification':c['status'],'status':'blocked','reason':c['rationale'],'attempts':[],'fidelity':'not_run','automatic_generation':True} for c in classification['capabilities']}
@@ -243,7 +243,7 @@ def _package(manifest,output,goal=None,config_file=None,resume=False):
         handled=set()
         if cfg.get('shared_images','compatible')=='compatible':
             from biopack.packaging.shared import candidates,build_group
-            for group_id,members in candidates(classification['capabilities']):
+            for group_id,members in candidates(classification['capabilities'],**({'cross_source':True} if cfg.get('benchmark_cross_source') else {})):
                 if resume and any(state['capabilities'].get(c['capability_id'],{}).get('status')=='passed' for c in members):
                     continue  # Preserve completed immutable deliveries on resume.
                 try:
@@ -253,6 +253,10 @@ def _package(manifest,output,goal=None,config_file=None,resume=False):
                     code=getattr(exc,'code','E_AGENT')
                     state.setdefault('shared_image_attempts',[]).append({'group_id':group_id,'status':'split' if code=='E_SHARED_CONFLICT' else 'failed','code':code,'message':str(exc)})
                     if code=='E_SHARED_CONFLICT':
+                        if cfg.get('benchmark_cross_source'):
+                            previous=folder/'shared-images'/group_id/('isolated-fallback-'+uuid.uuid4().hex+'.json')
+                            write_json(previous,{'reason':str(exc),'previous_capabilities':{c['capability_id']:state['capabilities'].get(c['capability_id']) for c in members}})
+                            state.setdefault('isolated_fallbacks',[]).append({'group_id':group_id,'evidence':previous.relative_to(folder).as_posix(),'sha256':sha256(previous)})
                         event(folder,'shared_environment_split',group_id=group_id,reason=str(exc))
                     else:
                         for c in members:

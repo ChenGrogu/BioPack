@@ -1,3 +1,19 @@
+**0.8.5.dev18:** GitHub links in all three main views; local test records archived, existing functionality retained. [Release notes](docs/release-0.8.5.dev18.md).
+
+**2026-12-02 / 0.8.5.dev17:** Retains the clean-workbench improvements and reports stalled model calls explicitly as model timeouts. The actual PDF development attempts remain on frozen dev16. [Current release and evidence](docs/release-0.8.5.dev18.md).
+
+**0.8.5.dev16:** Clean installed workbench retest, checked model tool arguments, notebook evidence and separate original-environment preparation. Existing methods and jobs are preserved. [Usage, real screenshots and exact validation limits](docs/release-0.8.5.dev16.md).
+
+**Historical 0.8.5.dev12:** Fixed PDF-backed project conversations, oversized retrieval history and failed-turn retry. [Repair and verification](docs/release-0.8.5.dev12.md).
+
+**2026-12-02 / 0.8.5.dev11:** Benchmark preparation now accepts a method list, shared input/output requirements and reference formats, proposes one interface, and queues compatible shared or separate images. Bilingual layout fixes retain form state. [Usage, screenshots and verification limits](docs/release-0.8.5.dev11.md).
+
+**2026-12-02 / 0.8.5.dev10:** Offline retrieval over 464 catalogue methods, data-linked recommendations, shared-input benchmark preparation/export, and Docker/SIF/Slurm usage documentation. Existing PDF/free-text packaging and conversion are retained. [Usage and exact validation scope](docs/release-0.8.5.dev10.md).
+
+**Submission-preparation checkpoint:** two new known-source workbench routes completed full-data Docker/SingularityCE-helper and standalone checks, with a separate historical delivery recovery. [Results and limits](docs/gpb-workbench-final-20261201.md). No unseen-method automatic success rate is claimed.
+
+**Local development checkout: 0.8.5.dev18.** Both web clients default to English and provide an English/中文 switch. Language changes preserve user data and running tasks. See [current files and evidence](CURRENT.md) and [validation and installation](docs/release-0.8.5.dev18.md). The scientific case runs retain version 0.8.5.dev8.
+
 **Development update (2026-12-01):** **0.8.5.dev5** combines the existing BioPack capabilities with the persistent project workbench, a white interface and the BioPack logo. [Run checks](docs/release-0.8.5.dev5.md) · [Real screenshots](docs/workbench-screenshots-20261201.md) · [Workbench guide](docs/workbench-guide.md).
 
 <p align="center">
@@ -8,7 +24,7 @@
   <a href="#installation">Installation</a> ·
   <a href="docs/usage-guide.md">User guide</a> ·
   <a href="#documentation">Documentation</a> ·
-  <a href="https://github.com/Alice-chenjj/BioPack/issues">Issues</a>
+  <a href="https://github.com/ChenGrogu/BioPack/issues">Issues</a>
 </p>
 <p align="center">
   <strong>English</strong>　<a href="README.zh-CN.md"><img src="docs/assets/language-zh.svg" height="26" alt="简体中文"></a>
@@ -24,7 +40,7 @@ The project covers scRNA/snRNA, scATAC, RNA+ATAC multiome, spatial RNA/ATAC, bul
 
 <p align="center"><em>From source identification and adapter generation to container execution and method reuse.</em> <a href="docs/assets/biopack-framework.svg">SVG</a></p>
 
-The current source is **0.8.5.dev5 (development prerelease)**. It preserves the existing packaging, data preparation, method library, CLI and REST/MCP capabilities. See the [current checks and limitations](docs/release-0.8.5.dev5.md) and the separate [scientific method evaluation records](docs/capability-completion-20261130.md).
+The current source is **0.8.5.dev18 (development prerelease)**. It preserves the existing packaging, data preparation, method library, CLI and REST/MCP capabilities. See the [current checks and limitations](docs/release-0.8.5.dev18.md) and the separate [scientific method evaluation records](docs/capability-completion-20261130.md).
 
 ## Installation
 
@@ -33,7 +49,7 @@ BioPack requires **Python ≥3.11** and **Docker with Linux containers**. Python
 Clone the repository:
 
 ```bash
-git clone https://github.com/Alice-chenjj/BioPack.git
+git clone https://github.com/ChenGrogu/BioPack.git
 cd BioPack
 ```
 
@@ -59,13 +75,13 @@ For manual installation, API configuration, WSL, and SIF setup, see [Getting sta
 
 ### Web interface
 
-![BioPack project workbench with real container results](docs/assets/screenshots/workbench-20261201/workbench.png)
+![BioPack English project workbench with recorded container results](docs/assets/screenshots/workbench-dev9-english/workbench-english.png)
 
-The original console and the project view share one backend. [View the full screenshot gallery](docs/workbench-screenshots-20261201.md).
+The original console and the project view share one backend and a persistent English/Chinese preference. The screenshot shows a completed dev8 task in the dev9 English interface. [View the earlier screenshot gallery](docs/workbench-screenshots-20261201.md).
 
 Configure a model connection, submit a paper or repository, and specify the workflow and validation inputs. The task view provides source information, build logs, and execution results. Completed methods are available in the method library; the data workspace prepares requests for compatible methods.
 
-The [illustrated user guide](docs/usage-guide.md) explains each step using the Chinese interface labels.
+The [illustrated user guide](docs/usage-guide.md) uses Chinese interface labels; select 中文 to follow those labels.
 
 <details>
 <summary>View the source-submission interface</summary>
@@ -128,4 +144,4 @@ python -m pytest -q
 biopack catalog check
 ```
 
-Please use [GitHub Issues](https://github.com/Alice-chenjj/BioPack/issues) for bug reports and feature requests. Include the BioPack version, operating system, command or workflow, and relevant logs, with credentials and private data removed.
+Please use [GitHub Issues](https://github.com/ChenGrogu/BioPack/issues) for bug reports and feature requests. Include the BioPack version, operating system, command or workflow, and relevant logs, with credentials and private data removed.

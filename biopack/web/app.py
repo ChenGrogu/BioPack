@@ -37,18 +37,18 @@ DEFAULT_STATE = Path.home() / '.biopack' / 'console'
 DEFAULT_CONNECTION = Path.home() / '.biopack' / 'connection.json'
 SESSION_COOKIE = 'biopack_browser_session'
 SESSION_SECONDS = 7 * 24 * 60 * 60
-ALLOWED_UPLOADS = {'.pdf', '.json', '.h5ad', '.h5mu', '.tsv', '.csv', '.bed', '.gz', '.bam', '.bai', '.tbi', '.fasta', '.fa', '.fai'}
+ALLOWED_UPLOADS = {'.pdf', '.json', '.h5ad', '.h5mu', '.tsv', '.csv', '.bed', '.gz', '.bam', '.bai', '.tbi', '.fasta', '.fa', '.fai', '.zip'}
 
 
 class Repository(BaseModel):
     model_config = ConfigDict(extra='forbid')
-    url: str = Field(pattern=r'^https://github\.com/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+(?:\.git)?$', max_length=240)
+    url: str = Field(pattern=r'^https://(?:github\.com/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+(?:\.git)?|git\.bioconductor\.org/packages/[A-Za-z][A-Za-z0-9.]*)$', max_length=240)
     revision: str = Field(default='HEAD', pattern=r'^[A-Za-z0-9_./-]+$', max_length=150)
 
 
 class Submission(BaseModel):
     model_config = ConfigDict(extra='forbid')
-    mode: Literal['package', 'classify', 'run', 'workflow'] = 'package'
+    mode: Literal['package', 'classify', 'environment', 'run', 'workflow'] = 'package'
     goal: str = Field(default='', max_length=12000)
     repositories: list[Repository] = Field(default_factory=list, max_length=8)
     pdf_ids: list[str] = Field(default_factory=list, max_length=4)
@@ -73,6 +73,13 @@ class EnvironmentQuery(BaseModel):
     python_environment: Literal['isolated','inherited'] = 'isolated'
 
 
+class KnowledgeQuery(BaseModel):
+    model_config=ConfigDict(extra='forbid')
+    query:str=Field(default='',max_length=12000)
+    domains:list[str]=Field(default_factory=list,max_length=6)
+    limit:int=Field(default=12,ge=1,le=100)
+
+
 def within(root, path):
     root, path = Path(root).resolve(), Path(path).resolve()
     if not path.is_relative_to(root) or not path.is_file():
@@ -91,7 +98,7 @@ def read_tail(path, limit=18000):
 def bundle_files(path):
     root = path.parent
     files = []
-    for name in ('bundle.json', 'interface.json', 'README.md', 'run.py', 'environment.lock', 'software-inventory.json', 'delivery.json', 'image.docker.tar', 'image.sif'):
+    for name in ('bundle.json', 'interface.json', 'README.md', 'INPUT_OUTPUT.md', 'input-output-specification.json', 'run-slurm.sh', 'run.py', 'environment.lock', 'software-inventory.json', 'delivery.json', 'image.docker.tar', 'image.sif'):
         if (root / name).is_file():
             files.append(root / name)
     if (root / 'assets').is_dir():
@@ -111,7 +118,7 @@ def create_app(state_dir=None, token=None, config_file=None, start_worker=True):
         token_file.write_text(token, encoding='utf-8')
         token_file.chmod(0o600)
     cfg = yaml.safe_load(Path(config_file).read_text(encoding='utf-8')) if config_file else {
-        'model': {'provider': 'codex', 'max_calls': 8, 'timeout_seconds': 420, 'max_prompt_chars': 350000},
+        'model': {'provider': 'codex', 'max_calls': None, 'timeout_seconds': 420, 'max_prompt_chars': None},
         'max_repairs': 2, 'build_timeout_seconds': 900, 'base_image': 'biopack/core:0.1.0',
         'export': True, 'sif_builder_image': 'biopack/sif-builder:1.5.5',
     }
@@ -214,7 +221,8 @@ def create_app(state_dir=None, token=None, config_file=None, start_worker=True):
 
     @app.get('/api/catalog')
     def list_catalog():
-        return [{k: s.get(k) for k in ('contract_id', 'name', 'domains', 'priority', 'lifecycle', 'objective', 'validation_gaps', 'examples')} for s in catalog()]
+        return [{**{k: s.get(k) for k in ('contract_id', 'name', 'domains', 'priority', 'lifecycle', 'objective', 'validation_gaps', 'examples')},
+                 'executable_checks':all(s.get('validators',{}).get(k) for k in ('input','output'))} for s in catalog()]
 
     @app.get('/api/advisor/catalog')
     def consultation_catalog():
@@ -332,6 +340,34 @@ def create_app(state_dir=None, token=None, config_file=None, start_worker=True):
         if report['status']!='passed':raise HTTPException(422,'This preparation failed; create a corrected one')
         return {**report,'matches':data_prep.match(store,report)}
 
+    @app.get('/api/data/preparations/{key}/recommendations')
+    def prepared_recommendations(key: str):
+        if not re.fullmatch('[0-9a-f]{32}',key):raise HTTPException(404,'Unknown preparation')
+        report=read_json(within(store.root/'prepared',store.root/'prepared'/key/'conversion.json'))
+        require(report['status']=='passed','E_CONVERSION','Preparation must pass first')
+        for item in report['datasets']:
+            path=within(store.root/'prepared'/key,store.root/'prepared'/key/item['descriptor']['path'])
+            require(sha256(path)==item['descriptor']['sha256'],'E_CHECKSUM','Prepared dataset changed')
+        return data_prep.recommendations(store,report)
+
+    @app.get('/api/knowledge/index')
+    def knowledge_index():
+        from biopack.advisor.vector_index import MethodIndex
+        return MethodIndex(store.root/'knowledge').ensure()[1]
+
+    @app.post('/api/knowledge/refresh')
+    def refresh_knowledge():
+        from biopack.advisor.vector_index import MethodIndex
+        from biopack.packaging.environments import list_environments
+        index=MethodIndex(store.root/'knowledge')
+        ingested=index.ingest_environments(list_environments())
+        return {'ingested':ingested,'index':index.ensure()[1]}
+
+    @app.post('/api/knowledge/search')
+    def knowledge_search(payload: KnowledgeQuery):
+        from biopack.advisor.vector_index import MethodIndex
+        return MethodIndex(store.root/'knowledge').search(payload.query,payload.domains,payload.limit)
+
     @app.get('/api/workflows')
     def list_workflows():
         return [{k: w[k] for k in ('id', 'name', 'scope', 'validation', 'nodes')} for w in workflows()]
@@ -412,8 +448,8 @@ def create_app(state_dir=None, token=None, config_file=None, start_worker=True):
                             raise HTTPException(422, 'Uploaded request input paths and indices must be plain relative filenames')
                         within(folder, folder / value)
                 resources = req['execution']
-                if resources.get('network') is not False or not 1 <= resources['cpus'] <= 8 or not 256 <= resources['memory_mb'] <= 16384 or not 1 <= resources['timeout_seconds'] <= 1800:
-                    raise HTTPException(422, 'Local job limits: offline, 1–8 CPUs, 256–16384 MiB, 1–1800 seconds')
+                if resources.get('network') is not False or not 1 <= resources['cpus'] <= 8 or not 256 <= resources['memory_mb'] <= 16384 or not 1 <= resources['timeout_seconds'] <= 3600:
+                    raise HTTPException(422, 'Local job limits: offline, 1–8 CPUs, 256–16384 MiB, 1–3600 seconds')
                 from biopack.validation import validate_inputs
                 validate_inputs(req, folder)
                 requests.setdefault(req['contract_id'], []).append(str(path))
@@ -434,7 +470,7 @@ def create_app(state_dir=None, token=None, config_file=None, start_worker=True):
 
     def submit_scoped(submission, reserved_job_id=None):
         data = submission.model_dump()
-        selected = model_settings.snapshot() if submission.mode in ('package','classify') else None
+        selected = model_settings.snapshot() if submission.mode in ('package','classify','environment') else None
         if selected:
             data['selected_model']={k:selected['model'].get(k) for k in ('provider','model','base_url','response_mode')}
             data['model_settings_revision']=selected['revision']
@@ -487,12 +523,16 @@ def create_app(state_dir=None, token=None, config_file=None, start_worker=True):
                 pdfs = materialize(submission.pdf_ids, folder / 'papers')
                 if any(p.suffix.lower() != '.pdf' for p in pdfs.values()):
                     raise HTTPException(422, 'Paper sources must be PDF files')
-                sources = [{'id': f'repository{i}', 'kind': 'repository', 'url': r.url, 'revision': r.revision, 'transport': 'archive'} for i, r in enumerate(submission.repositories)]
+                sources = [{'id': f'repository{i}', 'kind': 'repository', 'url': r.url, 'revision': r.revision, 'transport': 'git' if r.url.startswith('https://git.bioconductor.org/') else 'archive'} for i, r in enumerate(submission.repositories)]
                 sources += [{'id': f'paper{i}', 'kind': 'pdf', 'path': str(path)} for i, path in enumerate(pdfs.values())]
                 manifest = {'goal': submission.goal, 'target': {'os': 'linux', 'architecture': 'amd64', 'device': 'cpu', 'offline': True}, 'sources': sources, 'validation_requests': requests}
                 (folder / 'sources.yaml').write_text(yaml.safe_dump(manifest, allow_unicode=True), encoding='utf-8')
                 job_config=copy.deepcopy(cfg);job_config['model']=selected['model'];job_config['interfaces']=submission.interfaces;job_config['environment_reuse']=submission.environment_reuse
-                (folder / 'agent.yaml').write_text(yaml.safe_dump(job_config), encoding='utf-8')
+                job_config['knowledge_index_root']=str(store.root/'knowledge')
+                if data.get('benchmark_study_id'):
+                    job_config['benchmark_cross_source']=bool(data.get('benchmark_cross_source'))
+                    job_config['shared_images']='compatible' if data.get('benchmark_cross_source') else 'off'
+                (folder / 'agent.yaml').write_text(yaml.safe_dump(job_config, sort_keys=False), encoding='utf-8')
             write_json(folder / 'job.json', data)
             store.transition(job['id'], 'preparing', 'queued')
         except Exception as exc:
@@ -544,8 +584,13 @@ def create_app(state_dir=None, token=None, config_file=None, start_worker=True):
             except (OSError, ValueError):
                 source_report = {}
             job['diagnostics'] = diagnose(job['classification'], source_report, job.get('state'))
+        if 'classification' in job or job.get('payload',{}).get('mode')=='environment':
+            from biopack.packaging.readiness import readiness
+            try: source_report=read_json(folder/'output/sources/sources.json')
+            except (OSError,ValueError):source_report={}
+            job['readiness']=readiness(job.get('classification'),source_report,job.get('state'))
         # Model traces can contain submitted paper text. Only operational metadata is exposed here.
-        model_root=folder/'model' if job['payload'].get('mode')=='workbench_plan' else folder/'output/model'
+        model_root=folder/'model' if job['payload'].get('mode') in ('workbench_plan','benchmark_plan') else folder/'output/model'
         calls = sorted(model_root.glob('*/response.json'))
         job['model_responses'] = 0
         try:
@@ -554,7 +599,7 @@ def create_app(state_dir=None, token=None, config_file=None, start_worker=True):
         except (OSError, ValueError):
             pass
         log_paths = []
-        for pattern in ('model/*/stderr.log', 'methods/*/attempt-*/build.log', 'methods/*/attempt-*/test-*/logs/error.log', 'methods/*/sif.log'):
+        for pattern in ('model/*/stderr.log', 'methods/*/attempt-*/build.log', 'methods/*/attempt-*/test-*/logs/error.log', 'methods/*/sif.log', '*/build.log', '*/probe-*.log', '*/sif.log'):
             log_paths.extend((folder / 'output').glob(pattern))
         recent = sorted(log_paths, key=lambda p: p.stat().st_mtime)[-3:]
         job['operational_logs'] = [{'path': p.relative_to(folder / 'output').as_posix(), 'tail': read_tail(within(folder, p), 6000)} for p in recent]
@@ -628,6 +673,14 @@ def create_app(state_dir=None, token=None, config_file=None, start_worker=True):
             if (folder / name).is_file():
                 result[name] = within(folder, folder / name)
         output = folder / 'output'
+        if store.get(owner)['payload'].get('mode')=='environment':
+            plan=output/'native-environment-plan.json'
+            if plan.is_file():result[plan.relative_to(folder).as_posix()]=within(folder,plan)
+            for receipt in output.glob('*/environment-receipt.json'):
+                for name in ('environment-receipt.json','software-inventory.json','image-artifacts.json','export.json','image.docker.tar','image.sif','USAGE.md','native-request.example.json','build.log','sif.log'):
+                    p=receipt.parent/name
+                    if p.is_file():result[p.relative_to(folder).as_posix()]=within(folder,p)
+                for p in receipt.parent.glob('probe-*.log'):result[p.relative_to(folder).as_posix()]=within(folder,p)
         for p in output.glob('sources/*/method-knowledge.json'):
             result[p.relative_to(folder).as_posix()]=within(folder,p)
         if (output / 'workflow.json').is_file():
@@ -677,6 +730,48 @@ def create_app(state_dir=None, token=None, config_file=None, start_worker=True):
         if file not in mapping:
             raise HTTPException(404, 'Artifact unavailable')
         return FileResponse(mapping[file], filename=mapping[file].name, media_type='application/octet-stream')
+
+    from biopack.web.benchmark_prep import Benchmarks,Preparation as BenchmarkPreparation
+    benchmarks=Benchmarks(store,lambda body,folder:custom_requests(Submission(mode='run',validation='uploaded',request_ids=body.request_ids,data_ids=body.data_ids),folder))
+    app.state.benchmarks=benchmarks
+
+    @app.get('/api/benchmarks')
+    def benchmark_list():return benchmarks.list()
+
+    @app.post('/api/benchmarks',status_code=201)
+    def benchmark_prepare(payload: BenchmarkPreparation):return benchmarks.prepare(payload)
+
+    @app.get('/api/benchmarks/{key}')
+    def benchmark_get(key: str):return benchmarks.get(key)
+
+    @app.get('/api/benchmarks/{key}/export')
+    def benchmark_export(key: str):return FileResponse(benchmarks.export(key),filename='biopack-benchmark-'+key[:8]+'.zip',media_type='application/zip')
+
+    from biopack.web.benchmark_studies import Studies,StudyInput
+    studies=Studies(store,queue,model_settings,cfg,submit_internal,Submission,materialize,
+        lambda body,folder:custom_requests(Submission(mode='run',validation='uploaded',request_ids=body.request_ids,data_ids=body.data_ids),folder))
+    app.state.benchmark_studies=studies
+
+    @app.get('/api/benchmark-studies')
+    def study_list():return studies.list()
+
+    @app.post('/api/benchmark-studies',status_code=201)
+    def study_create(payload: StudyInput):return studies.create(payload)
+
+    @app.get('/api/benchmark-studies/{key}')
+    def study_get(key: str):return studies.get(key)
+
+    @app.post('/api/benchmark-studies/{key}/build')
+    def study_build(key: str):return studies.build(key)
+
+    @app.post('/api/benchmark-studies/{key}/cancel')
+    def study_cancel(key: str):return studies.cancel(key)
+
+    @app.get('/api/benchmark-studies/{key}/export')
+    def study_export(key: str):
+        from biopack.web.benchmark_export import export_study
+        path=export_study(studies,key)
+        return FileResponse(path,filename='biopack-method-set-'+key[:8]+'.tar',media_type='application/x-tar')
 
     from biopack.workbench.service import Workbench
     from biopack.workbench.routes import install

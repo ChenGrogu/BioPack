@@ -1,6 +1,6 @@
 # 研究项目工作台
 
-当前合并候选为 **0.8.5.dev5**，在 **0.8.4rc16 的完整功能**上加入项目与持久会话。旧网页、方法顾问、数据工作区、方法库、REST/MCP、任务队列和容器执行链均保留；此前冻结的实验记录不变。合并检查见[版本记录](release-0.8.5.dev5.md)，设计及实际参考源码核查见[实施方案](workbench-plan-20261130.md)。
+当前源码为 **0.8.5.dev9**，在原有完整功能上保留项目与持久会话，并增加默认英文及 English / 中文切换。语言偏好在两个网页间保持，切换不重置输入或提交执行。旧网页、方法顾问、数据工作区、方法库、REST/MCP、任务队列和容器执行链均保留；此前冻结的实验记录不变。[当前安装与验证](release-0.8.5.dev9.md)、[此前合并检查](release-0.8.5.dev5.md)、[实施方案](workbench-plan-20261130.md)。下文采用中文按钮名称，可在界面顶部选择中文后对应操作。
 
 ## 安装与打开
 
@@ -11,7 +11,7 @@ python -m pip install -e ".[web,agent,mcp]"
 biopack web --port 8765 --state-dir /path/to/persistent-state --connection-file /path/to/connection.json --open
 ```
 
-也可安装本次交付的 `biopack_rna_atac-0.8.5.dev5-py3-none-any.whl[web,agent,mcp]`。网页左侧新增“研究项目工作台”入口；直接访问同一服务的 `/workbench.html`。原主界面 `/` 仍提供全部旧功能，两种视图共用后台。已有浏览器登录继续有效，首次连接可使用启动器或本机 connection.json 的令牌。该文件是私有连接信息，不应分享。
+也可安装本次交付的 `biopack_rna_atac-0.8.5.dev9-py3-none-any.whl[web,agent,mcp]`。通过“研究项目工作台”（Research workbench）入口或同一服务的 `/workbench.html` 打开项目视图。原主界面 `/` 仍提供全部旧功能，两种视图共用后台。已有浏览器登录继续有效，首次连接可使用启动器或本机 connection.json 的令牌。该文件是私有连接信息，不应分享。源码更新不会替换已运行的旧服务；需要隔离试用时使用独立状态目录和空闲端口，避免打断旧任务。
 
 后台应作为独立终端或系统服务持续运行。关闭浏览器/Electron 不会关闭后台。**退出后台、系统关机与关闭界面不是同一件事**：服务重启后，已运行或准备中的不确定任务标为 interrupted，不自动重做；原来已经排队且未执行的任务按原编号继续排队。可点击取消停止指定任务。
 

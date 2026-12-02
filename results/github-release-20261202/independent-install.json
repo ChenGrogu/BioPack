@@ -1,0 +1,10 @@
+{
+  "status": "passed",
+  "version": "0.8.5.dev18",
+  "installed_package": "E:\\BioPack-workbench-upgrade-20261202\\install318\\Lib\\site-packages\\biopack",
+  "wheel_sha256": "be644fad9251d43a45efae640db2b66b39edf1c4654c2c9ca9382eb1bcc38a24",
+  "files_verified": 781,
+  "native_environment_tool": "passed",
+  "old_console_and_benchmark_routes": "passed",
+  "scientific_execution": "not_run"
+}

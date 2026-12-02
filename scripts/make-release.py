@@ -11,9 +11,9 @@ import os
 
 DIRECTORIES=('biopack','agent','adapters','data_types','docs','evaluation','tests','examples','extensions',
              'figures','integrations','interfaces','research','runtimes','scripts','task_specs','taxonomy','tools')
-ROOT_FILES=('README.md','README.zh-CN.md','AGENTS.md','pyproject.toml','setup.py','requirements.lock','.dockerignore','.gitignore','.gitattributes',
+ROOT_FILES=('README.md','README.zh-CN.md','CURRENT.md','AGENTS.md','pyproject.toml','setup.py','requirements.lock','.dockerignore','.gitignore','.gitattributes',
             'agent.config.example.yaml','agent.api.config.example.yaml','config.example.yaml',
-            'Install-BioPack.cmd','Start-BioPack.cmd','Install-BioPack-Codex.cmd','acceptance.json','acceptance-ui.json')
+            'Install-BioPack.cmd','Start-BioPack.cmd','Start-Research-Preparation.cmd','Open-Merged-Workbench.cmd','Install-BioPack-Codex.cmd','acceptance.json','acceptance-ui.json')
 EXCLUDE={'.git','__pycache__','node_modules','.pytest_cache','.venv','.runtime','.bootstrap','model-credentials','_plotdeps',
          'auth.json','connection.json','model-settings.json','token','playwright-report','test-results'}
 EXCLUDED_SUFFIXES={'.pyc','.pyo','.sif','.tar','.tiff','.db','.sqlite','.sqlite3'}
@@ -79,6 +79,14 @@ def build_release(source,out):
     # database, raw model prompts, uploads or build contexts.
     workbench=source/'artifacts/workbench-development-20261130'
     evidence_files.extend(sorted(p for p in workbench.rglob('*') if p.is_file() and p.suffix in ('.json','.log','.png')))
+    preparation=source/'results/research-preparation-20261202'
+    evidence_files.extend(sorted(p for p in preparation.rglob('*') if p.is_file() and p.suffix in ('.json','.log','.xml')))
+    method_sets=source/'results/benchmark-method-set-20261202'
+    evidence_files.extend(sorted(p for p in method_sets.rglob('*') if p.is_file() and p.suffix in ('.json','.log','.xml')))
+    pdf_repair=source/'results/workbench-pdf-repair-20261202'
+    evidence_files.extend(sorted(p for p in pdf_repair.rglob('*') if p.is_file() and p.suffix in ('.json','.log','.xml')))
+    upgrade=source/'results/workbench-upgrade-20261202'
+    evidence_files.extend(sorted(p for p in upgrade.rglob('*') if p.is_file() and p.suffix in ('.json','.log','.xml')))
     for evidence in evidence_files:
         if evidence.is_file() and included(evidence,source):
             dst=target/evidence.relative_to(source);dst.parent.mkdir(parents=True,exist_ok=True);shutil.copyfile(evidence,dst)

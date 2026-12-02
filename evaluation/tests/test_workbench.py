@@ -128,6 +128,68 @@ def test_real_source_prepare_bridge_retains_pins_and_no_duplicate_jobs(wb):
     assert invoke(client,p,s,'source_discover',args).json()['job_id']==j['id']
     assert len(app.state.store.list())==1
 
+
+def test_project_packaging_retains_explicit_interface_and_reuse_policy(wb):
+    import yaml
+    from biopack.common import ROOT
+    client,app,p,s=wb
+    config=yaml.safe_load((ROOT/'examples/interfaces/custom-annotation.yaml').read_text(encoding='utf-8'))
+    if 'interfaces' in config:config=config['interfaces']
+    source=client.post(f'/api/projects/{p}/materials',json={'kind':'repository',
+        'title':'Source','url':'https://github.com/scverse/scanpy','revision':'1.11.2'}).json()
+    args={'source_refs':[{'id':source['id'],'version':1}], 'goal':'Inspect source',
+          'interfaces':config,'environment_reuse':'off'}
+    call=invoke(client,p,s,'packaging_submit',args).json()
+    for _ in range(100):
+        job=app.state.store.get(call['job_id'])
+        if job['status']!='preparing':break
+        time.sleep(.02)
+    assert job['status']=='queued',job
+    frozen=yaml.safe_load((app.state.store.root/'jobs'/job['id']/'agent.yaml').read_text(encoding='utf-8'))
+    assert frozen['interfaces']==config and frozen['environment_reuse']=='off'
+    expected=list(config['contracts'][0]['output']['columns'])
+    persisted=app.state.workbench.records.call(p,call['id'])['args']['interfaces']
+    assert list(persisted['contracts'][0]['output']['columns'])==expected
+    assert list(frozen['interfaces']['contracts'][0]['output']['columns'])==expected
+    from biopack.workbench.schemas import Inputs
+    parsed=Inputs.model_validate({'request_refs':[{'id':'a'*32,'version':1}],'interfaces':config})
+    assert app.state.workbench.interface(p,parsed.model_dump())==config
+
+
+def test_output_column_order_survives_restart_and_changes_conflict(wb):
+    import copy
+    from biopack.workbench.store import digest
+    _,app,p,s=wb
+    args={'interfaces':{'contracts':[{'contract_id':'example/result@1.0.0',
+            'output':{'columns':{'identity':{},'z_score':{},'a_score':{}}}}]},
+          'unrelated':{'b':2,'a':1}}
+    records=app.state.workbench.records
+    call,_=records.reserve(p,s,'ordered-output-01','packaging_submit',args,True)
+    reopened=ProjectStore(Store(app.state.store.root))
+    saved=reopened.call(p,call['id'])
+    assert list(saved['args']['interfaces']['contracts'][0]['output']['columns'])==['identity','z_score','a_score']
+    equivalent=copy.deepcopy(args);equivalent['unrelated']={'a':1,'b':2}
+    assert digest(args)==digest(equivalent)  # existing canonical fingerprints remain compatible
+    assert reopened.reserve(p,s,'ordered-output-01','packaging_submit',equivalent,True)[1] is False
+    changed=copy.deepcopy(args)
+    changed['interfaces']['contracts'][0]['output']['columns']={'identity':{},'a_score':{},'z_score':{}}
+    with pytest.raises(BioPackError,match='输出列顺序'):
+        reopened.reserve(p,s,'ordered-output-01','packaging_submit',changed,True)
+    assert len(app.state.store.list())==1
+
+
+def test_project_rejects_invalid_interface_without_queueing(wb):
+    client,app,p,s=wb
+    source=client.post(f'/api/projects/{p}/materials',json={'kind':'repository',
+        'title':'Source','url':'https://github.com/scverse/scanpy'}).json()
+    call=invoke(client,p,s,'packaging_submit',{'source_refs':[{'id':source['id'],'version':1}],
+        'goal':'Inspect','interfaces':{'version':'invalid','mode':'custom','contracts':[]}}).json()
+    for _ in range(100):
+        job=app.state.store.get(call['job_id'])
+        if job['status']!='preparing':break
+        time.sleep(.02)
+    assert job['status']=='rejected'
+
 def test_pinned_method_mutation_is_rejected(wb,tmp_path):
     from test_library import bundle
     from biopack.registry import register_bundle

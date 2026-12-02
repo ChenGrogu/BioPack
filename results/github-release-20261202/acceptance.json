@@ -1,0 +1,53 @@
+{
+  "version": "0.8.5.dev18",
+  "status": "passed",
+  "scope": "UI repository links, cleanup and independent wheel checks; no new scientific analysis",
+  "targeted_tests": {
+    "passed": 54,
+    "elapsed_seconds": 36.88,
+    "log": "targeted-tests.log"
+  },
+  "prior_full_regression": {
+    "version": "0.8.5.dev17",
+    "passed": 1063,
+    "skipped": 2,
+    "warnings": 12,
+    "elapsed_seconds": 148.73,
+    "log": "pytest-dev17.log"
+  },
+  "independent_install": "independent-install.json",
+  "installed_files_verified": 781,
+  "catalogue": {
+    "status": "passed",
+    "profiles": 95,
+    "validated_profiles": 0
+  },
+  "github_links": {
+    "url": "https://github.com/ChenGrogu/BioPack",
+    "pages": [
+      "workbench.html",
+      "index.html",
+      "preparation.html"
+    ],
+    "served_markup": "passed",
+    "real_english_and_chinese_workbench": "passed",
+    "click_navigation": "not_verified: Windows computer-use URL guard stopped the interaction"
+  },
+  "cleanup": {
+    "database_backups": "retained privately",
+    "other_rows": "unchanged",
+    "test_project_visible": false,
+    "private_records_published": false
+  },
+  "scientific_validation": "not_run",
+  "new_method_successes": 0,
+  "published_tree_regression": {
+    "status": "passed",
+    "passed": 1063,
+    "skipped": 2,
+    "warnings": 12,
+    "elapsed_seconds": 178.73,
+    "log": "published-tree-pytest.log",
+    "source": "Independent checkout of the staged publication files; same installed test dependencies"
+  }
+}

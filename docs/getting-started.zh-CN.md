@@ -21,7 +21,7 @@ Python控制端安装不会自动安装或启动Docker。Windows可以使用Dock
 在PowerShell中执行：
 
 ```powershell
-git clone https://github.com/Alice-chenjj/BioPack.git
+git clone https://github.com/ChenGrogu/BioPack.git
 cd BioPack
 .\Install-BioPack.cmd
 .\Start-BioPack.cmd
@@ -32,7 +32,7 @@ cd BioPack
 ### Linux
 
 ```bash
-git clone https://github.com/Alice-chenjj/BioPack.git
+git clone https://github.com/ChenGrogu/BioPack.git
 cd BioPack
 bash scripts/install.sh
 bash scripts/start-console.sh

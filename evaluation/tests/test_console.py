@@ -129,6 +129,24 @@ def test_no_silent_ignoring_uploaded_data(console):
     assert response.status_code == 422
 
 
+@pytest.mark.parametrize('seconds,expected', [(3600,201),(3601,422),(0,422)])
+def test_uploaded_analysis_timeout_boundary_preserves_request(console, seconds, expected):
+    client,app=console
+    req=read_json(ROOT/'examples/fixtures/cluster.json')
+    req['execution']['timeout_seconds']=seconds
+    raw=json.dumps(req).encode()
+    request_id=upload_fixture(client,'request.json',raw)
+    data_id=upload_fixture(client,'embedding.h5ad')
+    response=client.post('/api/jobs',json={'mode':'classify','goal':'Classify only',
+        'repositories':[{'url':'https://github.com/scikit-learn/scikit-learn'}],
+        'validation':'uploaded','request_ids':[request_id],'data_ids':[data_id]})
+    assert response.status_code==expected,response.text
+    if expected==201:
+        folder=app.state.store.root/'jobs'/response.json()['id']
+        assert (folder/'inputs/request.json').read_bytes()==raw
+        assert response.json()['status']=='queued'  # No scientific execution in this test.
+
+
 def test_download_ticket_is_scoped_and_cannot_expose_config(console):
     client, app = console
     job = app.state.store.create({'mode': 'run'})

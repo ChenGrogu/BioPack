@@ -12,12 +12,15 @@ def main(folder):
     record_worker(folder, os.getpid())
     job = read_json(folder / 'job.json')
     try:
-        if job['mode'] in ('package','classify','workbench_plan') and job.get('model_credential_id'):
+        if job['mode'] in ('package','classify','environment','workbench_plan','benchmark_plan') and job.get('model_credential_id'):
             import yaml
             from biopack.web.model_settings import ModelSettings
             config=yaml.safe_load((folder/'agent.yaml').read_text(encoding='utf-8'))
             os.environ['BIOPACK_JOB_MODEL_API_KEY']=ModelSettings(folder.parent.parent,{}).read_key(job['model_credential_id'],config['model']['base_url'])
-        if job['mode']=='workbench_plan':
+        if job['mode']=='benchmark_plan':
+            from biopack.web.benchmark_studies import plan_interface
+            result=plan_interface(folder)
+        elif job['mode']=='workbench_plan':
             from biopack.workbench.planner import plan
             result=plan(folder)
         elif job['mode']=='workbench_check':
@@ -38,6 +41,9 @@ def main(folder):
             require(sha256(job['manifest']) == job['manifest_sha256'], 'E_CHECKSUM', 'Workflow manifest changed after submission')
             result = workflow(job['manifest'], folder / 'output', job['runtime'], job.get('runtime_helper'))
             result['success_scope'] = job['workflow_scope']
+        elif job['mode'] == 'environment':
+            from biopack.packaging.native_environment import package_native
+            result=package_native(folder/'sources.yaml',folder/'output',job['goal'],folder/'agent.yaml')
         elif job['mode'] == 'classify':
             from biopack.packaging.controller import classify_only
             result = classify_only(folder / 'sources.yaml', folder / 'output', job['goal'], folder / 'agent.yaml')

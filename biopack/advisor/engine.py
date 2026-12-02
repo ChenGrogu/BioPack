@@ -114,21 +114,28 @@ def repo_key(url):
         return '/'.join(parts[:2]).removesuffix('.git').lower() if len(parts)>=2 else None
     except ValueError:return None
 
-def recommend(profile,query,installed=None,limit=6):
+def recommend(profile,query,installed=None,limit=6,index_root=None):
     p=Profile.model_validate(profile).model_dump();query_tokens=tokens(query+' '+p['goal']);ranked=[]
     if not p['domains'] and not p['categories']:return {'recommendations':[],'excluded':[],'questions':questions(p)}
+    from biopack.advisor.vector_index import MethodIndex
+    retrieved=MethodIndex(index_root).search(query+' '+p['goal'],p['domains'],100)
+    vectors={r['method_id']:r for r in retrieved['results']}
     for m in knowledge()['methods']:
         if p['domains'] and not set(m['domains'])&set(p['domains']):continue
         name_hit=any(re.search(r'(?<![a-z0-9])'+re.escape(n.lower())+r'(?![a-z0-9])',(query+' '+p['goal']).lower()) for n in [m['method_name']]+(m.get('aliases') or []) if len(n)>2)
         if p['categories'] and m['category'] not in p['categories'] and not name_hit:continue
         blob=' '.join(str(m.get(k) or '') for k in ('method_name','aliases','main_use','input_data','output_data','secondary_tasks'))
         score=20*name_hit+8*(m['category'] in p['categories'])+min(12,len(query_tokens&tokens(blob)))
+        score+=12*vectors.get(m['method_id'],{}).get('vector_score',0)
         if p['platform']!='any' and p['platform'].lower() in str(m.get('platform') or '').lower():score+=2
         if p['device']=='cpu' and m['gpu_requirement'] in {'optional','not_required'}:score+=2
         assessment=assess(m,p)
         candidate={k:m.get(k) for k in ('method_id','method_name','category','domains','main_use','input_data','output_data','pairing','assets','paper_title','publication_year','journal','paper_url','primary_doi','code_url','official_docs_url','platform','gpu_requirement','gpu_notes','gpu_evidence_urls','latest_version','version_component','version_kind','version_source','software_checked_on')}
         candidate.update(assessment=assessment,reason=m['main_use'],retrieval_score=score,
                          evidence_status='literature_and_documentation_only',availability={'status':'not_matched_in_library','methods':[], 'scope':'本机工作台bundle；没有匹配不代表其他注册表或外部环境不存在该方法。'})
+        candidate.update(dependencies=vectors.get(m['method_id'],{}).get('dependencies',[]),
+                         dependency_status=vectors.get(m['method_id'],{}).get('dependency_status','not_collected'),
+                         index_fingerprint=retrieved['index']['fingerprint'])
         key=repo_key(m['code_url'])
         for entry in installed or []:
             if key and repo_key(entry.get('identity'))==key:
@@ -138,4 +145,4 @@ def recommend(profile,query,installed=None,limit=6):
     ranked.sort(key=lambda r:(-r['retrieval_score'],r['method_name'].lower()))
     good=[r for r in ranked if r['assessment']['status']!='incompatible'][:limit]
     bad=[r for r in ranked if r['assessment']['status']=='incompatible'][:4]
-    return {'recommendations':good,'excluded':bad,'questions':questions(p),'ranking_policy':'分析目标、数据场景、数据条件及平台偏好；引用数与期刊不参与适用性评分。'}
+    return {'recommendations':good,'excluded':bad,'questions':questions(p),'index':retrieved['index'],'ranking_policy':'本地向量与名称检索，结合分析目标、数据场景和科学前提筛选；引用数与期刊不参与适用性评分。'}

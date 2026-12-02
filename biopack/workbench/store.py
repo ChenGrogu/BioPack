@@ -7,11 +7,20 @@ from biopack.common import require
 
 
 def encoded(value):
-    return json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(',', ':'))
+    # TSV column order is part of a user interface definition. Persistence must
+    # retain it; canonical hashing is deliberately separate from storage.
+    return json.dumps(value, ensure_ascii=False, separators=(',', ':'))
 
 
 def digest(value):
-    return hashlib.sha256(encoded(value).encode()).hexdigest()
+    canonical=json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(',', ':'))
+    return hashlib.sha256(canonical.encode()).hexdigest()
+
+
+def output_column_orders(args):
+    """Order-sensitive portion of otherwise canonical tool arguments."""
+    return [(d.get('contract_id'),list(d.get('output',{}).get('columns',{})))
+            for d in args.get('interfaces',{}).get('contracts',[])]
 
 
 class ProjectStore:
@@ -113,7 +122,10 @@ class ProjectStore:
             row = db.execute('SELECT id,fingerprint FROM wb_calls WHERE project_id=? AND session_id=? AND request_id=?', (project, session, request_id)).fetchone()
             if row:
                 require(row['fingerprint'] == fingerprint, 'E_IDEMPOTENCY_CONFLICT', '同一请求编号的内容发生改变；新尝试需新编号')
-                return self.call(project, row['id']), False
+                previous=self.call(project, row['id'])
+                require(output_column_orders(previous['args'])==output_column_orders(args),
+                        'E_IDEMPOTENCY_CONFLICT','同一请求编号的输出列顺序发生改变；新尝试需新编号')
+                return previous, False
             key = uuid.uuid4().hex; job = uuid.uuid4().hex if long else None; now = time.time()
             if job:
                 db.execute('INSERT INTO jobs VALUES (?,?,?,?,?,?)', (job, now, now, 'preparing', encoded({'mode':'workbench_pending','project_id':project,'session_id':session,'call_id':key}), '{}'))

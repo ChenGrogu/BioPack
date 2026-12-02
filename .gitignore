@@ -63,3 +63,17 @@ runtimes/**/*.deb
 *.sqlite3-shm
 *.pyc
 *.pyo
+
+# Local research drafts, source imports and operator notes
+.agents/
+manuscript/
+figures/
+research/
+sources/
+task_proposals/
+task_plan.md
+findings.md
+progress.md
+
+# Native screenshots include local browser chrome; retain privately
+docs/assets/screenshots/github-dev18/

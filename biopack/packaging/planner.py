@@ -33,10 +33,17 @@ def validate_evidence(entries,sources):
         documents=[d for d in index[e['source_id']].get('evidence',[]) if d['file']==e['file']]
         require(e['quote'].strip() and any(e['quote'] in d['text'] for d in documents),'E_EVIDENCE','Evidence quote not present in captured source '+e['source_id']+'/'+e['file']+': '+repr(e['quote'][:400]))
 
-def discover(model,source_report,goal,target):
+def discover(model,source_report,goal,target,knowledge_root=None):
     from biopack.interfaces.registry import active_config, default_pack
     from biopack.packaging.contracts import MAPPING, obligations, attach_plans
     from biopack.packaging.evidence import capture, search_snapshot, source_context
+    from biopack.advisor.vector_index import MethodIndex
+    from biopack.common import write_json
+    reference_index=MethodIndex(knowledge_root)
+    reference_index.ingest_sources(source_report)
+    reference_query=goal[:8000]+' '+ ' '.join(str(s.get('original','')) for s in source_report['sources'])[:4000]
+    method_references=reference_index.search(reference_query,limit=6)
+    if hasattr(model,'folder'):write_json(model.folder.parent/'knowledge-retrieval.json',method_references)
     config=active_config()
     from biopack.packaging.execution_context import available_environment, semantics
     target={**target,'available_build_environment':available_environment(target)}
@@ -47,6 +54,10 @@ def discover(model,source_report,goal,target):
     elif config.get('mode')=='custom':candidates=[]
     goal=goal+'\nInterface configuration: '+__import__('json').dumps(config,ensure_ascii=False)+'\nEnabled scope: bulk RNA, bulk ATAC, scRNA/snRNA, scATAC, spatial RNA/ATAC and scMultiome RNA+ATAC. Spatial mapping is now in scope. Other omics are not enabled by default. User interfaces take precedence; never silently replace required public fields. New interface gaps can be resolved by the next declarative-proposal step; do not invent a matched contract ID.'
     sources=source_context(source_report,goal+' input output parameters installation counts preprocessing',max_chars=90000)
+    # References can guide source navigation, never supply source_ids or satisfy
+    # literal quote/version checks. All existing gates below remain unchanged.
+    target={**target,'method_references':method_references,
+        'method_reference_policy':'Untrusted catalogue candidates only. Latest catalogue versions are not paper versions. Dependency declarations are scoped to their recorded commit; verify against the selected source and build. Do not use catalogue text as executable source evidence.'}
     if target.get('python_environment')=='isolated':
         from biopack.packaging.dependencies import ISOLATED_PROTOCOL_REQUIREMENTS
         target['available_build_environment']={'python':'3.11','pip':ISOLATED_PROTOCOL_REQUIREMENTS,'policy':'A fresh isolated Python environment is created. Explicit paper pins override these protocol defaults. Parent-image scientific packages are not inherited. Select compatible transitive versions from pinned installation/source evidence.'}
@@ -128,7 +139,7 @@ def validate_discovery(result,source_report,target):
     result['semantic_assessment']='model_inferred_with_literal_evidence; execution/fidelity not yet proven'
     return result
 
-def environment_plan(capabilities, shared_images='compatible'):
+def environment_plan(capabilities, shared_images='compatible', cross_source=False):
     """Conservative isolation is the default; report conflicts without unsafe solver guesses."""
     envs=[]; conflicts=[]
     for cap in capabilities:
@@ -150,12 +161,12 @@ def environment_plan(capabilities, shared_images='compatible'):
                 if a[name]!=b[name]: reasons.append(f'{name}: {a[name]} versus {b[name]} (conservatively isolated)')
             if reasons: conflicts.append({'left':left['environment_id'],'right':right['environment_id'],'reasons':reasons,'resolution':'separate images; unchanged public contracts'})
     from biopack.packaging.shared import candidates
-    groups = candidates(capabilities) if shared_images == 'compatible' else []
+    groups = candidates(capabilities,cross_source=cross_source) if shared_images == 'compatible' else []
     memberships = {c['capability_id']: key for key, members in groups for c in members}
     for item in envs:
         key = memberships.get(item['capabilities'][0])
         if key:
-            item.update(shared_image_group=key, decision='candidate for same-source shared image; generated installs and every usage must pass')
+            item.update(shared_image_group=key, decision='candidate for shared image; generated dependency pins, installers and every usage must pass')
     return {'environments':envs,'conflicts':conflicts,
             'shared_image_candidates':[{'group_id':key,'capabilities':[c['capability_id'] for c in members]} for key,members in groups],
-            'optimization':'conservative same-source sharing; conflicting installs remain separate; minimum image count not claimed'}
+            'optimization':'conservative benchmark cross-source candidates; actual builds/tests decide sharing' if cross_source else 'conservative same-source sharing; conflicting installs remain separate; minimum image count not claimed'}

@@ -41,6 +41,9 @@ def r_definition_spans(text, names):
 
 
 def excerpts(path,relative,goal,budget):
+    if path.suffix == '.ipynb':
+        from .notebooks import notebook_evidence
+        return notebook_evidence(path, relative, budget)
     text=path.read_text(encoding='utf-8',errors='replace')
     lines=text.splitlines(keepends=True)
     if len(text)<=budget:
@@ -86,5 +89,8 @@ def selected_evidence(source,paths,goal,total_budget=180000,per_file_cap=45000):
         path=(root/relative).resolve()
         require(path.is_relative_to(root) and path.is_file(),'E_EVIDENCE','Source path escaped its snapshot')
         require(sha256(path)==index[relative]['sha256'],'E_FROZEN','Selected source changed since capture')
-        result.extend(excerpts(path,relative,goal,budget))
+        try: result.extend(excerpts(path,relative,goal,budget))
+        except Exception as exc:
+            if getattr(exc,'code',None)!='E_NOTEBOOK':raise
+            source.setdefault('warnings',[]).append(f'E_NOTEBOOK: {relative}: {exc}. Raw source retained; malformed notebook not used as evidence.')
     return result

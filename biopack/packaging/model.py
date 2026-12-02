@@ -1,4 +1,4 @@
-"""Budgeted model providers. Credentials never enter generated build contexts."""
+"""Model providers with usage records and optional operator-selected limits."""
 import json
 import os
 from pathlib import Path
@@ -26,15 +26,17 @@ class Model:
         self.usage=read_json(self.usage_path) if self.usage_path.exists() else {'calls':[],'cost':None}
 
     def ask(self,purpose,payload,schema):
-        require(len(self.usage['calls'])<self.config.get('max_calls',8),'E_MODEL_BUDGET','Model call budget exhausted')
+        max_calls=self.config.get('max_calls')
+        require(max_calls is None or len(self.usage['calls'])<max_calls,'E_MODEL_BUDGET','Model call budget exhausted')
         i=len(self.usage['calls']); folder=self.folder/f'{i:03d}-{purpose}'; folder.mkdir(exist_ok=False)
         prompt=self.system_prompt+'\n\n'+json.dumps(payload,ensure_ascii=False)
-        require(len(prompt)<=self.config.get('max_prompt_chars',350000),'E_MODEL_BUDGET','Prompt size budget exceeded')
         (folder/'prompt.txt').write_text(prompt,encoding='utf-8'); write_json(folder/'schema.json',schema)
         record={'purpose':purpose,'status':'started','provider':self.config.get('provider','codex'),'model':self.config.get('model'),'prompt_sha256':sha256(folder/'prompt.txt'),'elapsed_seconds':None,'usage':None,'cost':None}
         self.usage['calls'].append(record); write_json(self.usage_path,self.usage); start=time.monotonic()
         timeout=self.config.get('timeout_seconds',360)
         try:
+            limit=self.config.get('max_prompt_chars')
+            require(limit is None or len(prompt)<=limit,'E_MODEL_CONTEXT',f'Prompt has {len(prompt)} characters; the explicitly configured context limit is {limit}. Retrieve specific evidence instead of replaying full manifests.')
             provider=record['provider']
             if provider=='codex':
                 executable=shutil.which(self.config.get('command','codex'))
@@ -48,6 +50,13 @@ class Model:
                 with (folder/'events.jsonl').open('w',encoding='utf-8') as log,(folder/'stderr.log').open('w',encoding='utf-8') as err:
                     p=subprocess.Popen(cmd,stdin=subprocess.PIPE,stdout=log,stderr=err,cwd=folder,text=True,encoding='utf-8')
                     try: p.communicate(prompt,timeout=timeout)
+                    except subprocess.TimeoutExpired as exc:
+                        p.kill(); p.wait()
+                        raise BioPackError('E_MODEL_TIMEOUT',
+                            f'Model response timed out after {timeout} seconds '
+                            f'(provider={provider}, model={record.get("model") or "default"}). '
+                            'This model call produced no accepted plan; inspect its retained logs. '
+                            'No automatic resubmission was made.') from exc
                     except BaseException:
                         p.kill(); p.wait(); raise
                 events=[]

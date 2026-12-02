@@ -6,9 +6,9 @@ model:
   model: your-model-id
   api_key_env: BIOPACK_MODEL_API_KEY
   response_mode: json_object
-  max_calls: 8
+  max_calls: null  # Record use without a task-wide model-call budget.
   timeout_seconds: 420
-  max_prompt_chars: 350000
+  max_prompt_chars: null
   max_output_tokens: 8192
   token_limit_field: max_tokens
 max_repairs: 2
