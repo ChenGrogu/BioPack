@@ -23,8 +23,6 @@ The project covers scRNA/snRNA, scATAC, RNA+ATAC multiome, spatial RNA/ATAC, bul
 
 <p align="center"><em>From source identification and adapter generation to container execution and method reuse.</em> <a href="docs/assets/biopack-framework.svg">SVG</a></p>
 
-The current source is **0.8.5.dev18 (development prerelease)**. It preserves the existing packaging, data preparation, method library, CLI and REST/MCP capabilities. See the [current checks and limitations](docs/release-0.8.5.dev18.md) and the separate [scientific method evaluation records](docs/capability-completion-20261130.md).
-
 ## Installation
 
 BioPack requires **Python ≥3.11** and **Docker with Linux containers**. Python 3.11 is recommended. Apptainer or SingularityCE is needed for direct SIF execution. Installation and container builds require network access.
@@ -115,7 +113,8 @@ For an available SIF image, select `--runtime apptainer` or `--runtime singulari
 | Packaging and delivery | [Agent documentation](docs/agent.md) |
 | Inputs and outputs | [Interfaces](docs/core-interfaces.md) · [Output specifications](docs/output-semantics.md) |
 | Method library and data preparation | [Method workspace](docs/method-workspace.md) |
-| Versions and evaluation | [Release record](docs/release-0.8.4rc13.md) · [Delivery status](docs/delivery-status.md) |
+| Workbench | [Illustrated walkthrough in Chinese](docs/workbench-dev19.zh-CN.md) |
+| Versions and evaluation | [0.8.5.dev19 release notes](docs/release-0.8.5.dev19.md) · [Delivery status](docs/delivery-status.md) · [Method evaluation](docs/capability-completion-20261130.md) · [Earlier release](docs/release-0.8.4rc13.md) |
 
 The quickstart and illustrated guide are available in English and Chinese; detailed engineering notes are primarily in Chinese. Validation is reported for individual method versions, workflows, inputs, and runtimes. Some SIF checks use Docker-based Linux helpers rather than independent HPC hosts.
 

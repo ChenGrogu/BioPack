@@ -162,3 +162,18 @@ def test_local_service_can_be_used_without_a_key(tmp_path):
     preferences=ModelSettings(tmp_path,{'provider':'codex'})
     value=settings('http://127.0.0.1:11434/v1');value.pop('api_key')
     assert not preferences.save(SettingsInput(**value))['has_api_key']
+
+
+def test_saved_codex_uses_launch_transport_for_new_jobs_only(tmp_path):
+    prefs = ModelSettings(tmp_path, {'provider': 'codex', 'codex_transport': 'https'})
+    prefs.save(SettingsInput(provider='codex', model='example-model'))
+    queued = prefs.snapshot()
+    assert queued['model']['codex_transport'] == 'https'
+    assert 'codex_transport' not in prefs.public()
+    restarted = ModelSettings(tmp_path, {'provider': 'codex', 'codex_transport': 'auto'})
+    assert restarted.snapshot()['model']['codex_transport'] == 'auto'
+    assert queued['model']['codex_transport'] == 'https'
+    prefs.save(SettingsInput(provider='openai_compatible', base_url='http://127.0.0.1:11434/v1', model='fixture'))
+    assert 'codex_transport' not in prefs.snapshot()['model']
+    prefs.save(SettingsInput(provider='codex'))
+    assert prefs.snapshot()['model']['codex_transport'] == 'https'

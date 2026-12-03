@@ -69,7 +69,7 @@ def examples(path, bundle):
     with interface_scope(bundle.get('interface_configuration',{'version':'1.0.0','mode':'defaults','contracts':[]})):
         try:spec=contract(bundle['contract_id'])
         except (ValueError,KeyError,BioPackError):return []
-        return [{'path':ROOT/e['path'],'files':[],'source':'catalogue','data_kind':'see_provenance'} for e in spec.get('examples',[]) if e['expected']=='passed' and (ROOT/e['path']).is_file()]
+        return [{'path':ROOT/e['path'],'files':[],'source':'catalogue','data_kind':'see_provenance'} for e in spec.get('examples',[]) if e.get('expected')=='passed' and e.get('kind')!='executable_content_example' and (ROOT/e['path']).is_file()]
 
 
 def attached_validation(path, bundle):
@@ -151,4 +151,22 @@ def select(store, entry=None, tool=None):
 
 
 def public(row):
-    return {k:v for k,v in row.items() if not k.startswith('_')}
+    from biopack.advisor.vector_index import digest
+    from biopack.interfaces.snapshot import delivered_snapshot, snapshot, check_validation_compatibility
+
+    result={k:v for k,v in row.items() if not k.startswith('_')}
+    # The picker must use the same expanded delivery as Benchmarks.prepare.
+    # Unavailable definitions disable comparisons, not ordinary library access.
+    result.update(frozen_definition_sha256=None,benchmark_compatible=False)
+    try:
+        path=Path(row['_bundle_path'])
+        spec=delivered_snapshot(path)
+        result['frozen_definition_sha256']=digest(spec)
+        bundle=read_json(path)
+        with interface_scope(bundle.get('interface_configuration',{'version':'1.0.0','mode':'defaults','contracts':[]})):
+            current=snapshot(row['contract_id'])
+        check_validation_compatibility(spec,current)
+        result['benchmark_compatible']=all(bool(spec['validators'].get(k)) for k in ('input','output'))
+    except (OSError,ValueError,KeyError,TypeError,AttributeError,BioPackError):
+        pass
+    return result

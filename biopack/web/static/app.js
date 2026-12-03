@@ -8,7 +8,11 @@ const size = bytes => bytes > 1024**3 ? `${(bytes/1024**3).toFixed(2)} GiB` : by
 let token = sessionStorage.getItem('biopack-token') || '';
 const viewNames=new Set(['new','jobs','library','catalog','data','advisor','model','connect']);
 function requestedView(){const v=location.hash.startsWith('#view=')?new URLSearchParams(location.hash.slice(1)).get('view'):location.hash.slice(1);return viewNames.has(v)?v:null;}
-const initialView=requestedView();
+function requestedJob(){
+  const id=new URLSearchParams(location.hash.slice(1)).get('job');
+  return /^[0-9a-f]{32}$/.test(id||'')?id:null;
+}
+const initialView=requestedView(), initialJob=initialView==='jobs'?requestedJob():null;
 document.addEventListener('DOMContentLoaded',()=>{
   const raw=sessionStorage.getItem('biopack.packageReference');if(!raw)return;
   try{const reference=JSON.parse(raw);const goal=$('#goal');
@@ -19,9 +23,13 @@ document.addEventListener('DOMContentLoaded',()=>{
 });
 const fragmentToken = new URLSearchParams(location.hash.slice(1)).get('token');
 if (fragmentToken) { token = fragmentToken; sessionStorage.setItem('biopack-token', token); history.replaceState(null, '', location.pathname); }
-let currentView = 'new', activeJob = null, currentTool = null, catalog = [], papers = [], uploadCount = 0;
-const linkedJob=new URLSearchParams(location.hash.slice(1)).get('job');
-if(initialView==='jobs'&&/^[0-9a-f]{32}$/.test(linkedJob||''))activeJob=linkedJob;
+let currentView = 'new', activeJob = initialJob, currentTool = null, catalog = [], papers = [], uploadCount = 0;
+function syncViewHash(){
+  // Persist just the view and job identity. Never restore an authentication fragment.
+  const job=currentView==='jobs'&&activeJob?'&job='+encodeURIComponent(activeJob):'';
+  const hash='#view='+currentView+job;
+  if(location.hash!==hash)history.replaceState(null,'',location.pathname+hash);
+}
 let jobs = [], pollBusy = false, reusedValidation = null;
 function notice(message) { $('#notice').textContent = message; $('#notice').hidden = !message; }
 async function api(path, options={}) {
@@ -41,20 +49,24 @@ async function upload(file) {
 async function uploadAll(files) { const result=[]; for (const file of files) result.push((await upload(file)).id); return result; }
 function showView(view) {
   if(currentView!==view)window.scrollTo({top:0,behavior:'instant'});
-  currentView=view;history.replaceState(null,'',location.pathname+'#view='+view);
+  currentView=view;syncViewHash();
   $$('.view').forEach(el => el.hidden=el.id !== `view-${view}`);
   $$('.nav').forEach(el => el.classList.toggle('active', el.dataset.view===view));
   const titles={new:BioPackI18n.t("封装新方法"),jobs:BioPackI18n.t("任务与记录"),library:BioPackI18n.t("镜像库"),catalog:BioPackI18n.t("接口目录"),data:BioPackI18n.t("我的数据"),advisor:BioPackI18n.t("方法顾问"),model:BioPackI18n.t("大模型 API"),connect:BioPackI18n.t("编辑器接入")};
   $('#breadcrumb').textContent=BioPackI18n.t("工作区 / ")+titles[view];
   notice('');
-  if (view==='jobs') refreshJobs().catch(e=>notice(e.message));
+  if (view==='jobs') return refreshJobs().catch(e=>notice(e.message));
   if (view==='library') renderLibrary().catch(e=>notice(e.message));
   if (view==='catalog') renderCatalog();
   if (view==='advisor') loadAdvisor().catch(e=>notice(e.message));
   if (view==='data') loadPreparationHistory().catch(e=>notice(e.message));
   if (view==='model') loadModelSettings().catch(e=>notice(e.message));
 }
-window.addEventListener('hashchange',()=>{const view=requestedView();if(view)showView(view);});
+window.addEventListener('hashchange',()=>{
+  const view=requestedView();
+  if(view==='jobs')activeJob=requestedJob()||activeJob;
+  if(view)showView(view);
+});
 $$('[data-view]').forEach(el=>el.addEventListener('click',()=>showView(el.dataset.view)));
 $('.brand').addEventListener('click',e=>{e.preventDefault();showView('new');});
 function renderPapers() {
@@ -84,7 +96,7 @@ $('#package-form').onsubmit=async e=>{
     const repositories=$$('.repo-row').map(row=>({url:row.querySelector('[name=repo]').value.trim(),revision:row.querySelector('[name=revision]').value.trim()||'HEAD'})).filter(r=>r.url);
     const payload={mode:$('#mode').value,goal:$('#goal').value.trim(),repositories,pdf_ids:papers.map(p=>p.id),validation:$('#validation').value,environment_reuse:$('#environment-reuse').value,interfaces:await interfaceConfiguration()};
     if (payload.validation==='uploaded') {payload.request_ids=$('#request-files').files.length?await uploadAll($('#request-files').files):(reusedValidation?.request_ids||[]);payload.data_ids=$('#data-files').files.length?await uploadAll($('#data-files').files):(reusedValidation?.data_ids||[]);}
-    const job=await api('/jobs',{method:'POST',body:payload}); activeJob=job.id; showView('jobs'); await refreshJobs();
+    const job=await api('/jobs',{method:'POST',body:payload}); activeJob=job.id; await showView('jobs');
   } catch(e) {notice(e.message);} finally {button.disabled=false;}
 };
 const stages={running_workflow:BioPackI18n.t("正在执行任务流程"),starting:BioPackI18n.t("正在启动独立工作进程"),resolving_sources:BioPackI18n.t("解析来源并固定版本"),classifying:BioPackI18n.t("分析真实入口、语义与接口候选"),generating_building_testing:BioPackI18n.t("生成适配器、构建与执行测试")};
@@ -111,7 +123,7 @@ $('#check-interface').onclick=async()=>{try{const c=await interfaceConfiguration
 $('#download-interfaces').onclick=async()=>{try{const defaults=await api('/interfaces/defaults');const url=URL.createObjectURL(new Blob([JSON.stringify(defaults,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='biopack-interface-defaults.json';a.click();URL.revokeObjectURL(url);}catch(e){notice(e.message);}};
 $('#refresh-jobs').onclick=()=>refreshJobs().catch(e=>notice(e.message));
 $('#run-validation').onchange=()=>$('#run-upload').hidden=$('#run-validation').value!=='uploaded';
-$('#run-form').onsubmit=async e=>{e.preventDefault();const button=e.target.querySelector('[type=submit]');button.disabled=true;try{const payload={mode:'run',tool_id:currentTool.tool_id,bundle_id:currentTool.entry_id,runtime:$('#run-runtime').value,validation:$('#run-validation').value};if(payload.validation==='uploaded'){payload.request_ids=await uploadAll($('#run-request').files);payload.data_ids=await uploadAll($('#run-data').files);}const job=await api('/jobs',{method:'POST',body:payload});activeJob=job.id;$('#run-dialog').close();showView('jobs');await refreshJobs();}catch(e){$('#run-error').textContent=e.message;}finally{button.disabled=false;}};
+$('#run-form').onsubmit=async e=>{e.preventDefault();const button=e.target.querySelector('[type=submit]');button.disabled=true;try{const payload={mode:'run',tool_id:currentTool.tool_id,bundle_id:currentTool.entry_id,runtime:$('#run-runtime').value,validation:$('#run-validation').value};if(payload.validation==='uploaded'){payload.request_ids=await uploadAll($('#run-request').files);payload.data_ids=await uploadAll($('#run-data').files);}const job=await api('/jobs',{method:'POST',body:payload});activeJob=job.id;$('#run-dialog').close();await showView('jobs');}catch(e){$('#run-error').textContent=e.message;}finally{button.disabled=false;}};
 $$('.dialog-close').forEach(b=>b.onclick=()=>b.closest('dialog').close());
 function renderCatalog() {
   $('.nav[data-view=catalog] small').textContent=catalog.length;
@@ -155,7 +167,7 @@ $('#connection-file').onchange=async e=>{
 };
 async function initialize() {try{
   if(token){await api('/session',{method:'POST'});token='';sessionStorage.removeItem('biopack-token');$('#auth-token').value='';}
-  const [health,items]=await Promise.all([api('/health'),api('/catalog')]);catalog=items;$('#console-version').textContent='BIOPACK CONSOLE / '+health.version;$('.nav[data-view=catalog] small').textContent=items.length;setModelLabel(health.model);$('#docker-health').textContent=health.docker.status==='ready'?`Docker ${health.docker.version}${BioPackI18n.t(" · 就绪")}`:BioPackI18n.t("Docker 尚未就绪");$('#connection-status').textContent=BioPackI18n.t("本地服务已连接");$('#auth-error').textContent='';if($('#auth-dialog').open)$('#auth-dialog').close();notice('');await refreshJobs();const landingView=requestedView()||initialView;if(landingView)showView(landingView);
+  const [health,items]=await Promise.all([api('/health'),api('/catalog')]);catalog=items;$('#console-version').textContent='BIOPACK CONSOLE / '+health.version;$('.nav[data-view=catalog] small').textContent=items.length;setModelLabel(health.model);$('#docker-health').textContent=health.docker.status==='ready'?`Docker ${health.docker.version}${BioPackI18n.t(" · 就绪")}`:BioPackI18n.t("Docker 尚未就绪");$('#connection-status').textContent=BioPackI18n.t("本地服务已连接");$('#auth-error').textContent='';if($('#auth-dialog').open)$('#auth-dialog').close();notice('');const landingView=requestedView()||initialView;if(landingView!=='jobs')await refreshJobs();if(landingView)await showView(landingView);
 }catch(e){$('#connection-status').textContent=BioPackI18n.t("连接待检查");$('#auth-error').textContent=e.message;notice(e.message);}}
 setInterval(async()=>{if(pollBusy||document.hidden||$('#auth-dialog').open||currentView!=='jobs')return;pollBusy=true;try{await refreshJobs();}catch(e){notice(e.message);}finally{pollBusy=false;}},4000);
 initialize();

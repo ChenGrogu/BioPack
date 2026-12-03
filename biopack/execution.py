@@ -126,11 +126,17 @@ def helper_command(runtime,helper,image,job,output,req,tool,image_id,original_ha
     for i,token in enumerate(command):
         if token=='-e' and command[i+1].startswith('BIOPACK_ENFORCED_RESOURCES='):
             limits=json.loads(command[i+1].split('=',1)[1])
-            limits.update(helper_private_tmpfs_mb=scratch_mb,helper_inner_tmp_bind=True)
+            limits.update(helper_private_tmpfs_mb=scratch_mb,helper_inner_tmp_bind=True,helper_unpack_storage='anonymous_volume')
             command[i+1]='BIOPACK_ENFORCED_RESOURCES='+json.dumps(limits)
     extra=[]
     for i,token in enumerate(command):
         if token=='-e': extra+=['-e',prefix+command[i+1]]
+    # SIF extraction is helper infrastructure, not analysis scratch. Store the
+    # expanded rootfs on a private anonymous Docker volume. The outer --rm
+    # deletes it with the container. Do not pass these paths to the inner job.
+    unpack_env = 'APPTAINER_TMPDIR' if runtime == 'apptainer' else 'SINGULARITY_TMPDIR'
+    extra += ['--mount', 'type=volume,target=/var/tmp', '-e', 'TMPDIR=/var/tmp',
+              '-e', unpack_env + '=/var/tmp']
     # The inner contained runtime otherwise substitutes its small session /tmp.
     # Keep scratch on private Linux tmpfs for Unix sockets, with an explicit
     # upper bound. Docker's job memory limit still applies to used tmpfs pages.

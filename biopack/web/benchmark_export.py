@@ -65,11 +65,15 @@ Implementation: {row['tool_id']}
 Original entrypoint: {bundle['tool'].get('original_entrypoint','See bundle.json')}
 Common interface: {row['contract_id']}
 Image ID: {row['image_id']}
+Delivery origin: {row['delivery_origin']}
 
 See INPUT_OUTPUT.md (when present) for readable data roles and interface usage.
 See bundle.json for pinned sources, assets, installed versions and separate build,
 execution, runtime and fidelity records. See input-output-specification.json for
 the exact input roles, matrix meanings, IDs, parameters and output fields.
+See method-set.json current_job_validation for checks on this job's inputs.
+For reused bundles, the unchanged bundle.json retains the original validation;
+reuse is not a new build or a new original-method comparison.
 
 Run from the extracted archive root (Python 3.11+, no BioPack or model needed):
 

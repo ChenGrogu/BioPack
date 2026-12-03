@@ -115,3 +115,23 @@ def test_queue_rejects_modified_selected_bundle(library,monkeypatch):
     from biopack.web.worker import main
     assert main(folder)==1
     assert read_json(folder/'completion.json')['error']['code']=='E_CHECKSUM'
+
+
+def test_validation_cases_do_not_hide_a_registered_method(library):
+    from biopack.packaging.controller import test_requests as packaging_requests
+    client, app, root, registry = library
+    path = bundle(root)
+    item = read_json(path)
+    spec = contract('differential_expression/bulk_design_counts@1.0.0')
+    assert any(e.get('kind') == 'executable_content_example' for e in spec['examples'])
+    item['contract_id'] = item['tool']['contract_id'] = spec['contract_id']
+    write_json(path.parent / 'interface.json', spec)
+    write_json(path, item)
+    register_bundle(path)
+    row = next(r for r in client.get('/api/bundles').json() if r['entry_id'] == entry_id(item))
+    assert not row['example_available']
+    assert packaging_requests(spec, {}, root / 'sources.yaml') == []
+    response = client.post('/api/jobs', json={'mode':'run', 'tool_id':item['tool']['tool_id'],
+        'bundle_id':row['entry_id'], 'runtime':'docker', 'validation':'builtin'})
+    assert response.status_code == 422
+    assert 'upload a standard request' in response.text

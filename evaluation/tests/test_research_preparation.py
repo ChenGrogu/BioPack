@@ -161,3 +161,37 @@ def test_recommendations_reject_transformed_counts_and_tampered_conversion(libra
     report['datasets'][0]['descriptor'].update(path='data.h5ad',sha256='b'*64)
     write_json(folder/'conversion.json',report)
     assert client.get('/api/data/preparations/'+key+'/recommendations').status_code==422
+
+
+def test_benchmark_picker_uses_delivered_digest_and_still_rejects_mixed_snapshots(library):
+    from biopack.advisor.vector_index import digest
+    from biopack.interfaces.snapshot import delivered_snapshot
+    client, _, root, _ = library
+    payload, paths = prepare_payload(client, root)
+    rows = client.get('/api/bundles').json()
+    assert len(rows) == 2 and all(r['benchmark_compatible'] for r in rows)
+    assert {r['frozen_definition_sha256'] for r in rows} == {digest(delivered_snapshot(paths[0]))}
+    # Both deliveries can be checked separately. Their published definitions differ.
+    spec = delivered_snapshot(paths[1])
+    spec['name'] = {'en': 'Alternate documented name'}
+    write_json(paths[1].parent / 'input-output-specification.json', spec)
+    rows = client.get('/api/bundles').json()
+    assert len({r['contract_id'] for r in rows}) == 1
+    assert all(r['benchmark_compatible'] for r in rows)
+    assert {r['frozen_definition_sha256'] for r in rows} == {digest(delivered_snapshot(p)) for p in paths}
+    response = client.post('/api/benchmarks', json=payload)
+    assert response.status_code == 422 and 'E_BENCHMARK_INTERFACE' in response.text
+    assert client.get('/api/jobs').json() == []
+
+
+def test_benchmark_picker_does_not_hide_unverifiable_methods(library):
+    client, _, root, _ = library
+    _, paths = prepare_payload(client, root)
+    (paths[0].parent / 'interface.json').unlink()
+    path = paths[1].parent / 'interface.json'
+    spec = read_json(path)
+    spec['scope'] = 'A different scientific interpretation'
+    write_json(path, spec)
+    rows = client.get('/api/bundles').json()
+    assert len(rows) == 2 and not any(row['benchmark_compatible'] for row in rows)
+    assert sum(row['frozen_definition_sha256'] is None for row in rows) == 1

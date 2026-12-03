@@ -1,3 +1,7 @@
+**2026-12-03，0.8.5.dev19** 工作台复测通过 1,090 项，另有 2 项跳过。[图文教程](workbench-dev19.zh-CN.md) · [验证范围与限制](release-0.8.5.dev19.md)
+
+**2026-12-02，0.8.5.dev19：** 修复组合导出遗漏复用方法包，保留原包与本次验证的独立状态。1,074项工程检查通过、2项跳过，781文件独立安装审计通过。完整双方法Docker/SingularityCE helper补验及四项原方法比较通过，导出与SIF恢复另列，非自主成功率。[发布说明](release-0.8.5.dev19.md) · [实际结果](gpb-benchmark-closure-20261202.md)。
+
 **2026-12-02，0.8.5.dev18：** 新旧界面及准备页加入 GitHub 链接。本地测试记录已按用户要求归档，其他项目保留。[当前交付](release-0.8.5.dev18.md)。
 
 **2026-12-02，0.8.5.dev17：** 保留dev16的干净版和全部旧功能，补充明确的模型响应超时错误；本轮PDF任务保持冻结dev16，不中途替换执行代码。[当前交付与版本对应](release-0.8.5.dev17.md)。
@@ -91,7 +95,7 @@ Signac 1.14.0 LSI 与 SnapATAC2 2.8.0 谱嵌入在两份公开真实小数据上
 
 
 
-SingleR 2.8.0 with scran 1.34.0 now has two accepted real-input Docker analyses, two independent direct-original comparisons, two SIF analyses per runtime in non-root offline Docker helpers, and one extra Linux standalone-launcher analysis. Labels, pruning and all scores agree with the independently called original package. The same requests, controller, validators and metric reader were retained. The method bundle and measured software inventory are registered; all 17 prior bundle paths remain. Developer-authored adaptation is not automatic heldout onboarding; direct-host/HPC remains not_run. See [report](arena-singler-20261125.md) and [acceptance](../artifacts/arena-singler-20261125/acceptance.json).
+SingleR 2.8.0 with scran 1.34.0 now has two accepted real-input Docker analyses, two independent direct-original comparisons, two SIF analyses per runtime in non-root offline Docker helpers, and one extra Linux standalone-launcher analysis. Labels, pruning and all scores agree with the independently called original package. The same requests, controller, validators and metric reader were retained. The method bundle and measured software inventory are registered; all 17 prior bundle paths remain. Developer-authored adaptation is not automatic heldout onboarding; direct-host/HPC remains not_run. See [report](arena-singler-20261125.md) and acceptance (local archive `artifacts/arena-singler-20261125/acceptance.json`).
 
 
 
@@ -107,7 +111,7 @@ The active BioPack backend is now a separate Ubuntu WSL distro on the internal E
 
 
 
-Cold startup and image-store alignment were checked separately; exact receipts and post-start scientific checks are in [the recovery acceptance](../artifacts/arena-annotation-recovery-20261125/acceptance.json). All failed helper builds and startup attempts remain recorded. Five new targeted evaluator tests passed; unchanged controller code and prior wheel installation checks are carried forward by checksum. Current results, commands and limits: [recovery report](arena-annotation-recovery-20261125.md). Earlier sections below describe their historical state.
+Cold startup and image-store alignment were checked separately; exact receipts and post-start scientific checks are in the recovery acceptance (local archive `artifacts/arena-annotation-recovery-20261125/acceptance.json`). All failed helper builds and startup attempts remain recorded. Five new targeted evaluator tests passed; unchanged controller code and prior wheel installation checks are carried forward by checksum. Current results, commands and limits: [recovery report](arena-annotation-recovery-20261125.md). Earlier sections below describe their historical state.
 
 
 
@@ -119,7 +123,7 @@ Muraro/GSE85241 public data are now pinned on D:\BioPack\arena-annotation-202611
 
 
 
-The frozen two-baseline/four-run Docker arena is blocked before scientific execution: one attempted launch returned E_RUNTIME_HOST, and three remaining rows were retained but not launched. Four independent upstream comparisons and both SIF runtimes are not_run. No new image build, annotation accuracy, automatic onboarding or formal heldout result is claimed. A D-drive resume launcher and exact source/data checksums are provided. See [round report](arena-annotation-20261125.md) and [acceptance](../artifacts/arena-annotation-20261125/acceptance.json). Earlier evidence is unchanged.
+The frozen two-baseline/four-run Docker arena is blocked before scientific execution: one attempted launch returned E_RUNTIME_HOST, and three remaining rows were retained but not launched. Four independent upstream comparisons and both SIF runtimes are not_run. No new image build, annotation accuracy, automatic onboarding or formal heldout result is claimed. A D-drive resume launcher and exact source/data checksums are provided. See [round report](arena-annotation-20261125.md) and acceptance (local archive `artifacts/arena-annotation-20261125/acceptance.json`). Earlier evidence is unchanged.
 
 
 
@@ -135,7 +139,7 @@ OCI archive and native SIF were exported to D:\BioPack\arena-airway-20261125\ima
 
 
 
-Full regression: 336 passed / 1 existing skip; after the example metadata fix, 15 affected tests passed. Catalogue and independent wheel installation passed (82 profiles, 24 with input rules, 0 lifecycle validated). No model calls, algorithm changes, automatic-onboarding or biological-accuracy claim. See [airway evidence and commands](arena-airway-20261125.md) and [acceptance](../artifacts/arena-airway-20261125/acceptance.json). Prior release archives and failure records remain unchanged.
+Full regression: 336 passed / 1 existing skip; after the example metadata fix, 15 affected tests passed. Catalogue and independent wheel installation passed (82 profiles, 24 with input rules, 0 lifecycle validated). No model calls, algorithm changes, automatic-onboarding or biological-accuracy claim. See [airway evidence and commands](arena-airway-20261125.md) and acceptance (local archive `artifacts/arena-airway-20261125/acceptance.json`). Prior release archives and failure records remain unchanged.
 
 
 

@@ -11,3 +11,4 @@ def isolated_environment_index(tmp_path, monkeypatch):
     monkeypatch.setenv('BIOPACK_BUNDLE_REGISTRY', str(tmp_path / 'bundles.json'))
     monkeypatch.setenv('BIOPACK_RUNTIME_CONFIG', str(tmp_path / 'unconfigured-runtime.json'))
     monkeypatch.delenv('BIOPACK_WSL_DISTRO', raising=False)
+    monkeypatch.delenv('BIOPACK_SINGULARITY_HELPER', raising=False)

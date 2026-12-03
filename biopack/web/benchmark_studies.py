@@ -7,7 +7,7 @@ import time
 import uuid
 import yaml
 from pydantic import BaseModel,ConfigDict,Field
-from biopack.common import require,read_json,write_json,sha256,contract,catalog
+from biopack.common import require,read_json,write_json,sha256,contract,catalog,BioPackError
 from biopack.advisor.vector_index import MethodIndex,digest
 from biopack.interfaces.registry import validate_config,interface_scope
 from biopack.interfaces.snapshot import snapshot
@@ -215,10 +215,14 @@ class Studies:
 
     def deliveries(self,value):
         from biopack.web.library import entry_id
-        rows=[]
+        rows=[];seen=set()
         for job_id in value['build_jobs']:
             root=self.store.root/'jobs'/job_id/'output'
-            for path in root.glob('methods/*/bundle.json'):
+            candidates=[(p, None) for p in root.glob('methods/*/bundle.json')]
+            candidates.extend(self.reused_deliveries(root))
+            for path,reuse in candidates:
+                path=path.resolve()
+                if not path.is_relative_to(self.store.root.resolve()) or path in seen:continue
                 bundle=read_json(path)
                 if bundle.get('contract_id')!=value['interface']['contract_id'] or bundle.get('validation',{}).get('interface_and_execution')!='passed':continue
                 from biopack.interfaces.snapshot import delivered_snapshot,check_validation_compatibility
@@ -226,10 +230,54 @@ class Studies:
                 except Exception:continue
                 sources=bundle['tool'].get('source',{});urls=[s.get('original') for s in sources.get('snapshots',[])]+[sources.get('url')]
                 matched=[m['method_id'] for m in value['methods'] if identity(m['repository']) in {identity(u) for u in urls if identity(u)}]
+                seen.add(path)
                 rows.append({'entry_id':entry_id(bundle),'tool_id':bundle['tool']['tool_id'],'method_ids':matched,
                     'image_id':bundle['image_id'],'job_id':job_id,'bundle':path.relative_to(self.store.root).as_posix(),'bundle_sha256':sha256(path),
                     'contract_id':bundle['contract_id'],'validation':bundle['validation'],'artifacts':bundle.get('artifacts',{}),
+                    'delivery_origin':'reused_bundle' if reuse else 'built_in_job',
+                    'current_job_validation':reuse if reuse else bundle['validation'],
                     'scope':'Source-associated workflow; inspect original entrypoint and version in the delivery'})
+        return rows
+
+    def reused_deliveries(self,root):
+        """Collect immutable prior bundles with successful checks in this job.
+
+        Never copy a prior validation verdict onto the new request. Paths must
+        stay in the managed state tree; an external registry path is not an
+        authority to export arbitrary host files.
+        """
+        state=root/'state.json'
+        if not state.is_file():return []
+        rows=[]
+        for cap in read_json(state).get('capabilities',{}).values():
+            reuse=cap.get('reuse',{})
+            if cap.get('status')!='passed' or reuse.get('status')!='reused_capability' or reuse.get('docker')!='passed':continue
+            try:
+                path=Path(reuse['bundle']).resolve()
+                require(path.is_relative_to(self.store.root.resolve()) and path==Path(cap['reused_bundle']).resolve(),'E_PATH','Reused bundle outside managed state')
+                require(sha256(path)==reuse['bundle_sha256'],'E_CHECKSUM','Reused bundle changed')
+                bundle=read_json(path)
+                require(all(bundle.get(k)==reuse.get(k) for k in ('contract_id','image_id')) and bundle['tool']['tool_id']==reuse['tool_id'],'E_REUSE','Reuse identity mismatch')
+                successful=[a for a in reuse.get('attempts',[]) if a.get('status')=='passed' and a.get('image_id')==bundle['image_id'] and Path(a.get('bundle','')).resolve()==path]
+                require(successful,'E_REUSE','Missing successful reuse attempt')
+                tests=successful[-1].get('tests',[])
+                require(tests and [t.get('request_sha256') for t in tests]==reuse.get('request_hashes'),'E_REUSE','Missing current input checks')
+                evidence=[]
+                for test in tests:
+                    request=Path(test['request']).resolve();output=Path(test['output']).resolve()
+                    require(request.is_relative_to(root.parent.resolve()) and output.is_relative_to(root.resolve()),'E_PATH','Reuse checks outside current job')
+                    require(test.get('status')=='passed' and sha256(request)==test['request_sha256'],'E_CHECKSUM','Reuse request changed or failed')
+                    result=read_json(output/'result.json');provenance=read_json(output/'provenance.json')
+                    require(result.get('status')=='passed' and result.get('image_id')==bundle['image_id'] and result.get('tool')==reuse['tool_id'] and result.get('contract_id')==bundle['contract_id'],'E_REUSE','Current execution not accepted')
+                    require(provenance.get('request_sha256')==test['request_sha256'] and result.get('outputs'),'E_REUSE','Missing current execution evidence')
+                    for item in result['outputs'].values():
+                        file=(output/item['path']).resolve()
+                        require(file.is_relative_to(output) and sha256(file)==item['sha256'],'E_CHECKSUM','Reuse result changed')
+                    evidence.append({'request_sha256':test['request_sha256'],'result':(output/'result.json').relative_to(self.store.root).as_posix(),'result_sha256':sha256(output/'result.json')})
+                rows.append((path,{'interface_and_execution':'passed','docker':'passed','request_hashes':reuse['request_hashes'],
+                    'scientific_fidelity':'not_run','apptainer':'not_run','singularity':'not_run','build':'not_run',
+                    'evidence':evidence,'scope':'Existing immutable image and adapter, executed on this job input; original bundle validation remains separate'}))
+            except (OSError,KeyError,ValueError,TypeError,BioPackError):continue
         return rows
 
     def cancel(self,key):

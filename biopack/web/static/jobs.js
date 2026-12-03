@@ -36,18 +36,18 @@ function renderEvidencePanel(job,key){
  form.oninput=remember;
  form.onsubmit=async event=>{event.preventDefault();const state=remember(),params=new URLSearchParams({q:state.q,limit:6});if(state.source)params.set('source',state.source);if(state.revision)params.set('revision',state.revision);const button=form.querySelector('button');button.disabled=true;try{state.result=await api('/jobs/'+key+'/evidence?'+params);if(activeJob===key&&$('#evidence-results'))$('#evidence-results').innerHTML=evidenceResults(state.result);}catch(e){notice(e.message);}finally{button.disabled=false;}};
 }
-const modeNames={package:BioPackI18n.t("封装"),classify:BioPackI18n.t("识别"),run:BioPackI18n.t("分析"),workflow:BioPackI18n.t("流程")};
+const modeNames=BioPackI18n.dictionary({environment:"原方法环境",package:"封装",classify:"识别",run:"分析",workflow:"流程"});
 async function refreshJobs(){
  jobs=await api('/jobs');$('#job-count').textContent=jobs.length;
- if(!activeJob&&jobs.length)activeJob=jobs[0].id;
- const listFingerprint=JSON.stringify(jobs);if(listFingerprint!==jobsListFingerprint){jobsListFingerprint=listFingerprint;paintJobs();}if(activeJob)await renderJob(activeJob);
+ if(!activeJob&&jobs.length){activeJob=jobs[0].id;if(currentView==='jobs')syncViewHash();}
+ const listFingerprint=JSON.stringify([activeJob,jobs]);if(listFingerprint!==jobsListFingerprint){jobsListFingerprint=listFingerprint;paintJobs();}if(activeJob)await renderJob(activeJob);
 }
 function paintJobs(){
  const query=$('#job-search').value.toLowerCase(),status=$('#job-status-filter').value,mode=$('#job-mode-filter').value;
  const shown=jobs.filter(j=>(!status||j.status===status)&&(!mode||j.payload.mode===mode)&&(!query||[j.title,j.id,j.payload.goal,...(j.contracts||[])].join(' ').toLowerCase().includes(query)));
  $('#job-filter-count').textContent=`${shown.length}${BioPackI18n.t(" 条记录")}`;
  $('#job-list').innerHTML=shown.length?shown.map(j=>`<button class="job-card ${j.id===activeJob?'selected':''}" data-job="${j.id}" aria-pressed="${j.id===activeJob}"><div class="job-card-head"><span>${modeNames[j.payload.mode]||BioPackI18n.t("任务")}</span>${badge(j.status)}</div><h3>${esc(j.title||j.payload.goal||j.payload.tool_id)}</h3><div class="meta">${esc(new Date(j.created*1000).toLocaleString('zh-CN',{month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'}))} · ${j.id.slice(0,8)}</div></button>`).join(''):BioPackI18n.markup("<div class=\"empty-state\"><p>没有符合条件的任务。</p></div>");
- $$('[data-job]').forEach(b=>b.onclick=()=>{activeJob=b.dataset.job;paintJobs();renderJob(activeJob).catch(e=>notice(e.message));});
+ $$('[data-job]').forEach(b=>b.onclick=()=>{activeJob=b.dataset.job;syncViewHash();paintJobs();renderJob(activeJob).catch(e=>notice(e.message));});
 }
 for(const field of ['job-status-filter','job-mode-filter'])$('#'+field).onchange=paintJobs;
 $('#job-search').oninput=paintJobs;
@@ -55,19 +55,19 @@ function chooseJobPane(name){selectedJobPane=name;$$('[data-job-pane]').forEach(
 async function artifactList(owner,target){
  const files=await api('/artifacts?'+new URLSearchParams({owner}));
  const groups=new Map();
- for(const f of files){const base=f.name.split('/').pop();const group=f.name.includes('validation-inputs/')?BioPackI18n.t("样例请求与输入"):(/\.(sif|tar)$/.test(base)||['run.py','README.md','bundle.json','interface.json'].includes(base))?BioPackI18n.t("镜像与使用文件"):/\.(h5ad|tsv|csv|bed)$/.test(base)?BioPackI18n.t("分析结果"):BioPackI18n.t("运行证据与记录");if(!groups.has(group))groups.set(group,[]);groups.get(group).push(f);}
+ for(const f of files){const base=f.name.split('/').pop();const group=f.name.includes('validation-inputs/')?BioPackI18n.t("样例请求与输入"):(/\.(sif|tar)$/.test(base)||['run.py','README.md','USAGE.md','native-request.example.json','bundle.json','interface.json'].includes(base))?BioPackI18n.t("镜像与使用文件"):/\.(h5ad|tsv|csv|bed)$/.test(base)?BioPackI18n.t("分析结果"):BioPackI18n.t("运行证据与记录");if(!groups.has(group))groups.set(group,[]);groups.get(group).push(f);}
  const order=[BioPackI18n.t("镜像与使用文件"),BioPackI18n.t("分析结果"),BioPackI18n.t("样例请求与输入"),BioPackI18n.t("运行证据与记录")];
  target.innerHTML=files.length?order.filter(k=>groups.has(k)).map(k=>`<details class="artifact-group" data-title="${esc(k)}" ${[BioPackI18n.t("镜像与使用文件"),BioPackI18n.t("分析结果")].includes(k)?'open':''}><summary>${k}<span>${groups.get(k).length}${BioPackI18n.markup(" 个文件</span></summary>")}${groups.get(k).map(f=>`<div class="artifact"><div><strong>${esc(f.name.split('/').pop())}</strong><small class="artifact-path">${esc(f.name)}</small><small>${size(f.size)}</small></div><button class="secondary" data-download="${esc(f.name)}${BioPackI18n.t("\" aria-label=\"下载 ")}${esc(f.name.split('/').pop())}${BioPackI18n.markup("\">下载 ↓</button></div>")}`).join('')}</details>`).join(''):BioPackI18n.markup("<p class=\"hint\">尚无可交付文件。实际产物生成后会显示在这里。</p>");
  target.querySelectorAll('[data-download]').forEach(b=>b.onclick=async()=>{b.disabled=true;try{const result=await api('/download-ticket?'+new URLSearchParams({owner,file:b.dataset.download}),{method:'POST'});const a=document.createElement('a');a.href=result.url;a.download='';document.body.append(a);a.click();a.remove();}catch(e){notice(e.message);}finally{b.disabled=false;}});
 }
 async function renderJob(key){
  const job=await api('/jobs/'+key);if(key!==activeJob)return;
- const fingerprint=JSON.stringify(job);if(lastRenderedJob===key&&fingerprint===jobFingerprint)return;
+ const fingerprint=JSON.stringify([BioPackI18n.locale,job]);if(lastRenderedJob===key&&fingerprint===jobFingerprint)return;
  jobFingerprint=fingerprint;
  const details=$('#job-detail'),same=lastRenderedJob===key,openTitles=same?[...details.querySelectorAll('details[open]')].map(x=>x.dataset.title):[];
  if(!same)selectedJobPane='result';lastRenderedJob=key;
  const summary=job.summary||{},error=summary.error,caps=job.classification?.capabilities||[],busy=['queued','running','cancelling','preparing'].includes(job.status);
- const title=caps.length?caps.map(c=>c.name||c.capability_id).join(' / '):job.payload.mode==='run'?BioPackI18n.t("运行 ")+(job.payload.tool_title||job.payload.tool_id):job.payload.mode==='workflow'?job.payload.goal:BioPackI18n.t("来源封装任务");
+ const title=job.payload.mode==='environment'?BioPackI18n.t("原方法环境"):caps.length?caps.map(c=>c.name||c.capability_id).join(' / '):job.payload.mode==='run'?BioPackI18n.t("运行 ")+(job.payload.tool_title||job.payload.tool_id):job.payload.mode==='workflow'?job.payload.goal:BioPackI18n.t("来源封装任务");
  details.classList.remove('empty-detail');
  const matched=caps.filter(c=>c.status==='matched').length;
  const reuseItems=Object.values(job.state?.capabilities||{}).filter(c=>c.reuse?.status==='reused_capability');

@@ -121,6 +121,10 @@ class ModelSettings:
             # This field is a launch configuration, never a user-editable preference.
             # Do not carry a previous release's hidden default into newly queued jobs.
             model['max_prompt_chars']=self.default.get('max_prompt_chars')
+            # Saving the public form omits launch-only Codex options. Apply the
+            # current transport to new snapshots without mutating queued jobs.
+            if model.get('provider')=='codex' and 'codex_transport' in self.default:
+                model['codex_transport']=self.default['codex_transport']
             if model.get('provider')=='openai_compatible':
                 endpoint=base_url(model['base_url'])
                 key=self.read_key(item['credential_id'],endpoint) if item.get('credential_id') else os.environ.get(model.get('api_key_env','BIOPACK_MODEL_API_KEY'))

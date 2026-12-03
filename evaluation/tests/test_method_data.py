@@ -30,7 +30,11 @@ def test_method_groups_versions_and_preference_is_separate(library):
     assert client.get('/api/methods').json()[0]['organization']['title']=='My method'
     assert client.put(f'/api/methods/{key}/organization',json={'preferred_tool':'unrelated'}).status_code==422
     assert [sha256(p) for p in paths]==before
-    assert 'run.py --request' in client.get(f'/api/methods/{key}/guide').json()['markdown']
+    guide = client.get(f'/api/methods/{key}/guide').json()['markdown']
+    assert 'run.py --request' in guide
+    assert 'Method' in guide.splitlines()[0]
+    assert 'library-test-method' in guide and '版本 `1`' in guide
+    assert all('sha256:' + c * 64 in guide for c in 'ab')
 
 
 def test_api_documentation_reads_but_never_executes_source(tmp_path):

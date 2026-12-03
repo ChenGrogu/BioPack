@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "biopack-rna-atac"
-version = "0.8.5.dev18"
+version = "0.8.5.dev19"
 description = "Automated packaging of omics methods with standardized interfaces"
 requires-python = ">=3.11"
 dependencies = ["jsonschema==4.23.0", "PyYAML==6.0.2", "numpy==2.2.6", "scipy==1.15.3", "pandas==2.2.3", "scikit-learn==1.6.1", "anndata==0.11.4"]

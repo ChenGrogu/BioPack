@@ -1,2 +1,2 @@
 """BioPack RNA/ATAC execution protocol."""
-__version__ = "0.8.5.dev18"
+__version__ = "0.8.5.dev19"

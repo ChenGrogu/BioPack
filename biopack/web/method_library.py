@@ -90,16 +90,18 @@ def select(store,key):
 
 def guide(method):
     text=manual_markdown({'methods':method['manuals']})
+    heading, _, body = text.partition('\n')
+    text = f"{heading} · {method['default_title']}\n\n来源标识 `{method['identity']}`\n{body}"
     text+='\n## 已封装用法与离线运行\n\n'
     for cap in method['capabilities']:
-        text+=f"### {cap['task_name']}\n\n接口：`{cap['contract_id']}`。镜像：`{cap['image_id']}`。\n\n"
+        text+=f"### {cap['task_name']}\n\n工具 `{cap['tool_id']}` · 版本 `{cap['version']}`\n\n标准接口 `{cap['contract_id']}`\n\n镜像 `{cap['image_id']}`\n\n"
         usage=cap.get('usage',{})
         text+='输入角色、必需文件与语义条件：\n\n```json\n'+__import__('json').dumps(usage.get('input_schema',{}),ensure_ascii=False,indent=2)+'\n```\n\n'
         text+='参数类型与范围：\n\n```json\n'+__import__('json').dumps(usage.get('parameters',{}),ensure_ascii=False,indent=2)+'\n```\n\n'
         text+='核心输出：\n\n```json\n'+__import__('json').dumps(usage.get('outputs',{}),ensure_ascii=False,indent=2)+'\n```\n\n'
         if usage.get('example_request'):
             text+='可参照的请求（请将输入路径、校验值和语义字段改成你自己的真实数据；不要只修改文件名）：\n\n```json\n'+__import__('json').dumps(usage['example_request'],ensure_ascii=False,indent=2)+'\n```\n\n'
-        text+='在网页选择对应功能标签，再点击运行；交付文件包含固定接口、通过的请求、输入小数据、运行器与镜像。\n\n'
+        text+='在网页选择对应功能标签，再点击运行。若没有内置示例，请上传已通过校验的标准请求及其引用的全部数据。交付内容以该版本的文件清单为准。\n\n'
         text+='解压交付目录，在 Linux 中使用原样请求（路径相对请求文件）：\n\n```bash\npython3 run.py --request /data/job.json --output /results/run1 --runtime docker\npython3 run.py --request /data/job.json --output /results/run2 --runtime apptainer\npython3 run.py --request /data/job.json --output /results/run3 --runtime singularity\n```\n\n'
         text+='使用其他原生 API 前，先核对该镜像是否包含所需依赖与资产；不能仅凭函数可导入判断可以运行。依赖满足后按原文档编写 `analysis.py`，这属于原生 API 使用，不自动获得公共接口验收状态：\n\n'
         text+=f"```bash\ndocker run --rm --network none --read-only --tmpfs /tmp -v /absolute/data:/inputs:ro -v /absolute/results:/outputs --entrypoint python {cap['image_id']} /inputs/analysis.py\napptainer exec --containall --bind /absolute/data:/inputs:ro --bind /absolute/results:/outputs image.sif python /inputs/analysis.py\n```\n\n"

@@ -23,8 +23,6 @@ BioPack用于将RNA和ATAC分析软件封装为Docker与SIF容器。系统通过
 
 <p align="center"><em>从来源识别、适配器生成，到容器运行与方法复用。</em> <a href="docs/assets/biopack-framework.svg">SVG版本</a></p>
 
-当前源码为 **0.8.5.dev5（开发预发布）**。旧封装、方法顾问、数据工作区、镜像库、CLI 和 REST/MCP 均保留。见[本版本检查与限制](docs/release-0.8.5.dev5.md)以及单独记录的[科学方法评估](docs/capability-completion-20261130.md)。
-
 ## 安装
 
 BioPack需要 **Python ≥3.11** 和 **支持Linux容器的Docker**，建议使用Python 3.11。直接运行SIF需要Apptainer或SingularityCE。安装依赖和构建镜像时需要网络连接。
@@ -115,7 +113,8 @@ python3 run.py --request /data/request.json --output /results/run-01 --runtime d
 | 方法封装与交付 | [Agent说明](docs/agent.md) |
 | 输入与输出 | [接口定义](docs/core-interfaces.md) · [输出规范](docs/output-semantics.md) |
 | 方法库与数据准备 | [方法工作区](docs/method-workspace.md) |
-| 版本与评估 | [版本记录](docs/release-0.8.4rc13.md) · [交付状态](docs/delivery-status.md) |
+| 工作台操作 | [新版图文教程](docs/workbench-dev19.zh-CN.md) |
+| 版本与评估 | [0.8.5.dev19 发布说明](docs/release-0.8.5.dev19.md) · [交付状态](docs/delivery-status.md) · [方法评估](docs/capability-completion-20261130.md) · [历史版本](docs/release-0.8.4rc13.md) |
 
 验证结果按具体方法版本、用法、输入及运行时记录。部分SIF检查在Docker Linux helper中完成，尚不能代表独立HPC环境的验证。
 

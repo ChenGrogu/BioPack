@@ -26,7 +26,20 @@ async def main():
                 assert context['project']['id']==project
                 wire=await session.call_tool('research_tool_catalog',{})
                 write_json(out/'catalog-wire.json',wire.model_dump(mode='json',by_alias=True))
-                tools=unpack(wire);assert len(tools)==17
+                tools=unpack(wire)
+                expected = {
+                    'paper_read', 'source_search', 'method_search', 'method_select',
+                    'environment_candidates', 'input_inspect', 'input_check',
+                    'source_discover', 'packaging_submit', 'environment_build',
+                    'method_run', 'job_status', 'job_logs', 'job_cancel',
+                    'artifact_list', 'result_export', 'experience_capture',
+                    'experience_candidates', 'agent_plan',
+                }
+                actual = {tool['name'] for tool in tools}
+                assert len(tools) == len(expected) and actual == expected, {
+                    'missing': sorted(expected - actual), 'unexpected': sorted(actual - expected),
+                    'duplicate_count': len(tools) - len(actual),
+                }
                 result=unpack(await session.call_tool('research_tool_call',{'project_id':project,'session_id':session_id,'request_id':uuid.uuid4().hex,'tool':'method_search','arguments':{'query':'edger'}}))
                 assert result['status']=='passed' and result['result']['bundles']
                 assert {j['id'] for j in before}=={j['id'] for j in client.call('GET','/jobs')}

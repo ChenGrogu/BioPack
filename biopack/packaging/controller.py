@@ -40,8 +40,20 @@ def frozen_hash():
     return hashlib.sha256(''.join(sha256(p) for p in paths).encode()).hexdigest()
 
 def agent_hash():
-    paths=sorted(p for p in (ROOT/'biopack').rglob('*.py') if '_resources' not in p.parts)
-    return hashlib.sha256(''.join(p.relative_to(ROOT).as_posix()+sha256(p) for p in paths).encode()).hexdigest()
+    # In a wheel the executing package and the packaged build context are
+    # separate trees. Hash both and exclude nested resources only by relative path.
+    package=Path(__file__).resolve().parents[1]
+    roots=[('biopack',package)]
+    context=(ROOT/'biopack').resolve()
+    if context!=package:
+        roots.append(('context/biopack',context))
+    h=hashlib.sha256()
+    for prefix,root in roots:
+        paths=sorted(p for p in root.rglob('*.py') if '_resources' not in p.relative_to(root).parts)
+        require(paths,'E_FROZEN','No controller source files found in '+prefix)
+        for path in paths:
+            h.update((prefix+'/'+path.relative_to(root).as_posix()+sha256(path)).encode())
+    return h.hexdigest()
 
 
 def effective_target(source_manifest,config,report):
@@ -162,7 +174,7 @@ def test_requests(spec,manifest,manifest_path,fixture_folder=None):
     if spec.get('interface_definition') and fixture_folder:
         from biopack.interfaces.fixtures import create_requests
         return create_requests(spec,fixture_folder)
-    return [ROOT/e['path'] for e in spec.get('examples',[]) if e['expected']=='passed']
+    return [ROOT/e['path'] for e in spec.get('examples',[]) if e.get('expected')=='passed' and e.get('kind')!='executable_content_example']
 
 def package(manifest,output,goal=None,config_file=None,resume=False):
     cfg=yaml.safe_load(Path(config_file).read_text(encoding='utf-8')) if config_file else {}

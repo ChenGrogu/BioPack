@@ -258,3 +258,37 @@ def test_offline_daemon_does_not_trigger_archive_load(tmp_path,monkeypatch):
 
 
 from packaging.requirements import Requirement
+
+
+def test_original_environment_link_requires_matching_local_delivery(tmp_path):
+    from fastapi.testclient import TestClient
+    from biopack.web.app import create_app
+    from biopack.web.store import Store
+    root = tmp_path / 'web'
+    store = Store(root)
+    job = store.create({'mode': 'environment'})
+    key = job['id']
+    receipt = root / 'jobs' / key / 'output' / 'native-attempt-01' / 'environment-receipt.json'
+    receipt.parent.mkdir(parents=True)
+    good = {'status': 'passed', 'image_id': IMAGE}
+    summary = {'native_environments': [good]}
+    store.update(key, 'partial', summary)
+    env.register_inventory({**record(), 'native_environment_receipt': str(receipt)})
+    with TestClient(create_app(root, token='fixture-token', start_worker=False)) as client:
+        def link():
+            rows = client.get('/api/environments', headers={'Authorization': 'Bearer fixture-token'}).json()
+            return rows[0]['delivery_job_id']
+        assert link() is None
+        write_json(receipt, good)
+        assert link() == key
+        write_json(receipt, {**good, 'image_id': 'sha256:' + 'b' * 64})
+        assert link() is None
+        write_json(receipt, good)
+        store.update(key, 'passed', {'native_environments': []})
+        assert link() is None
+        store.update(key, 'passed', summary)
+        external = tmp_path / 'other' / 'jobs' / key / 'output' / 'native-attempt-01' / receipt.name
+        external.parent.mkdir(parents=True)
+        write_json(external, good)
+        env.register_inventory({**record(), 'native_environment_receipt': str(external)})
+        assert link() is None

@@ -24,7 +24,7 @@ from starlette.middleware.trustedhost import TrustedHostMiddleware
 from biopack.common import ROOT, BioPackError, catalog, contract, read_json, sha256, tools_registry, write_json, require
 from biopack.web.queue import JobQueue
 from biopack.web.store import Store
-from biopack.web.workflows import workflows
+from biopack.web.workflows import workflows, bundle_sif_issue
 from biopack.web.model_settings import ModelSettings, SettingsInput
 from biopack.interfaces.registry import default_pack, validate_config, interface_scope, compile_definition
 from biopack.web import library, method_library, data_prep
@@ -38,6 +38,15 @@ DEFAULT_CONNECTION = Path.home() / '.biopack' / 'connection.json'
 SESSION_COOKIE = 'biopack_browser_session'
 SESSION_SECONDS = 7 * 24 * 60 * 60
 ALLOWED_UPLOADS = {'.pdf', '.json', '.h5ad', '.h5mu', '.tsv', '.csv', '.bed', '.gz', '.bam', '.bai', '.tbi', '.fasta', '.fa', '.fai', '.zip'}
+
+
+def _runtime_helper(runtime):
+    """Resolve the server's fallback once per submission and record it in job.json."""
+    if runtime == 'docker' or subprocess.runtime_available(runtime):
+        return None
+    if runtime == 'apptainer':
+        return os.environ.get('BIOPACK_APPTAINER_HELPER', '').strip() or 'biopack/sif-builder:1.5.5'
+    return os.environ.get('BIOPACK_SINGULARITY_HELPER', '').strip() or 'biopack/singularity-helper:4.6.0'
 
 
 class Repository(BaseModel):
@@ -108,6 +117,29 @@ def bundle_files(path):
     for example in library.examples(path,read_json(path)):
         files.extend(example['files'])
     return list(dict.fromkeys(within(root, p) for p in files))
+
+
+def native_delivery_job(store, row):
+    """Only link an exact native receipt owned by this console and image."""
+    receipt = row.get('native_environment_receipt')
+    if not receipt:
+        return None
+    try:
+        path = Path(receipt).resolve()
+        key, output, _, name = path.relative_to(store.root / 'jobs').parts
+        if output != 'output' or name != 'environment-receipt.json' or not re.fullmatch(r'[0-9a-f]{32}', key):
+            return None
+        job = store.get(key)
+        if job['payload'].get('mode') != 'environment' or job['status'] not in ('passed', 'partial'):
+            return None
+        record = read_json(path)
+        if not isinstance(record, dict) or record.get('image_id') != row['image_id'] or record.get('status') != 'passed':
+            return None
+        if any(e.get('image_id') == row['image_id'] and e.get('status') == 'passed'
+               for e in job['summary'].get('native_environments', []) if isinstance(e, dict)):
+            return key
+    except (OSError, ValueError, KeyError, TypeError, RuntimeError):
+        return None
 
 
 def create_app(state_dir=None, token=None, config_file=None, start_worker=True):
@@ -280,7 +312,10 @@ def create_app(state_dir=None, token=None, config_file=None, start_worker=True):
     def environments(software: str = ''):
         from biopack.packaging.environments import list_environments
         require(len(software)<=200,'E_PARAMETER','Software filter too long')
-        return list_environments(software)
+        rows = list_environments(software)
+        for row in rows:
+            row['delivery_job_id'] = native_delivery_job(store, row)
+        return rows
 
     @app.post('/api/environments/match')
     def match_environment(query: EnvironmentQuery):
@@ -370,7 +405,8 @@ def create_app(state_dir=None, token=None, config_file=None, start_worker=True):
 
     @app.get('/api/workflows')
     def list_workflows():
-        return [{k: w[k] for k in ('id', 'name', 'scope', 'validation', 'nodes')} for w in workflows()]
+        return [{**{k: w[k] for k in ('id', 'name', 'scope', 'validation', 'nodes')},
+                 'sif_issue': bundle_sif_issue(w)} for w in workflows()]
 
     @app.post('/api/uploads', status_code=201)
     async def upload(file: UploadFile = File(...)):
@@ -494,9 +530,11 @@ def create_app(state_dir=None, token=None, config_file=None, start_worker=True):
                 choices = [w for w in workflows() if w['id'] == submission.workflow_id]
                 if len(choices) != 1: raise HTTPException(422, 'Select a registered workflow')
                 item = choices[0]
+                if submission.runtime in ('apptainer', 'singularity'):
+                    issue = bundle_sif_issue(item, verify=True)
+                    if issue:
+                        raise HTTPException(422, f"{issue['code']} · {issue['node']} · SIF missing or inconsistent. Restore the verified delivery before retrying.")
                 data.update(manifest=item['manifest'], manifest_sha256=item['manifest_sha256'], workflow_scope=item['scope'])
-                if submission.runtime != 'docker' and not subprocess.runtime_available(submission.runtime):
-                    data['runtime_helper'] = 'biopack/sif-builder:1.5.5' if submission.runtime == 'apptainer' else 'biopack/singularity-helper:4.6.0'
             elif submission.mode == 'run':
                 tool=library.select(store,entry=submission.bundle_id,tool=submission.tool_id)
                 if tool is None:
@@ -517,8 +555,6 @@ def create_app(state_dir=None, token=None, config_file=None, start_worker=True):
                     if not examples:
                         raise HTTPException(422, 'No builtin test for this contract; upload a standard request')
                     data['request'] = str(examples[0]['path'])
-                if submission.runtime != 'docker' and not subprocess.runtime_available(submission.runtime):
-                    data['runtime_helper'] = 'biopack/sif-builder:1.5.5' if submission.runtime == 'apptainer' else 'biopack/singularity-helper:4.6.0'
             else:
                 pdfs = materialize(submission.pdf_ids, folder / 'papers')
                 if any(p.suffix.lower() != '.pdf' for p in pdfs.values()):
@@ -533,6 +569,10 @@ def create_app(state_dir=None, token=None, config_file=None, start_worker=True):
                     job_config['benchmark_cross_source']=bool(data.get('benchmark_cross_source'))
                     job_config['shared_images']='compatible' if data.get('benchmark_cross_source') else 'off'
                 (folder / 'agent.yaml').write_text(yaml.safe_dump(job_config, sort_keys=False), encoding='utf-8')
+            if submission.mode in ('run', 'workflow'):
+                helper = _runtime_helper(submission.runtime)
+                if helper:
+                    data['runtime_helper'] = helper
             write_json(folder / 'job.json', data)
             store.transition(job['id'], 'preparing', 'queued')
         except Exception as exc:

@@ -37,7 +37,7 @@ renderJobs=function(){
 };
 showJob=async function(id){
  const project=state.project,j=await api(projectPath('/jobs/'+id));if(project!==state.project||id!==state.job)return;
- const fingerprint=JSON.stringify([project,id,BioPackI18n.locale,j.status,j.stage,j.summary,j.readiness,j.diagnostics,j.log,j.events]);if(detailFingerprint===fingerprint)return;detailFingerprint=fingerprint;
+ const fingerprint=JSON.stringify([project,id,BioPackI18n.locale,j.status,j.stage,j.summary,j.readiness,j.diagnostics,j.log,j.events,state.savedExperience?.key]);if(detailFingerprint===fingerprint)return;detailFingerprint=fingerprint;
  const opened=new Set([...$('job-detail').querySelectorAll('details[open]')].map(d=>d.querySelector('summary')?.textContent));
  if(state.lastFiles&&state.lastFiles.job!==id){state.lastFiles=null;$('downloads').replaceChildren()}
  const target=$('job-detail');target.replaceChildren(node('h2',statusLabel(j.status)),node('p',id,'job-id'));
@@ -56,8 +56,8 @@ showJob=async function(id){
  }
  const controls=node('div',undefined,'actions wrap');
  if(active.has(j.status)){const cancel=node('button',BioPackI18n.t('取消任务'),'secondary');cancel.onclick=guarded(()=>invoke('job_cancel',{job_id:id}));controls.append(cancel)}
- else{const files=node('button',BioPackI18n.t('查看并导出结果'),'secondary');files.onclick=guarded(async()=>{const r=await invoke('artifact_list',{job_id:id});renderFiles(id,r.result)});const experience=node('button',BioPackI18n.t('保存经验依据'),'quiet');experience.onclick=guarded(()=>invoke('experience_capture',{job_id:id}));controls.append(files,experience)}
- target.append(controls);
+ else{const files=node('button',BioPackI18n.t('查看并导出结果'),'secondary');files.onclick=guarded(async()=>{const r=await invoke('artifact_list',{job_id:id});renderFiles(id,r.result)});const experience=node('button',BioPackI18n.t('保存经验依据'),'quiet');experience.onclick=guarded(()=>saveExperience(project,id));controls.append(files,experience)}
+ target.append(controls);renderSavedExperience(target,project,id);
  for(const [title,value] of [['查看原始证据',j.summary],['最近日志',j.log||j.operational_logs||j.events]]){const details=node('details');details.append(node('summary',BioPackI18n.t(title)),node('pre',typeof value==='string'?value:JSON.stringify(value||{},null,2)));target.append(details)}
  target.querySelectorAll('details').forEach(d=>{d.open=opened.has(d.querySelector('summary')?.textContent)});
 };
