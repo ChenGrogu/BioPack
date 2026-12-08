@@ -25,6 +25,8 @@ The project covers scRNA/snRNA, scATAC, RNA+ATAC multiome, spatial RNA/ATAC, bul
 
 ## Installation
 
+**[Download Windows desktop](https://github.com/ChenGrogu/BioPack/releases/tag/v0.8.5-dev.20):** BioPack Desktop includes Python, Git and the complete local workbench. Extract the complete portable ZIP and run `BioPack.exe`; no separate browser or Python setup is needed. Docker/SIF runtimes and model access are configured separately. [Desktop guide](docs/desktop-standalone.md) · [Docker, SIF and model setup](docs/desktop-runtime-setup.md). This is an unsigned Windows x64 pre-release.
+
 BioPack requires **Python ≥3.11** and **Docker with Linux containers**. Python 3.11 is recommended. Apptainer or SingularityCE is needed for direct SIF execution. Installation and container builds require network access.
 
 Clone the repository:

@@ -1,5 +1,9 @@
 # Architecture and extension boundaries
 
+## Standalone desktop package (0.8.5.dev20)
+
+The Electron application includes a clean-wheel CPython runtime and MinGit. It starts `biopack.desktop_service` on a loopback port and authenticates the renderer with an HttpOnly session. An OS file lock protects service startup; the existing queue lock and idempotent calls protect jobs. Each desktop data directory has separate projects, tokens, environment/bundle registries and method-index cache. Reconnection reads state and does not resubmit work. Closing the window leaves the detached Python service alive; explicit idle shutdown closes request admission before checking active work. The original source, interface, adapter, runtime and validation modules are reused unchanged. An external connection-file mode preserves existing deployments. [Usage](desktop-standalone.md).
+
 ## Persistent project workbench (0.8.5.dev1)
 
 An additive project/session/record/tool-call layer sits above the existing queue and adapters. Immutable record revisions distinguish user requirements, source evidence, model inference and recorded execution facts. A SQLite transaction reserves each idempotent long tool call and its job ID before preparation. Reconnection reads existing state; uncertain interrupted work is never automatically resubmitted. Project scope is checked at tool boundaries, not delegated to the model. This is local single-operator context isolation, not tenant authentication.

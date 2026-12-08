@@ -1,3 +1,7 @@
+**2026-12-08，桌面版 GitHub Release：** Windows x64 便携包新增中英文 Docker/WSL/SIF 配置、模型连接说明和离线帮助；程序沿用 dev20 已验证载荷。源码、wheel、验收附件和 SHA256 分开交付。[下载](https://github.com/ChenGrogu/BioPack/releases/tag/v0.8.5-dev.20) · [配置说明](desktop-runtime-setup.zh-CN.md)。
+
+**2026-12-07，0.8.5.dev20：** 交付 Windows 独立桌面便携包，内置 Python、Git 和完整工作台。项目保存、关闭重连、取消与停止保护已检查；本轮不新增科学分析成功次数。[使用说明](desktop-standalone.md) · [验证范围与失败记录](release-0.8.5.dev20.md)。
+
 **2026-12-03，0.8.5.dev19** 工作台复测通过 1,090 项，另有 2 项跳过。[图文教程](workbench-dev19.zh-CN.md) · [验证范围与限制](release-0.8.5.dev19.md)
 
 **2026-12-02，0.8.5.dev19：** 修复组合导出遗漏复用方法包，保留原包与本次验证的独立状态。1,074项工程检查通过、2项跳过，781文件独立安装审计通过。完整双方法Docker/SingularityCE helper补验及四项原方法比较通过，导出与SIF恢复另列，非自主成功率。[发布说明](release-0.8.5.dev19.md) · [实际结果](gpb-benchmark-closure-20261202.md)。

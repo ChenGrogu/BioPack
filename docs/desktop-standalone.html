@@ -1,0 +1,273 @@
+<!doctype html><html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width"><title>BioPack Desktop — Setup guide</title>
+<style>body{font:17px/1.65 Arial,"Microsoft YaHei",sans-serif;color:#233632;max-width:1000px;margin:32px auto;padding:0 24px}h1{font-size:30px;line-height:1.25}h2{font-size:24px;margin-top:36px}pre{padding:18px;background:#f3f6f5;overflow:auto;border-radius:5px;font-size:15px;line-height:1.5}code{overflow-wrap:anywhere}table{border-collapse:collapse;width:100%;font-size:15px}td,th{border:1px solid #d5dfdc;padding:10px;text-align:left;vertical-align:top}a{color:#126c58}nav{display:flex;gap:10px;justify-content:space-between;align-items:center;border-bottom:1px solid #dde5e2;padding-bottom:18px}button{font:inherit;padding:7px 16px;background:white;color:#126c58;border:1px solid #126c58;border-radius:4px;cursor:pointer}button[aria-pressed=true]{background:#126c58;color:white}[hidden]{display:none}</style>
+<nav><strong>BioPack Desktop</strong><div><button id="btn-en" aria-pressed="true" onclick="language('en')">English</button> <button id="btn-zh" aria-pressed="false" onclick="language('zh')">中文</button></div></nav>
+<p id="intro-en">Extract the full portable ZIP and open <strong>BioPack.exe</strong>. The workbench runs in its own window. Closing the window keeps submitted jobs running. Use <strong>BioPack → Stop local service and exit</strong> to stop an idle service.</p>
+<p id="intro-zh" hidden>完整解压 ZIP，双击 <strong>BioPack.exe</strong>。工作台在独立窗口中使用，关闭窗口后已提交的任务继续运行。停止空闲后台请使用 <strong>BioPack → Stop local service and exit</strong>。</p>
+<section id="en"><h1>BioPack Desktop: Docker, SIF and model setup</h1>
+<p><a href="https://github.com/ChenGrogu/BioPack/blob/v0.8.5-dev.20/docs/desktop-runtime-setup.zh-CN.md">中文配置说明</a> · <a href="https://github.com/ChenGrogu/BioPack/blob/v0.8.5-dev.20/docs/desktop-standalone.md">Desktop guide</a></p>
+<p>This guide applies to the Windows x64 portable release <strong>0.8.5.dev20</strong>. The ZIP includes the workbench, Python, Git and its controller dependencies. Install Docker separately. Scientific images, reference data, SIF helpers and model accounts are not included. The examples below use PowerShell unless marked Linux.</p>
+<h2>1. Install and start Docker Desktop</h2>
+<p>Install <a href="https://docs.docker.com/desktop/setup/install/windows-install/">Docker Desktop for Windows</a> using its supported Windows and WSL requirements. Start Docker Desktop, select <strong>Linux containers</strong>, and wait for the engine to be ready. The <a href="https://docs.docker.com/desktop/features/wsl/">WSL 2 backend</a> is the recommended starting point for this desktop package. You do not need a separate Ubuntu distribution when using Docker from Windows.</p>
+<p>Open a new PowerShell window:</p>
+<pre><code class="language-powershell">docker version
+docker info --format '{{.OSType}}'
+docker context show
+</code></pre>
+<p><code>docker version</code> must show both Client and Server; <code>OSType</code> must be <code>linux</code>. A client version alone does not establish engine availability. Do not expose an unauthenticated Docker TCP socket. If several Docker contexts exist, select the intended local engine before starting BioPack; images in a different engine are not automatically shared.</p>
+<p>If Docker was installed after BioPack started, wait for active jobs to finish, select <strong>BioPack → Stop local service and exit</strong>, and reopen BioPack. Closing only the window keeps the old service and its original environment alive.</p>
+<h2>2. Select storage and connect BioPack to Docker</h2>
+<p>Extract the complete portable ZIP. From its extracted directory:</p>
+<pre><code class="language-powershell">.\BioPack.exe --data-dir &quot;D:\BioPack-Desktop-Data&quot;
+</code></pre>
+<p>Use that same argument in a shortcut for subsequent launches. Without it, the workspace is <code>%LOCALAPPDATA%\BioPack</code>. <strong>BioPack → Open data folder</strong> opens the active local workspace. Its <code>runtime.json</code> selects the runtime transport. For Docker Desktop accessed from Windows, use:</p>
+<pre><code class="language-json">{&quot;wsl_distribution&quot;: &quot;&quot;}
+</code></pre>
+<p>An absent file has the same default. The empty string means the Windows Docker CLI; Docker Desktop itself may still use WSL 2 internally. Do not set this value to <code>docker-desktop</code>. Edit an existing file only after checking its intended backend and stopping an idle service.</p>
+<p>The following creates the file only if it does not already exist, and configures the CLI in this PowerShell session to use the same workspace:</p>
+<pre><code class="language-powershell">$dataDir = 'D:\BioPack-Desktop-Data'
+New-Item -ItemType Directory -Force -Path $dataDir | Out-Null
+$runtimeFile = Join-Path $dataDir 'runtime.json'
+if (-not (Test-Path -LiteralPath $runtimeFile)) {
+    [IO.File]::WriteAllText($runtimeFile, '{&quot;wsl_distribution&quot;:&quot;&quot;}', [Text.UTF8Encoding]::new($false))
+}
+$env:BIOPACK_RUNTIME_CONFIG = $runtimeFile
+Remove-Item Env:BIOPACK_WSL_DISTRO -ErrorAction SilentlyContinue
+$env:BIOPACK_ENVIRONMENT_REGISTRY = Join-Path $dataDir 'environments.sqlite3'
+$env:BIOPACK_BUNDLE_REGISTRY = Join-Path $dataDir 'bundles.json'
+$env:BIOPACK_KNOWLEDGE_DIR = Join-Path $dataDir 'knowledge'
+.\BioPack-CLI.cmd doctor --output (Join-Path $dataDir 'doctor.json')
+</code></pre>
+<p>Inspect <code>runtimes.docker.status</code> and <code>backend</code>. The overall doctor result can be <code>partial</code> when native Apptainer/Singularity is absent, even if Docker works. Doctor does not probe SIF helper images or validate an analysis. The CLI otherwise uses its own default settings under <code>~/.biopack</code>; it does not automatically inherit the GUI workspace. An explicitly connected older service keeps its own configuration.</p>
+<p>BioPack's data directory and <strong>Docker's image disk</strong> are separate storage locations. Configure the latter in Docker Desktop using the controls for your installed backend; see <a href="https://docs.docker.com/desktop/settings-and-maintenance/settings/">Docker storage and resource settings</a>. Changing <code>--data-dir</code> does not relocate Docker images. Do not manually move a mounted Docker/WSL virtual disk. Place large inputs, exported image archives and reference assets on a stable drive with sufficient space. CPU and RAM required by an analysis depend on its method and data; container requests remain subject to the Docker/WSL VM limits.</p>
+<h2>3. Prepare the base image</h2>
+<p>From the portable directory, in the same configured PowerShell session:</p>
+<pre><code class="language-powershell">.\BioPack-CLI.cmd build --output 'D:\BioPack-Desktop-Data\setup\core-build-01'
+docker image inspect biopack/core:0.1.0 --format '{{.Id}}'
+</code></pre>
+<p>This builds the bundled base recipe, with online dependency downloads, and writes <code>build.log</code> and <code>images.json</code>. It can take substantially longer than opening the workbench. Use a new output directory for each attempt. Check <code>oci.status</code> in <code>images.json</code>; SIF conversion may separately be <code>blocked</code> if no converter is installed. The base is a packaging prerequisite, not a validation of a selected paper or method.</p>
+<p>The desktop's default base tag is <strong><code>biopack/core:0.1.0</code></strong>. The <code>0.1.0</code> tag names the base recipe; it is not the desktop version. Use the matching tag in an explicit Agent configuration, or choose another compatible, inspected image. The desktop example <code>resources/desktop-agent.api.example.yaml</code> matches this tag. Do not assume a tag shown in an older configuration exists in your selected Docker engine. BioPack records the actual image ID during packaging.</p>
+<h2>4. Configure the model and submit work</h2>
+<p>Open <strong>Tools → Model API</strong>. For an OpenAI-compatible provider, enter the provider's Base URL, exact model ID and your own key, save, and test the connection. A local compatible endpoint can be used if it implements the required API. For the separate <strong>Codex CLI</strong> option, install and sign in to that CLI first; it is not bundled. Model credentials and <code>connection.json</code> remain private to the controller. Never place them in an exported method or Docker build context.</p>
+<p>Create a project, import the PDF/repository and its version, describe the desired workflow and inputs, and review the proposed steps. The user starts packaging and analysis. Source downloads and model calls normally require network access; container execution and its outputs have their own validation records.</p>
+<h2>5. Optional SIF support</h2>
+<p>Docker-only use does not require either helper. Windows does not run native Linux SIF programs directly. Choose a Docker helper locally, or transfer the exported SIF and complete method bundle to a Linux machine with Apptainer/SingularityCE.</p>
+<p>For the helpers, the portable package contains <code>resources/runtime-helpers/</code>. Obtain these <strong>Linux amd64</strong> installers from their official release pages and place them at the paths shown:</p>
+<table>
+<thead>
+<tr>
+<th>Installer destination</th>
+<th>Version</th>
+<th>Required SHA256</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>resources/runtime-helpers/sif-builder/apptainer.deb</code></td>
+<td><a href="https://github.com/apptainer/apptainer/releases/tag/v1.5.5">Apptainer 1.5.5</a></td>
+<td><code>82a6e5ead21d3e19de522a9e0bbeb59958323e316dc9d019a128b0cc8e99d863</code></td>
+</tr>
+<tr>
+<td><code>resources/runtime-helpers/singularity-helper/singularity.deb</code></td>
+<td><a href="https://github.com/sylabs/singularity/releases/tag/v4.6.0">SingularityCE 4.6.0</a></td>
+<td><code>94971e1f2979d77927cc9a098362ee38aad8dc338cb6da51413d545b1bed15aa</code></td>
+</tr>
+</tbody>
+</table>
+<p>Check downloads using <code>Get-FileHash -Algorithm SHA256 &lt;file&gt;</code>. Do not bypass a mismatch. Build in this order:</p>
+<pre><code class="language-powershell">docker build -t biopack/sif-builder:1.5.5 resources/runtime-helpers/sif-builder
+docker build -t biopack/singularity-helper:4.6.0 resources/runtime-helpers/singularity-helper
+docker run --rm biopack/sif-builder:1.5.5 --version
+docker run --rm biopack/singularity-helper:4.6.0 --version
+</code></pre>
+<p>The SingularityCE helper depends on the first image. The default SIF converter is <code>biopack/sif-builder:1.5.5</code>; the workbench uses <code>biopack/singularity-helper:4.6.0</code> for SingularityCE helper execution. Conversion, helper execution and native HPC execution are distinct checks. A version command only checks installation. The supplied SingularityCE helper uses extracted vendor binaries and the non-FUSE execution path, as documented in its Dockerfile.</p>
+<p>With a successfully exported bundle, use its generated launcher and instructions. A controller command for helper execution is:</p>
+<pre><code class="language-powershell">.\BioPack-CLI.cmd run --bundle 'D:\BioPack-methods\METHOD\bundle.json' --request 'D:\BioPack-inputs\job.json' --runtime singularity --runtime-helper biopack/singularity-helper:4.6.0 --output 'D:\BioPack-results\METHOD-attempt-01'
+</code></pre>
+<p>Replace the example paths with the actual bundle and validated request. For a Linux/HPC host, use its installed runtime and the exported <code>run.py</code> / <code>run-slurm.sh</code> instructions. Slurm account, partition, resources and paths are site-specific; the template is not evidence of HPC validation.</p>
+<h2>6. Advanced: an existing WSL Docker installation</h2>
+<p>Use this only if you already maintain Docker or SIF runtimes in a named WSL distribution. Inspect <code>wsl --list --verbose</code>, and use the exact intended name in the desktop workspace's <code>runtime.json</code>, for example:</p>
+<pre><code class="language-json">{&quot;wsl_distribution&quot;:&quot;Ubuntu-24.04&quot;}
+</code></pre>
+<p>The current transport invokes that distribution as the Linux user <strong><code>biopack</code></strong>. That user must already exist and be able to run the selected runtime without an interactive sudo prompt. Follow the runtime's official installation and permission guidance; do not point BioPack at an arbitrary or damaged distribution. Selecting this transport can start the specified distribution during a service or runtime operation. BioPack does not create a distribution or install its engine for you.</p>
+<p>Windows drive paths are mapped to <code>/mnt/&lt;drive&gt;/...</code>; UNC shares are not supported by this transport. The named distribution must see those mounts. Stop an idle BioPack service and reopen after changing the backend. No WSL transport setting is required for ordinary Windows Docker Desktop use.</p>
+<h2>7. Offline use and troubleshooting</h2>
+<p>A completed method delivery must include its image archive/SIF, launcher, request and interface instructions, and all required reference/model assets. On the target Docker engine, load the exported archive with <code>docker load --input &lt;archive.tar&gt;</code>, then follow that bundle's launcher. A saved image tag alone is not an offline delivery. The desktop ZIP does not contain the scientific images from the developer's machine.</p>
+<table>
+<thead>
+<tr>
+<th>Symptom</th>
+<th>Check</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>docker</code> not found</td>
+<td>Install Docker Desktop and open a new terminal; restart the idle BioPack service to refresh PATH.</td>
+</tr>
+<tr>
+<td>Cannot connect to daemon</td>
+<td>Start the intended engine, check <code>docker context show</code> and <code>docker version</code>; do not submit builds until Server responds.</td>
+</tr>
+<tr>
+<td>Base image / helper missing</td>
+<td>Build the matching tag in the same engine; inspect <code>oci.status</code>, build logs and image ID.</td>
+</tr>
+<tr>
+<td>Doctor says <code>partial</code></td>
+<td>Read individual checks. Missing native SIF tools does not negate a passing Docker check.</td>
+</tr>
+<tr>
+<td>WSL user/distribution error</td>
+<td>Check <code>runtime.json</code>; native Docker Desktop normally needs an empty <code>wsl_distribution</code>.</td>
+</tr>
+<tr>
+<td>Disk fills despite <code>--data-dir</code></td>
+<td>Check Docker's image disk, workspace, temporary space and export destination separately.</td>
+</tr>
+<tr>
+<td>API works in a terminal but not the app</td>
+<td>Save the provider/model in Model API; environment variables added later require an idle service restart.</td>
+</tr>
+<tr>
+<td>An offline method tries to download</td>
+<td>Its asset preparation is incomplete. Supply the pinned missing asset and create a new validation attempt.</td>
+</tr>
+</tbody>
+</table>
+<p>This release has actual Windows desktop/service checks and a Docker input/output transport check. Fresh scientific analyses, SIF revalidation, a clean Windows VM, Linux/macOS desktop builds and signed installers were not run for this desktop release. See the release acceptance file for the separate statuses.</p>
+</section>
+<section id="zh" hidden><h1>BioPack 桌面版：Docker、SIF 和模型配置</h1>
+<p><a href="https://github.com/ChenGrogu/BioPack/blob/v0.8.5-dev.20/docs/desktop-runtime-setup.md">English</a> · <a href="https://github.com/ChenGrogu/BioPack/blob/v0.8.5-dev.20/docs/desktop-standalone.md">桌面使用说明</a></p>
+<p>适用于 <strong>0.8.5.dev20 Windows x64 便携版</strong>。程序已包含 Python、Git 和工作台依赖；Docker、分析镜像、参考数据、SIF helper 和模型账号需要单独准备。以下命令在 PowerShell 执行。</p>
+<h2>1. 安装并启动 Docker</h2>
+<p>按 <a href="https://docs.docker.com/desktop/setup/install/windows-install/">Docker 官方 Windows 安装说明</a>检查系统与 WSL 要求，安装并打开 Docker Desktop。使用 <strong>Linux containers</strong>，等待引擎启动。建议使用其 <a href="https://docs.docker.com/desktop/features/wsl/">WSL 2 后端</a>；从 Windows 调用 Docker 时，不必另外安装 Ubuntu。</p>
+<p>打开新的 PowerShell：</p>
+<pre><code class="language-powershell">docker version
+docker info --format '{{.OSType}}'
+docker context show
+</code></pre>
+<p>第一条必须同时显示 Client 和 Server，第二条应为 <code>linux</code>。只有客户端版本不代表引擎可用。存在多个 Docker context 时，先确认使用哪个本地引擎；不同引擎的镜像不共享。不要开放无认证的 Docker TCP 端口。</p>
+<p>如果安装 Docker 时 BioPack 已经启动，等待任务结束，使用 <strong>BioPack → Stop local service and exit / 停止本地服务并退出</strong>，再重新打开。仅关闭窗口会保留后台，不能更新后台继承的 PATH。</p>
+<h2>2. 数据目录与 Docker 连接</h2>
+<p>完整解压便携 ZIP，在解压目录执行：</p>
+<pre><code class="language-powershell">.\BioPack.exe --data-dir &quot;D:\BioPack-Desktop-Data&quot;
+</code></pre>
+<p>以后保持这个参数，或建立相同命令的快捷方式。不指定时使用 <code>%LOCALAPPDATA%\BioPack</code>。菜单 <strong>BioPack → Open data folder / 打开数据目录</strong> 可找到当前本地工作台。其 <code>runtime.json</code> 控制运行时连接；Windows Docker Desktop 使用：</p>
+<pre><code class="language-json">{&quot;wsl_distribution&quot;: &quot;&quot;}
+</code></pre>
+<p>没有这个文件时默认也是空值。它表示调用 Windows 上的 Docker CLI，Docker Desktop 内部仍可采用 WSL 2。<strong>不要填写 <code>docker-desktop</code></strong>。已有配置先确认用途，停止空闲后台后再修改。</p>
+<p>下面仅在文件不存在时创建默认配置，并让当前 PowerShell 内的 CLI 使用同一个工作台：</p>
+<pre><code class="language-powershell">$dataDir = 'D:\BioPack-Desktop-Data'
+New-Item -ItemType Directory -Force -Path $dataDir | Out-Null
+$runtimeFile = Join-Path $dataDir 'runtime.json'
+if (-not (Test-Path -LiteralPath $runtimeFile)) {
+    [IO.File]::WriteAllText($runtimeFile, '{&quot;wsl_distribution&quot;:&quot;&quot;}', [Text.UTF8Encoding]::new($false))
+}
+$env:BIOPACK_RUNTIME_CONFIG = $runtimeFile
+Remove-Item Env:BIOPACK_WSL_DISTRO -ErrorAction SilentlyContinue
+$env:BIOPACK_ENVIRONMENT_REGISTRY = Join-Path $dataDir 'environments.sqlite3'
+$env:BIOPACK_BUNDLE_REGISTRY = Join-Path $dataDir 'bundles.json'
+$env:BIOPACK_KNOWLEDGE_DIR = Join-Path $dataDir 'knowledge'
+.\BioPack-CLI.cmd doctor --output (Join-Path $dataDir 'doctor.json')
+</code></pre>
+<p>检查输出里的 <code>backend</code> 和 <code>runtimes.docker.status</code>。没有原生 Apptainer/Singularity 时，整体状态可以是 <code>partial</code>，同时 Docker 项为 <code>passed</code>。doctor 不检查 helper 镜像，也不代表分析已通过。CLI 不自动继承桌面目录；未设置以上环境变量时会使用 <code>~/.biopack</code> 等自身默认路径。连接旧服务时，使用的是旧服务自己的配置。</p>
+<p><strong>BioPack 数据目录与 Docker 镜像存储目录是两处配置。</strong> <code>--data-dir</code> 不会搬移 Docker 镜像。镜像磁盘的位置和资源限制应按所用后端在 Docker Desktop 中设置，参见 <a href="https://docs.docker.com/desktop/settings-and-maintenance/settings/">Docker 官方设置说明</a>。不要直接搬移正在挂载的 Docker/WSL 虚拟磁盘。输入、镜像导出和参考资产放在空间充足、连接稳定的磁盘；CPU、内存按实际方法和数据规模配置，容器请求仍受 Docker/WSL 虚拟机上限约束。</p>
+<h2>3. 首次准备基础镜像</h2>
+<p>在便携包目录、上述同一个 PowerShell 会话内执行：</p>
+<pre><code class="language-powershell">.\BioPack-CLI.cmd build --output 'D:\BioPack-Desktop-Data\setup\core-build-01'
+docker image inspect biopack/core:0.1.0 --format '{{.Id}}'
+</code></pre>
+<p>该步骤按内置配方联网构建基础环境，输出 <code>build.log</code> 和 <code>images.json</code>，耗时会明显超过打开工作台。每次尝试使用新输出目录。检查 <code>images.json</code> 的 <code>oci.status</code>；没有 SIF 转换器时，<code>sif</code> 可以单独记录为 <code>blocked</code>。基础环境构建不等于某篇论文或方法已验证。</p>
+<p>工作台默认使用 <strong><code>biopack/core:0.1.0</code></strong>，其中 <code>0.1.0</code> 是基础配方标签，不是桌面程序版本。显式 Agent 配置中的 <code>base_image</code> 应与实际构建的标签一致；桌面附带的 <code>resources/desktop-agent.api.example.yaml</code> 已使用这个标签。不要直接沿用旧示例中的其他标签而假定镜像已经存在。执行时记录的是实际 image ID。</p>
+<h2>4. 连接模型与开始封装</h2>
+<p>进入 <strong>Tools → Model API</strong>。选择兼容 API 模式，填写服务商的 Base URL、准确模型 ID 和自己的密钥，保存并测试连接。也可以使用支持对应 API 的本地模型服务。选择 <strong>Codex CLI</strong> 模式时，需要另行安装并登录 Codex CLI；桌面包未内置它。</p>
+<p>密钥和 <code>connection.json</code> 只保存在控制端，不要放进源码目录、Docker 构建上下文或导出方法包。新建项目后导入 PDF、仓库及版本、数据，说明所需功能，确认模型建议后由用户启动任务。来源下载、模型调用和首次构建通常需要网络；分析执行与结果检查另有记录。</p>
+<h2>5. 需要 SIF 时再配置 helper</h2>
+<p>仅使用 Docker 可以跳过本节。Windows 不直接运行 Linux SIF；可以在本机使用 Docker helper，或把完整方法包转移到安装了 Apptainer/SingularityCE 的 Linux/HPC。</p>
+<p>便携包的 <code>resources/runtime-helpers/</code> 包含构建配方。下载官方 <strong>Linux amd64</strong> 安装包，分别放到指定路径：</p>
+<table>
+<thead>
+<tr>
+<th>目标文件</th>
+<th>官方版本</th>
+<th>必须匹配的 SHA256</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>resources/runtime-helpers/sif-builder/apptainer.deb</code></td>
+<td><a href="https://github.com/apptainer/apptainer/releases/tag/v1.5.5">Apptainer 1.5.5</a></td>
+<td><code>82a6e5ead21d3e19de522a9e0bbeb59958323e316dc9d019a128b0cc8e99d863</code></td>
+</tr>
+<tr>
+<td><code>resources/runtime-helpers/singularity-helper/singularity.deb</code></td>
+<td><a href="https://github.com/sylabs/singularity/releases/tag/v4.6.0">SingularityCE 4.6.0</a></td>
+<td><code>94971e1f2979d77927cc9a098362ee38aad8dc338cb6da51413d545b1bed15aa</code></td>
+</tr>
+</tbody>
+</table>
+<p>用 <code>Get-FileHash -Algorithm SHA256 &lt;文件&gt;</code> 检查下载内容，不要绕过不匹配。按顺序构建：</p>
+<pre><code class="language-powershell">docker build -t biopack/sif-builder:1.5.5 resources/runtime-helpers/sif-builder
+docker build -t biopack/singularity-helper:4.6.0 resources/runtime-helpers/singularity-helper
+docker run --rm biopack/sif-builder:1.5.5 --version
+docker run --rm biopack/singularity-helper:4.6.0 --version
+</code></pre>
+<p>第二个镜像依赖第一个。默认转换器为 <code>biopack/sif-builder:1.5.5</code>，工作台的 SingularityCE helper 使用 <code>biopack/singularity-helper:4.6.0</code>。转换成功、helper 实际分析、Linux/HPC 原生分析是不同验收项，<code>--version</code> 只检查安装。SingularityCE helper 的配方使用官方二进制解包及非 FUSE 路径，详细限制写在 Dockerfile 中。</p>
+<p>已有合格导出包后，应优先使用包内生成的启动器和说明。以下是控制端 helper 调用格式，需替换为实际方法包和已验证的请求：</p>
+<pre><code class="language-powershell">.\BioPack-CLI.cmd run --bundle 'D:\BioPack-methods\METHOD\bundle.json' --request 'D:\BioPack-inputs\job.json' --runtime singularity --runtime-helper biopack/singularity-helper:4.6.0 --output 'D:\BioPack-results\METHOD-attempt-01'
+</code></pre>
+<p>Linux/HPC 使用当地安装的运行时，按照导出包的 <code>run.py</code>、<code>run-slurm.sh</code> 说明启动。Slurm 的账号、分区、资源和路径需要按集群调整；提供模板不代表完成过 HPC 验证。</p>
+<h2>6. 可选：使用自己已有的 WSL 运行环境</h2>
+<p>只有已经维护 WSL 内 Docker/SIF 环境时才需要此方式。先用 <code>wsl --list --verbose</code> 确认发行版名称，再在数据目录 <code>runtime.json</code> 中填写，例如：</p>
+<pre><code class="language-json">{&quot;wsl_distribution&quot;:&quot;Ubuntu-24.04&quot;}
+</code></pre>
+<p>当前传输实现固定以 Linux 用户 <strong><code>biopack</code></strong> 调用该发行版。此用户必须已经存在，并能无交互 sudo 执行相应容器命令。按运行时官方安装和权限说明准备，不要填入无关或损坏的发行版。使用该配置时，启动服务或执行容器命令可能启动所指定的 WSL；BioPack 不替用户创建发行版或安装引擎。</p>
+<p>本机盘符转换为 <code>/mnt/&lt;盘符&gt;/...</code>，对应挂载必须可访问；此模式不支持 UNC 共享路径。切换后端后停止空闲后台并重新打开。普通 Windows Docker Desktop 不需要配置这个发行版名称。</p>
+<h2>7. 离线使用与常见问题</h2>
+<p>离线交付需包含镜像归档/SIF、启动器、请求与接口说明，以及全部模型和参考资产。Docker 目标机器先执行 <code>docker load --input &lt;导出的归档.tar&gt;</code>，再按方法包说明运行。只有镜像名称不构成离线交付；BioPack 桌面 ZIP 不附带开发机器上的科学镜像。</p>
+<table>
+<thead>
+<tr>
+<th>问题</th>
+<th>处理</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>找不到 docker</td>
+<td>安装 Docker Desktop，打开新终端；停止空闲的 BioPack 后台再重启。</td>
+</tr>
+<tr>
+<td>无法连接 daemon</td>
+<td>打开目标引擎，检查 <code>docker context show</code> 和 Client/Server。</td>
+</tr>
+<tr>
+<td>找不到 base/helper 镜像</td>
+<td>在相同引擎构建对应标签，检查构建日志和实际 image ID。</td>
+</tr>
+<tr>
+<td>doctor 整体为 partial</td>
+<td>查看各项状态；缺少原生 SIF 不会使通过的 Docker 检查失效。</td>
+</tr>
+<tr>
+<td>WSL 发行版或用户错误</td>
+<td>检查 runtime.json；普通 Docker Desktop 使用空 wsl_distribution。</td>
+</tr>
+<tr>
+<td>已设 D 盘但 C 盘仍增长</td>
+<td>分别检查 Docker 镜像磁盘、临时目录、工作台和导出目录。</td>
+</tr>
+<tr>
+<td>终端模型可用但界面不可用</td>
+<td>在 Model API 保存配置；后台启动后新增环境变量需空闲重启。</td>
+</tr>
+<tr>
+<td>离线分析仍要下载</td>
+<td>缺少预备资产，补齐固定版本资产后建立新的验证尝试。</td>
+</tr>
+</tbody>
+</table>
+<p>本版完成的是 Windows 桌面、服务持久化及 Docker 输入输出传输检查。新的科学分析、SIF 重验、干净 Windows 虚拟机、Linux/macOS 桌面包和签名安装器未在本轮验证。各项状态见 Release 验收文件。</p>
+</section>
+<script>function language(lang){for(const key of ['en','zh']){document.getElementById(key).hidden=key!==lang;document.getElementById('intro-'+key).hidden=key!==lang;document.getElementById('btn-'+key).setAttribute('aria-pressed',String(key===lang))}document.documentElement.lang=lang==='zh'?'zh-CN':'en'}</script></html>

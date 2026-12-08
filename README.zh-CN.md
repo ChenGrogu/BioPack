@@ -25,6 +25,8 @@ BioPack用于将RNA和ATAC分析软件封装为Docker与SIF容器。系统通过
 
 ## 安装
 
+**[下载 Windows 桌面版](https://github.com/ChenGrogu/BioPack/releases/tag/v0.8.5-dev.20)**：完整解压 ZIP 后双击 `BioPack.exe`，无需打开浏览器或另装 Python、Node.js；完整工作台和 Git 已内置。Docker/SIF 与模型连接单独配置。[桌面使用说明](docs/desktop-standalone.md) · [Docker、SIF 与模型配置](docs/desktop-runtime-setup.zh-CN.md)。当前为 Windows x64 未签名便携预发布版。
+
 BioPack需要 **Python ≥3.11** 和 **支持Linux容器的Docker**，建议使用Python 3.11。直接运行SIF需要Apptainer或SingularityCE。安装依赖和构建镜像时需要网络连接。
 
 克隆仓库：

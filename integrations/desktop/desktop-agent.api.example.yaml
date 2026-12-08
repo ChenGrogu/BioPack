@@ -1,0 +1,18 @@
+# Desktop CLI example. Credentials are supplied only to the controller.
+model:
+  provider: openai_compatible
+  base_url: https://your-provider.example/v1
+  model: your-model-id
+  api_key_env: BIOPACK_MODEL_API_KEY
+  response_mode: json_object
+  max_calls: null
+  timeout_seconds: 420
+  max_prompt_chars: null
+  max_output_tokens: 8192
+  token_limit_field: max_tokens
+max_repairs: 2
+build_timeout_seconds: 900
+# Matches `BioPack-CLI.cmd build`; inspect the actual image before packaging.
+base_image: biopack/core:0.1.0
+export: true
+sif_builder_image: biopack/sif-builder:1.5.5
