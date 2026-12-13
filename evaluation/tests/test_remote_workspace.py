@@ -137,7 +137,7 @@ def test_setup_reuse_requires_same_wheel(tmp_path, monkeypatch, wheel):
 def test_wire_format_and_program_reject_tampered_wheel_before_setup(tmp_path, wheel):
     payload = remote._payload(str(tmp_path / 'new'), wheel) + b'tampered'
     # Execute the actual isolated Python bootstrap framing locally, without SSH.
-    command = remote._BOOT.split("-c '")[1].split("'")[0]
+    command = remote.runtime.RUN_SETUP
     result = process.run([sys.executable, '-I', '-u', '-c', command], input=payload,
                          capture_output=True, timeout=15)
     with pytest.raises(BioPackError) as error:

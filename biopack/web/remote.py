@@ -1,6 +1,7 @@
 """Provision a workspace through OpenSSH and keep only its tunnel local."""
 from dataclasses import dataclass, field
 import hashlib
+import http.client
 import json
 import os
 from pathlib import Path, PurePosixPath
@@ -10,15 +11,14 @@ import threading
 
 from biopack import __version__, process
 from biopack.common import BioPackError, require
+from biopack.web import _remote_python as runtime
 from biopack.web._ssh_askpass import askpass
 
 
 # The remote shell receives only a fixed command. The installer, settings and
 # wheel travel in separate frames on stdin, never in shell syntax or argv.
-_BOOT = """for p in python3.11 python3.12 python3.13 python3; do
-if command -v "$p" >/dev/null; then
-exec "$p" -I -u -c 'import sys; exec(compile(sys.stdin.buffer.read(int(sys.stdin.buffer.readline())), "biopack-setup", "exec"))'
-fi; done; exit 127"""
+_BOOT = runtime.BOOT
+_BOOT_PORTABLE = runtime.BOOT_PORTABLE
 _READY = "printf 'BIOPACK_READY\\n'; exec cat >/dev/null"
 _SSH = [
     'ssh', '-T', '-o', 'BatchMode=yes', '-o', 'StrictHostKeyChecking=yes',
@@ -28,7 +28,13 @@ _SSH = [
     '-o', 'ControlPath=none', '-o', 'ExitOnForwardFailure=yes', '-o', 'GatewayPorts=no',
 ]
 _ERRORS = {
-    'python': '远程需要 Linux 和 Python 3.11 或更高版本。',
+    'platform': '远程工作区需要 Linux 服务器。',
+    'python': '远程解释器无法运行安装程序，请检查 Linux、Python 3.11+ 和 venv。',
+    'python_unsupported': '未找到可用的 Python。自动补装支持 x86_64 Linux（glibc）。其他架构请准备 Python 3.11+ 和 venv。',
+    'python_storage': '无法写入远程用户的 ~/.biopack-python，请检查可用空间、所有者和目录权限（0700，非软链接）。',
+    'python_tools': '自动准备 Python 需要服务器提供 tar、gzip 和 GNU coreutils。也可自行准备 Python 3.11+ 和 venv。',
+    'python_runtime': '独立 Python 无法启动，请检查服务器的 glibc 兼容性和家目录执行权限，或准备 Python 3.11+ 和 venv。',
+    'python_integrity': '独立 Python 校验失败，已停止安装。请重新解压完整启动包后重试。',
     'git': '远程未找到 Git，请在服务器安装 Git。',
     'docker': '远程 Docker Linux 引擎不可用，请检查服务器的 Docker 服务及当前用户权限。',
     'directory': '请使用新的绝对路径或原 BioPack 远程目录。已有目录应仅当前用户可访问（0700），不可含软链接。',
@@ -61,14 +67,26 @@ def _payload(root, wheel):
     return str(len(code)).encode() + b'\n' + code + options + b'\n' + data
 
 
-def _parse(reply):
+def portable_archive(wheel: Path) -> bytes:
+    try:
+        return runtime.read_archive(wheel.parent)
+    except ValueError:
+        raise BioPackError('E_REMOTE_PYTHON_INTEGRITY', _ERRORS['python_integrity']) from None
+    except (OSError, http.client.HTTPException):
+        raise BioPackError('E_REMOTE_PYTHON_DOWNLOAD',
+                           '本机无法读取或下载 Linux Python。请使用完整启动包，或将官方 Python 归档放在 wheel 旁。') from None
+
+
+def _parse(reply, *, allow_bootstrap=False):
     if reply.returncode == 127:
-        raise BioPackError('E_REMOTE_PYTHON', _ERRORS['python'])
+        raise BioPackError('E_REMOTE_SHELL', '服务器无法启动初始化命令，请检查 SSH 远程命令权限和 sh。')
     require(reply.returncode == 0, 'E_REMOTE_SSH',
             'SSH 连接失败。请检查主机、端口、登录方式以及 known_hosts 中的主机指纹。')
     try:
         # Ignore MOTD output. Never echo untrusted output or connection secrets.
         item = json.loads(reply.stdout.rsplit(b'BIOPACK_RESULT ', 1)[1])
+        if allow_bootstrap and item == {'error': 'need_python'}:
+            return None
         if isinstance(item, dict) and item.get('error') in _ERRORS:
             key = item['error']
             raise BioPackError('E_REMOTE_' + key.upper(), _ERRORS[key])
@@ -154,15 +172,21 @@ def connect_remote(host: str, port: int, root: str, wheel: Path, password: str |
         'SYSTEMROOT', 'PROGRAMDATA', 'USERPROFILE', 'HOME', 'PATH', 'SSH_AUTH_SOCK', 'TEMP', 'TMP', 'LANG'}}
     flags = getattr(process, 'CREATE_NO_WINDOW', 0)
     payload = _payload(root, wheel)
-    try:
-        with askpass(env, password) as first:
-            result = process.run([*ssh, '-o', 'ClearAllForwardings=yes', '--', host, _BOOT],
-                                 input=payload, capture_output=True, timeout=1200, env=first, creationflags=flags)
+    def setup(command, data):
+        with askpass(env, password) as login:
+            result = process.run([*ssh, '-o', 'ClearAllForwardings=yes', '--', host, command],
+                                 input=data, capture_output=True, timeout=1200, env=login, creationflags=flags)
         if password and result.returncode == 255 and b'Permission denied' in result.stderr:
             raise BioPackError('E_REMOTE_AUTH', 'SSH 密码登录失败，请确认用户名和密码，检查服务器是否允许密码登录。')
-        remote_port, token = _parse(result)
-        with askpass(env, password) as second:
-            return _forward(ssh, {'env': second, 'creationflags': flags}, host, root, remote_port, token)
+        return _parse(result, allow_bootstrap=command == _BOOT)
+
+    try:
+        ready = setup(_BOOT, payload)
+        if ready is None:
+            ready = setup(_BOOT_PORTABLE, portable_archive(wheel) + payload)
+        remote_port, token = ready
+        with askpass(env, password) as tunnel:
+            return _forward(ssh, {'env': tunnel, 'creationflags': flags}, host, root, remote_port, token)
     except process.TimeoutExpired:
         raise BioPackError('E_REMOTE_TIMEOUT', '远程初始化超时，请检查网络后重连原目录。') from None
     except OSError:

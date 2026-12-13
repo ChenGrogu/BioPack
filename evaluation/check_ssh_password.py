@@ -47,7 +47,8 @@ def client_identity(folder, key):
     return path
 
 
-async def check(folder, wheel):
+async def check(folder, wheel, *, portable=False):
+    archive = remote.portable_archive(wheel) if portable else None
     configure_paths(folder / 'isolation')
     os.environ.pop('BIOPACK_CONVERSION_COMPONENT', None)
     os.environ.pop('BIOPACK_MODEL_API_KEY', None)
@@ -132,10 +133,24 @@ async def check(folder, wheel):
             return (dest_host, dest_port) == (LOOP, port)
 
     async def command(proc):
-        if proc.command == remote._BOOT:
+        if proc.command in (remote._BOOT, remote._BOOT_PORTABLE):
             data = await proc.stdin.read()
             check_no_marker(data)
-            if data != remote._payload(root, wheel):
+            payload = remote._payload(root, wheel)
+            if archive and 'python_requested' not in events:
+                if proc.command != remote._BOOT or data != payload:
+                    proc.exit(1)
+                    return
+                events.append('python_requested')
+                proc.stdout.write(b'BIOPACK_RESULT {"error":"need_python"}\n')
+                proc.exit(0)
+                return
+            if archive and 'python_verified' not in events:
+                if proc.command != remote._BOOT_PORTABLE or data != archive + payload:
+                    proc.exit(1)
+                    return
+                events.append('python_verified')
+            elif proc.command != remote._BOOT or data != payload:
                 proc.exit(1)
                 return
             events.append('bootstrap_frame_verified')
@@ -202,7 +217,7 @@ async def check(folder, wheel):
             assert events == ['password_rejected'] and choices() == initial, events
 
             path = select(password=password)
-            assert events.count('password_match') == 2 and 'public_key' not in events
+            assert events.count('password_match') == 2 + int(portable) and 'public_key' not in events
             assert titles(path) == []
             assert client.post(path + '/projects', json={'title': 'remote-1'}).status_code == 201
             assert titles(path) == ['remote-1'] and titles('/api') == ['local']
@@ -235,7 +250,7 @@ async def check(folder, wheel):
             assert titles('/api') == ['local'] and not (local / 'uploads').exists()
             assert not (other / 'uploads').exists()
             assert select(password=password) == path
-            assert events.count('password_match') == 4 and 'public_key' not in events
+            assert events.count('password_match') == 4 + int(portable) and 'public_key' not in events
             assert titles(path) == ['remote-1']
             assert client.get(url).content == b'{"source":"other"}'
             assert client.post(path + '/projects', json={'title': 'remote-2'}).status_code == 201
@@ -251,7 +266,7 @@ async def check(folder, wheel):
                 assert not choices()['selected']['connected']
                 prior = events.count('public_key')
                 assert select(**fields) == path
-                assert events.count('public_key') > prior and events.count('password_match') == 4
+                assert events.count('public_key') > prior and events.count('password_match') == 4 + int(portable)
                 assert client.get(url).content == b'{"source":"other"}'
             report['key_login'] = {'empty_password': 200, 'omitted_password': 200, 'same_target_id': True}
 
@@ -265,6 +280,7 @@ async def check(folder, wheel):
         await task
         sock.close()
     assert events.count('forward_ready') == events.count('bootstrap_frame_verified') == 4
+    assert events.count('python_verified') == events.count('python_requested') == int(portable)
     assert events.count('password_rejected') == 2
     for path in folder.rglob('*'):
         if path.is_file():
@@ -289,6 +305,7 @@ def main():
         raise RuntimeError('Run with assertions enabled')
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--wheel', type=Path, required=True)
+    parser.add_argument('--portable', action='store_true', help='Request and verify one complete CPython upload')
     parser.add_argument('--output', type=Path, default=Path('results/web-r10.2-cua/ssh-password.json'))
     args = parser.parse_args()
     os.environ['BIOPACK_DEPLOY_WHEEL'] = str(args.wheel.resolve())
@@ -297,7 +314,7 @@ def main():
     if args.output.exists():
         raise FileExistsError('Choose a new report path')
     with tempfile.TemporaryDirectory(prefix='biopack-ssh-password-') as folder:
-        report = asyncio.run(check(Path(folder), args.wheel.resolve()))
+        report = asyncio.run(check(Path(folder), args.wheel.resolve(), portable=args.portable))
         gc.collect()
     args.output.parent.mkdir(exist_ok=True, parents=True)
     with args.output.open('x', encoding='utf8') as output:

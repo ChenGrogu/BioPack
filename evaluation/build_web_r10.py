@@ -10,6 +10,7 @@ import json
 import os
 from pathlib import Path
 import re
+import runpy
 import shutil
 import subprocess
 import sys
@@ -18,7 +19,7 @@ import tomllib
 import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
-RELEASE = "BioPack-Web-r10.4"
+RELEASE = "BioPack-Web-r10.5"
 R9 = ROOT / "dist/BioPack-Web-r9.zip"
 R9_SHA = "03d9965e97e97fd46d1b68e6a79c5e71ea3d40e660090196d07c552d95aad1a4"
 SITE = "python/Lib/site-packages/"
@@ -99,7 +100,8 @@ def build_wheel(source, temp, version):
         init = z.read("biopack/__init__.py").decode()
         if not re.search(rf"""__version__\s*=\s*['"]{re.escape(version)}['"]""", init):
             raise ValueError("BioPack version differs from pyproject.toml")
-        for name in ("static/studio.html", "remote.py", "_remote_setup.py", "_ssh_askpass.py", "targets.py", "core_setup.py"):
+        for name in ("static/studio.html", "remote.py", "_remote_setup.py", "_remote_python.py",
+                     "_ssh_askpass.py", "targets.py", "core_setup.py"):
             z.getinfo("biopack/web/" + name)
         z.getinfo("biopack/_resources/taxonomy/extensions.json")
         for name in ("market/published.json", "market/pull.py", "web/market.py", "web/static/market.js", "web/static/market.css"):
@@ -151,7 +153,7 @@ def payload_from_r9(outer, payload, wheel, receipt):
     return len(hashes)
 
 
-def build(out):
+def build(out, python_dir=None):
     if out.exists():
         raise FileExistsError(f"Choose a new output directory: {out}")
     if sha(R9) != R9_SHA:
@@ -170,14 +172,22 @@ def build(out):
                     z.write(path, path.relative_to(source))
         wheel = build_wheel(source, temp, version)
         shutil.copyfile(wheel, dest / wheel.name)
+        # Keep Linux CPython outside Web.dat and outside the Docker build context.
+        runtime = runpy.run_path(str(source / "biopack/web/_remote_python.py"))
+        portable = dest / runtime["ARCHIVE"]
+        portable.write_bytes(runtime["read_archive"](python_dir or R9.parent))
         receipt = {"release": RELEASE, "version": version, "wheel": wheel.name, "wheel_sha256": sha(wheel),
+                   "linux_python": portable.name, "linux_python_sha256": sha(portable),
+                   "linux_python_url": runtime["URL"],
                    "base_runtime_archive_sha256": R9_SHA, "source_files": count, "scope": "engineering build"}
-        guide = f"""BioPack Web R10.4 · {version} · Windows x64
+        guide = f"""BioPack Web R10.5 · {version} · Windows x64
 
-完整解压 {RELEASE}.zip，双击 Start-BioPack.cmd。请保留 Web.dat 和 .whl 文件。
+完整解压 {RELEASE}.zip，双击 Start-BioPack.cmd。保留 Web.dat、.whl 和 cpython-*.tar.gz 文件。
 若旧版工作台正在运行，请等任务完成后用旧包的 Stop-BioPack.cmd 停止空闲服务。请保留原数据目录。
-侧栏可选择本机目录或已信任的 Linux SSH 服务器。远程初始化需可用的 SSH 身份、Python 3.11+、
-venv、Git、Docker Linux 引擎及依赖下载网络。首次连接前请自行核对服务器主机密钥。
+侧栏可选择本机目录或已信任的 Linux SSH 服务器。首次连接前请核对服务器主机密钥。
+服务器需要 Git、Docker Linux 引擎及依赖下载网络。缺少可用的 Python 3.11+ 与 venv 时，
+支持在 x86_64 Linux（glibc）的 ~/.biopack-python 中自动准备独立 Python。详见 linux-deployment-r10.zh-CN.md。
+附带的 CPython 来自 {runtime["URL"]}，许可证见其归档内的 LICENSE.txt 及相关授权文件。
 在镜像库的「基础镜像」中打开「下载设置」，选择目录和源。按需下载后可单独导入 Docker。
 模型账号、SIF 运行时和转换组件需另行准备。请勿分享 connection.json、令牌或密钥。
 从源码安装时，安装说明及示例见 README.md。启动前将 BIOPACK_DEPLOY_WHEEL 设为同版 wheel 的绝对路径。
@@ -199,6 +209,7 @@ if ($Action -in 'open','serve') {{
             z.writestr("Web.ps1", script.encode("utf-8-sig"))
             z.write(payload, payload.name)
             z.write(wheel, wheel.name)
+            z.write(portable, portable.name)
             for name in ("Start-BioPack.cmd", "Stop-BioPack.cmd", "Setup-Docker.cmd"):
                 z.writestr(name, old.read(name))
             for doc in (source / "docs").glob("*.md"):
@@ -218,4 +229,6 @@ if ($Action -in 'open','serve') {{
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, default=ROOT / "dist" / RELEASE)
-    build(parser.parse_args().output.resolve())
+    parser.add_argument("--python-dir", type=Path, help="Directory containing the pinned Linux CPython archive")
+    args = parser.parse_args()
+    build(args.output.resolve(), args.python_dir)
