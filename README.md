@@ -15,9 +15,9 @@
 
 ## Overview
 
-**[Deploy on a remote Linux server](docs/linux-deployment-r10.zh-CN.md)** · Connect from Web R10.4 over SSH or install the pinned version directly on Linux. The guide is in Chinese.
+**[Deploy on a remote Linux server](docs/linux-deployment-r10.zh-CN.md)** · Web R10.5 can supply a private Python runtime over SSH on x86_64 Linux with glibc. The guide also covers manual installation. The guide is in Chinese.
 
-The local [Web R10.4 candidate](docs/studio-r10-guide.zh-CN.md) (0.8.5.dev25) adds a sidebar for local storage and SSH workspaces, 92 on-demand base images listed under My methods after Docker import, an example runner for delivered images, and [WorkBuddy Code CLI](docs/workbuddy.zh-CN.md) alongside API keys and Codex CLI. The Windows desktop release linked below remains dev20.
+The local [Web R10.5 candidate](docs/studio-r10-guide.zh-CN.md) (0.8.5.dev26) adds a sidebar for local storage and SSH workspaces, 92 on-demand base images listed under My methods after Docker import, an example runner for delivered images, and [WorkBuddy Code CLI](docs/workbuddy.zh-CN.md) alongside API keys and Codex CLI. The Windows desktop release linked below remains dev20.
 
 BioPack packages RNA and ATAC analysis software into Docker and SIF containers. It uses an agent to identify implementations from papers and repositories, resolve software versions and dependencies, and generate adapters for defined input/output specifications. Each package includes the source information, execution instructions, and validation records needed to run the selected workflow.
 

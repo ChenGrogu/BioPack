@@ -1,10 +1,10 @@
-# 在远程 Linux 服务器部署 BioPack Web R10.4
+# 在远程 Linux 服务器部署 BioPack Web R10.5
 
-适用版本为 `0.8.5.dev25`。工作台供单个用户使用，只需让自己的电脑通过 SSH 访问服务器。无需将 Web 端口或 Docker 端口开放到公网。
+适用版本为 `0.8.5.dev26`。工作台供单个用户使用，只需让自己的电脑通过 SSH 访问服务器。无需将 Web 端口或 Docker 端口开放到公网。
 
 | 使用场景 | 选择 | 浏览器连接到哪里 |
 | --- | --- | --- |
-| 电脑上已有 R10.4，希望在侧栏切换本机和服务器 | [A　工作台自动配置](#auto) | 本机工作台 |
+| 电脑上已有 R10.5，希望在侧栏切换本机和服务器 | [A　工作台自动配置](#auto) | 本机工作台 |
 | 只有 GitHub 源码，或希望工作台本身也装在服务器上 | [B　直接在 Linux 安装](#manual) | 自己电脑上的 SSH 转发端口 |
 
 两种方式选一种即可。请为每位用户和每种部署方式使用独立目录。下文的 `lin@server.example.org`、端口 `22` 和目录均为示例，请换成自己的值。
@@ -32,7 +32,8 @@ df -h "$HOME"
 )
 ```
 
-- 建议用 x86_64 Linux 和 Python 3.11 或 3.12。工具超市发布的镜像面向 `linux/amd64`。Python 至少为 3.11，需带匹配的 venv 和 pip。若解释器名为 `python3.11`，请将示例中的 `python3` 换成它。方式 A 会依次查找 `python3.11`、`python3.12`、`python3.13`、`python3`，使用第一个可用的命令。
+- **方式 A 可以没有 Python。** 若上面的 Python 检查失败，使用 x86_64 Linux（glibc）的用户仍可继续。自动安装需要家目录可写且允许执行，服务器具备 sh、tar、gzip 和 GNU coreutils。工具超市镜像面向 linux/amd64。
+- **方式 B 需要先准备 Python 3.11+、venv 和 pip。** 建议使用 Python 3.11 或 3.12。若解释器名为 `python3.11`，请将示例中的 `python3` 换成它。
 - Docker 端点应以 `unix://` 开头，系统应为 `linux`。该用户应能直接执行 Docker 命令。自动配置会清除 `DOCKER_HOST` 和 `DOCKER_CONTEXT`，请确认默认上下文连接这台服务器自己的引擎。
 - 如果缺少依赖，请让管理员按发行版配置 Python、venv、Git 和 [Docker Engine](https://docs.docker.com/engine/install/)。[Docker 用户组权限很高](https://docs.docker.com/engine/install/linux-postinstall/)，不要给所有用户开放 Docker 套接字。BioPack 不会安装系统服务、驱动、GPU 运行时或 SIF 工具。
 - 服务器需要访问 Python 软件源和所用镜像仓库。方式 B 还需要访问 GitHub。分别检查工作区、下载目录和 Docker 数据所在磁盘的可用空间。
@@ -40,31 +41,41 @@ df -h "$HOME"
 <a id="auto"></a>
 ## A　工作台自动配置
 
-1. 在自己的电脑上打开 **Web R10.4**。Windows 便携包需完整解压后运行 `Start-BioPack.cmd`。从 wheel 启动时，按[启动说明](studio-r10-guide.zh-CN.md#从旧版打开)把本机的 `BIOPACK_DEPLOY_WHEEL` 指向同版原始 wheel。旧版 dev20 桌面程序没有此入口。
+1. 在自己的电脑上打开 **Web R10.5**。Windows 便携包需完整解压后运行 `Start-BioPack.cmd`。从 wheel 启动时，按[启动说明](studio-r10-guide.zh-CN.md#从旧版打开)把本机的 `BIOPACK_DEPLOY_WHEEL` 指向同版原始 wheel。旧版 dev20 桌面程序没有此入口。
 2. 点击「运行位置 → 远程服务器」，填写主机 `lin@server.example.org` 或 SSH 别名，单独填写端口。使用可非交互登录的密钥时密码留空。直连也能填写一次性 SSH 账号密码，需要客户端支持 `SSH_ASKPASS_REQUIRE=force`。密码仅用于本次连接，不支持在此输入私钥口令、跳板机密码或多因素验证码。
-3. 输入新目录，例如 `/home/lin/biopack-ssh-r104`。程序可自动创建它。若目录已存在，首次连接时应为空、归当前用户所有且权限为 `0700`。填写绝对路径，路径中不能有软链接、`~` 或 `..`。不要填家目录、源码目录或方式 B 的工作区。
+3. 输入新目录，例如 `/home/lin/biopack-ssh-r105`。程序可自动创建它。若目录已存在，首次连接时应为空、归当前用户所有且权限为 `0700`。填写绝对路径，路径中不能有软链接、`~` 或 `..`。不要填家目录、源码目录或方式 B 的工作区。
 4. 点击「连接并配置」。程序通过 SSH 传送并校验 wheel，创建独立 Python 环境，安装依赖，检查 Docker，在服务器回环地址启动服务，并建立 SSH 隧道。侧栏显示服务器名后，进入[部署检查](#verify)。
 
-请保留原始 wheel。重连时会比对文件的 SHA-256，即使版本号相同，重新构建的 wheel 也可能不同。升级时使用新目录，保留原工作区和任务记录。
+### 原先提示「远程需要 Linux 和 Python 3.11 或更高版本」怎么办
+
+完整解压 R10.5，保留与 wheel 同目录的 `cpython-*.tar.gz`，无需手动解压该文件。停止空闲的旧版工作台后启动新版，再点「连接并配置」。如果之前在检查 Python 时就失败，且目标目录仍为空或不存在，可继续使用该路径。
+
+工作台先检查 SSH 非交互环境里的 Python 版本、venv、ensurepip、SSL 和 SQLite，跳过不符合条件的候选，继续检查用户目录下的常用 Miniconda、Anaconda、Miniforge 等位置。只有找不到可用解释器时，才会复用或安装独立 Python。
+
+- 支持自动安装的系统为 x86_64 Linux（glibc）。工作台会经 SSH 发送约 29 MB 的 [CPython 3.11.18 归档](https://github.com/astral-sh/python-build-standalone/releases/tag/20261211)。本机和服务器分别核对固定的 SHA-256，通过后在服务器的 `~/.biopack-python/` 安装。它仅供当前用户使用，不执行 sudo，不改系统 Python 或登录配置。请保留该目录，工作区的虚拟环境可能依赖它。
+- 随包运行时，服务器无需访问 GitHub 来获取 Python。源码用户若未将[同一份归档](https://github.com/astral-sh/python-build-standalone/releases/download/20261211/cpython-3.11.18%2B20261211-x86_64-unknown-linux-gnu-install_only_stripped.tar.gz)放在 wheel 旁，控制端会按需从官方发布页下载。服务器仍需能安装 BioPack 的 pip 依赖，且已有 Git 和可用的 Docker。
+- 若家目录禁止执行、架构不匹配或系统与该解释器不兼容，请在服务器准备可供 SSH 非交互命令使用的 Python 3.11+ 和 venv。若已有 `~/.biopack-python`，应由本人持有、权限为 `0700`，且不能是软链接。
+
+请保留原始 wheel。重连时会比对文件的 SHA-256，即使版本号相同，重新构建的 wheel 也可能不同。已有旧版安装记录时请使用新目录，保留原工作区和任务记录。
 
 <a id="manual"></a>
 ## B　直接在 Linux 安装
 
 ### 1. 在服务器安装固定版本
 
-在服务器的 Bash 中运行以下命令。示例固定到[本次程序提交](https://github.com/ChenGrogu/BioPack/commit/b5397df52eb317172576336645e0d4629fc7d096)。首次安装用新目录，已有同名目录时会停止，避免覆盖原安装。
+在服务器的 Bash 中运行以下命令。示例固定到[本次程序提交](https://github.com/ChenGrogu/BioPack/commit/8c83242e5e777491dbec27a816051eac42603535)。首次安装用新目录，已有同名目录时会停止，避免覆盖原安装。
 
 ```bash
 (
   set -eu
-  base="$HOME/biopack-r104"
+  base="$HOME/biopack-r105"
   mkdir -m 700 "$base"
   cd "$base"
   git clone --no-checkout https://github.com/ChenGrogu/BioPack.git src
-  git -C src checkout --detach b5397df52eb317172576336645e0d4629fc7d096
+  git -C src checkout --detach 8c83242e5e777491dbec27a816051eac42603535
   python3 -m venv env
   env/bin/python -m pip wheel --no-deps --wheel-dir wheels ./src
-  wheel="$base/wheels/biopack_rna_atac-0.8.5.dev25-py3-none-any.whl"
+  wheel="$base/wheels/biopack_rna_atac-0.8.5.dev26-py3-none-any.whl"
   env/bin/python -m pip install "${wheel}[web,agent]"
   env/bin/biopack catalog check
   mkdir -m 700 workspace workspace/.biopack-remote
@@ -78,18 +89,18 @@ df -h "$HOME"
 在第一个 SSH 会话运行以下命令。再次启动时也用这组命令，无需重新安装。
 
 ```bash
-cd "$HOME/biopack-r104" &&
+cd "$HOME/biopack-r105" &&
   env/bin/python -I -m biopack.desktop_service --prepare-core --data-dir "$PWD/workspace"
 ```
 
-此命令在前台运行。保持会话打开，或在服务器允许的持久终端中运行。等待出现 `BioPack desktop service 0.8.5.dev25`。手动部署保留完整工作台，页面内「本机」指这台 Linux 服务器，无需再连接它一次。
+此命令在前台运行。保持会话打开，或在服务器允许的持久终端中运行。等待出现 `BioPack desktop service 0.8.5.dev26`。手动部署保留完整工作台，页面内「本机」指这台 Linux 服务器，无需再连接它一次。
 
 ### 3. 在自己的电脑打开网页
 
 再开一个终端登录同一服务器。执行以下命令，只显示远端监听端口。
 
 ```bash
-cd "$HOME/biopack-r104" &&
+cd "$HOME/biopack-r105" &&
   env/bin/python -c 'import json, urllib.parse as u
 print(u.urlsplit(json.load(open("workspace/connection.json"))["url"]).port)'
 ```
@@ -103,7 +114,7 @@ ssh -N -o ExitOnForwardFailure=yes -L 127.0.0.1:18765:127.0.0.1:43127 -p 22 lin@
 用本人浏览器打开 [http://127.0.0.1:18765/workbench.html](http://127.0.0.1:18765/workbench.html)。若提示连接令牌，在上一步服务器的私人终端执行以下命令，将输出粘贴到网页令牌框。请勿在共享屏幕或录制日志时执行，也不要发送令牌或整个 `connection.json`。
 
 ```bash
-cd "$HOME/biopack-r104" &&
+cd "$HOME/biopack-r105" &&
   env/bin/python -c 'import json
 print(json.load(open("workspace/connection.json"))["token"])'
 ```
@@ -128,4 +139,4 @@ print(json.load(open("workspace/connection.json"))["token"])'
 | SSH 中断 | 方式 A 不会自动将任务转到本机。用相同主机、端口、路径和原 wheel 重连。方式 B 先确认服务是否仍在运行，再恢复转发。远程进程能否持续运行取决于服务器会话策略，先查原任务再决定是否重试。 |
 | GPU 或数据转换不可用 | 需另行配置 GPU 驱动、容器运行时或相应转换组件。详见[工作台说明](studio-r10-guide.zh-CN.md)。 |
 
-本版已做本机工作台和 SSH 回环测试。以上步骤供在目标服务器部署和验收，尚未在独立远程 Linux 主机上完整实测。
+本版在本机无 Python 的 WSL 环境实测了独立 Python 的安装、venv、pip、重用和损坏文件拦截。该环境缺少 Git，安装程序在 Git 检查处停止。SSH 回环测试另行覆盖密码、归档上传、端口转发和断线保护。尚未在独立远程 Linux 主机上完整实测。

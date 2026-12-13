@@ -15,9 +15,9 @@
 
 ## 简介
 
-**[远程 Linux 服务器部署指南](docs/linux-deployment-r10.zh-CN.md)**　可从 Web R10.4 侧栏通过 SSH 自动配置，也可直接在服务器安装指定版本。
+**[远程 Linux 服务器部署指南](docs/linux-deployment-r10.zh-CN.md)**　Web R10.5 通过 SSH 自动配置时，可在缺少 Python 的 x86_64 Linux（glibc）服务器上安装独立 Python。也可手动部署。
 
-本地 [Web R10.4 候选版](docs/studio-r10-guide.zh-CN.md)（0.8.5.dev25）新增侧栏「运行位置」，可设置本机存储目录或连接远程 Linux 工作区。镜像库预列 92 个已发布的基础镜像，支持按需下载、自选存储目录和镜像站。导入 Docker 后自动列入「我的方法」。已登记方法仍可运行示例。模型设置保留 API Key 和 Codex CLI，并支持 [WorkBuddy Code CLI](docs/workbuddy.zh-CN.md)。下方已发布的桌面版仍为 dev20。
+本地 [Web R10.5 候选版](docs/studio-r10-guide.zh-CN.md)（0.8.5.dev26）新增侧栏「运行位置」，可设置本机存储目录或连接远程 Linux 工作区。镜像库预列 92 个已发布的基础镜像，支持按需下载、自选存储目录和镜像站。导入 Docker 后自动列入「我的方法」。已登记方法仍可运行示例。模型设置保留 API Key 和 Codex CLI，并支持 [WorkBuddy Code CLI](docs/workbuddy.zh-CN.md)。下方已发布的桌面版仍为 dev20。
 
 BioPack用于将RNA和ATAC分析软件封装为Docker与SIF容器。系统通过Agent识别论文和仓库中的程序实现，解析软件版本与依赖，并依据输入输出规范生成适配器。每个方法包保存来源信息、运行说明和验证记录，供研究者调用相应分析流程。
 
