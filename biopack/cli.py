@@ -10,6 +10,9 @@ def print_json(value): print(json.dumps(value,indent=2,ensure_ascii=False))
 
 def main(argv=None):
     supplied = list(sys.argv[1:] if argv is None else argv)
+    if supplied and supplied[0] == 'market':
+        from biopack.market.cli import main as market_main
+        return market_main(supplied[1:])
     if supplied and supplied[0] == 'web':
         from biopack.web.server import serve
         return serve(supplied[1:])
@@ -148,6 +151,7 @@ def biotool():
     de=sub.add_parser('describe'); de.add_argument('--json',action='store_true')
     va=sub.add_parser('validate'); va.add_argument('--request',required=True)
     ru=sub.add_parser('run'); ru.add_argument('--request',required=True); ru.add_argument('--output',required=True)
+    cv=sub.add_parser('convert'); cv.add_argument('--input',required=True); cv.add_argument('--output',required=True); cv.add_argument('--spec',required=True)
     args=p.parse_args(); name=os.environ.get('BIOPACK_TOOL')
     try:
         from biopack.execution import get_tool,execute
@@ -156,6 +160,9 @@ def biotool():
             req=read_json(args.request)
             if name: get_tool(name,req['contract_id'])
             validate_inputs(req,Path(args.request).resolve().parent); result={'status':'passed'}
+        elif args.command=='convert':
+            from biopack.conversion.engine import convert
+            result=convert(Path(args.input),Path(args.output),read_json(args.spec))
         else:
             if not name:
                 req=read_json(args.request)

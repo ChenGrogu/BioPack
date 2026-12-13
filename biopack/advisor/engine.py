@@ -28,7 +28,7 @@ def infer_local(text, previous):
     elif re.search(r'预测表达|predicted rna',s):p['representation']='predicted'
     elif re.search(r'log1p|log表达|对数表达',s):p['representation']='log1p'
     elif re.search(r'归一化(?:表达|矩阵)|normalized',s):p['representation']='normalized'
-    elif re.search(r'原始(?:表达)?(?:整数)?计数|原始\s*(?:整数)?\s*counts|raw.?counts',s):p['representation']='raw_counts'
+    elif re.search(r'原始(?:表达)?(?:整数)?计数|原始\s*(?:整数)?\s*counts|\braw(?:\s+(?:umi|read|integer))?[\s_-]*counts\b',s):p['representation']='raw_counts'
     elif re.search(r'估计计数|estimated.?counts',s):p['representation']='estimated_counts'
     if re.search(r'没有gpu|无gpu|不能用gpu|只有cpu|cpu.?only|仅cpu|linux\s*cpu',s):p['device']='cpu'
     elif re.search(r'有gpu|使用gpu|有.*nvidia|有.*cuda',s):p['device']='gpu'

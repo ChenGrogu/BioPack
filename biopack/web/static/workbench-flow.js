@@ -14,6 +14,15 @@ const toolNames={agent_plan:'任务对话',source_discover:'发现来源',packag
 const executionSetup=document.querySelector('#panel-execution .workflow');
 if(executionSetup){const disclosure=node('details',undefined,'execution-setup');const title=node('summary');title.dataset.i18n='方法与执行';title.textContent=BioPackI18n.t('方法与执行');executionSetup.before(disclosure);disclosure.append(title,executionSetup)}
 let detailFingerprint=null;
+let jobsFingerprint=null;
+let pendingRefresh=null;
+const originalRefresh=refresh;
+refresh=function(){
+ const key=state.project+':'+state.session;
+ if(pendingRefresh?.key===key)return pendingRefresh.promise;
+ const promise=originalRefresh().finally(()=>{if(pendingRefresh?.promise===promise)pendingRefresh=null});
+ pendingRefresh={key,promise};return promise;
+};
 function statusLabel(value){return BioPackI18n.t(({passed:'已通过',failed:'未通过',blocked:'待补充',partial:'部分完成',queued:'等待中',preparing:'等待中',running:'执行中',cancelled:'已取消',not_run:'未执行'})[value]||value)}
 const originalRenderRecords=renderRecords;
 renderRecords=function(){originalRenderRecords();$('selection-summary').textContent=BioPackI18n.t('已选材料')+' · '+state.records.filter(r=>state.selected.has(r.id)).length;document.querySelectorAll('#records input[type=checkbox]').forEach(box=>box.addEventListener('change',()=>{$('selection-summary').textContent=BioPackI18n.t('已选材料')+' · '+state.selected.size}));};
@@ -27,8 +36,13 @@ renderConversation=function(){
  }
 };
 renderJobs=function(){
+ const calls=state.calls.filter(c=>c.job_id);
+ const fingerprint=JSON.stringify([state.project,state.session,state.job,BioPackI18n.locale,calls.map(c=>[c.job_id,c.tool,c.job?.status||c.status])]);
+ // Preserve keyboard focus and an in-progress click across unchanged polls.
+ if(jobsFingerprint===fingerprint)return;
+ jobsFingerprint=fingerprint;
  const target=$('jobs');target.replaceChildren();
- for(const c of state.calls.filter(c=>c.job_id)){
+ for(const c of calls){
   const b=node('button',undefined,'job'+(state.job===c.job_id?' active':'')),status=c.job?.status||c.status;
   b.append(node('span',statusLabel(status),'status '+status),node('strong',BioPackI18n.t(toolNames[c.tool]||c.tool)),node('div',c.job_id.slice(0,12),'job-id'));b.title=c.job_id;
   b.onclick=guarded(async()=>{state.job=c.job_id;renderJobs();await showJob(c.job_id)});target.append(b);

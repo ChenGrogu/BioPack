@@ -32,7 +32,9 @@ def test_method_groups_versions_and_preference_is_separate(library):
     assert [sha256(p) for p in paths]==before
     guide = client.get(f'/api/methods/{key}/guide').json()['markdown']
     assert 'run.py --request' in guide
-    assert 'Method' in guide.splitlines()[0]
+    # Group identity is case-normalized; display the package, not an adapter ID.
+    assert methods[0]['default_title'].lower() == 'method'
+    assert methods[0]['default_title'] in guide.splitlines()[0]
     assert 'library-test-method' in guide and '版本 `1`' in guide
     assert all('sha256:' + c * 64 in guide for c in 'ab')
 

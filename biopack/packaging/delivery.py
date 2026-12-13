@@ -27,6 +27,9 @@ def prepare_delivery(bundle_path):
     from biopack.usage_docs import prepare_usage
     for name in prepare_usage(root,bundle):
         files.append({'role':'usage_documentation','path':name,'sha256':sha256(root/name)})
+    from biopack.conversion.delivery import attach
+    for name in attach(root):
+        files.append({'role':'data_conversion','path':name,'sha256':sha256(root/name)})
     (root/'README.md').write_text(f'''# Offline method bundle
 
 Contract: `{bundle['contract_id']}`

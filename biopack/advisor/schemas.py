@@ -24,6 +24,7 @@ class MessageInput(BaseModel):
     model_config=ConfigDict(extra='forbid')
     message:str=Field(min_length=1,max_length=6000)
     mode:Literal['llm','local']='llm'
+    locale:Literal['en','zh-CN']='zh-CN'
     profile:dict=Field(default_factory=dict,max_length=16)
     upload_ids:list[str]=Field(default_factory=list,max_length=3)
     request_id:str=Field(pattern=r'^[0-9a-f]{32}$')

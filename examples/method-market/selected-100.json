@@ -1,0 +1,1509 @@
+{
+  "schema_version": 1,
+  "name": "selected-100-20261212",
+  "catalogue_sha256": "111934417efa98ee86dbb49344111f45a40fe30227cb946c004b63f9ba0291d2",
+  "checkpoint_sha256": "8488d959e3d5e6b339aab1464a6640e0cc47c60e76e23b553a52064c3ee0d7cd",
+  "targets": [
+    {
+      "software_id": "fa3580d7134ca79708ed",
+      "package": "Seurat",
+      "version": "6.0.0",
+      "commit": null,
+      "methods": [
+        {
+          "method_id": "M-a78329acca",
+          "name": "Seurat",
+          "primary_domain": "scrna"
+        }
+      ],
+      "devices": [
+        "cpu"
+      ]
+    },
+    {
+      "software_id": "3f78d2071bf5ed21fb75",
+      "package": "scanpy",
+      "version": "1.13.0",
+      "commit": null,
+      "methods": [
+        {
+          "method_id": "M-7ad2d9cee5",
+          "name": "Scanpy",
+          "primary_domain": "scrna"
+        },
+        {
+          "method_id": "M-a4bf98e919",
+          "name": "PAGA",
+          "primary_domain": "scrna"
+        },
+        {
+          "method_id": "M-897b1f07c8",
+          "name": "DPT",
+          "primary_domain": "scrna"
+        }
+      ],
+      "devices": [
+        "cpu"
+      ]
+    },
+    {
+      "software_id": "4167266c70ad8b24f11f",
+      "package": "sctransform",
+      "version": "0.4.3",
+      "commit": null,
+      "methods": [
+        {
+          "method_id": "M-df031d5f5f",
+          "name": "SCTransform",
+          "primary_domain": "scrna"
+        }
+      ],
+      "devices": [
+        "cpu"
+      ]
+    },
+    {
+      "software_id": "f40d574f1593749231b3",
+      "package": "DropletUtils",
+      "version": "1.32.1",
+      "commit": null,
+      "methods": [
+        {
+          "method_id": "M-068218799b",
+          "name": "EmptyDrops",
+          "primary_domain": "scrna"
+        }
+      ],
+      "devices": [
+        "cpu"
+      ]
+    },
+    {
+      "software_id": "038ca56cdb77f9cb405c",
+      "package": "SoupX",
+      "version": "1.6.2",
+      "commit": null,
+      "methods": [
+        {
+          "method_id": "M-04424178b4",
+          "name": "SoupX",
+          "primary_domain": "scrna"
+        }
+      ],
+      "devices": [
+        "cpu"
+      ]
+    },
+    {
+      "software_id": "7c22106b3310ab4148dd",
+      "package": "scrublet",
+      "version": "0.2.3",
+      "commit": null,
+      "methods": [
+        {
+          "method_id": "M-3d3256b04c",
+          "name": "Scrublet",
+          "primary_domain": "scrna"
+        }
+      ],
+      "devices": [
+        "cpu"
+      ]
+    },
+    {
+      "software_id": "4de026841e80cdb0cef9",
+      "package": "DoubletFinder",
+      "version": "2.0.6",
+      "commit": "1b244d8f0d54b4b1cb4365639931bbb16f01e1cd",
+      "methods": [
+        {
+          "method_id": "M-933558bf57",
+          "name": "DoubletFinder",
+          "primary_domain": "scrna"
+        }
+      ],
+      "devices": [
+        "cpu"
+      ]
+    },
+    {
+      "software_id": "d816e1078b8b108335ed",
+      "package": "harmony",
+      "version": "2.0.5",
+      "commit": null,
+      "methods": [
+        {
+          "method_id": "M-5343a78157",
+          "name": "Harmony",
+          "primary_domain": "scrna"
+        }
+      ],
+      "devices": [
+        "cpu"
+      ]
+    },
+    {
+      "software_id": "550a2a19635775658957",
+      "package": "scvi-tools",
+      "version": "1.5.2",
+      "commit": null,
+      "methods": [
+        {
+          "method_id": "M-9d80fa001b",
+          "name": "scVI",
+          "primary_domain": "scrna"
+        },
+        {
+          "method_id": "M-bb771d7445",
+          "name": "scANVI",
+          "primary_domain": "scrna"
+        },
+        {
+          "method_id": "M-f0ae74d1ed",
+          "name": "PeakVI",
+          "primary_domain": "scatac"
+        },
+        {
+          "method_id": "M-aa5763651b",
+          "name": "MultiVI",
+          "primary_domain": "rna_atac"
+        }
+      ],
+      "devices": [
+        "cpu",
+        "gpu"
+      ]
+    },
+    {
+      "software_id": "7eba8f4a47600578d40e",
+      "package": "SingleR",
+      "version": "2.14.2",
+      "commit": null,
+      "methods": [
+        {
+          "method_id": "M-6dbf5a29b4",
+          "name": "SingleR",
+          "primary_domain": "scrna"
+        }
+      ],
+      "devices": [
+        "cpu"
+      ]
+    },
+    {
+      "software_id": "adce7417e0c44b7df626",
+      "package": "celltypist",
+      "version": "1.7.1",
+      "commit": null,
+      "methods": [
+        {
+          "method_id": "M-c62a8ec508",
+          "name": "CellTypist",
+          "primary_domain": "scrna"
+        }
+      ],
+      "devices": [
+        "cpu"
+      ]
+    },
+    {
+      "software_id": "0d8969fe37e60e8083e9",
+      "package": "monocle3",
+      "version": "1.4.27",
+      "commit": "536f1033d6de7c957f26a1f403f81efbd825e0db",
+      "methods": [
+        {
+          "method_id": "M-19c5740b44",
+          "name": "Monocle",
+          "primary_domain": "scrna"
+        }
+      ],
+      "devices": [
+        "cpu"
+      ]
+    },
+    {
+      "software_id": "ff2e08a3409e53919210",
+      "package": "slingshot",
+      "version": "2.20.0",
+      "commit": null,
+      "methods": [
+        {
+          "method_id": "M-27541d9709",
+          "name": "Slingshot",
+          "primary_domain": "scrna"
+        }
+      ],
+      "devices": [
+        "cpu"
+      ]
+    },
+    {
+      "software_id": "05ba6ac5bbea5bc48b9c",
+      "package": "scvelo",
+      "version": "0.3.4",
+      "commit": null,
+      "methods": [
+        {
+          "method_id": "M-ef299b8373",
+          "name": "scVelo",
+          "primary_domain": "scrna"
+        }
+      ],
+      "devices": [
+        "cpu"
+      ]
+    },
+    {
+      "software_id": "0252916ed20578fe6499",
+      "package": "CellChat",
+      "version": "2.1.2",
+      "commit": "a0d3b2d231d46c8787177fffeac908270c253747",
+      "methods": [
+        {
+          "method_id": "M-9689ebc69a",
+          "name": "CellChat",
+          "primary_domain": "scrna"
+        }
+      ],
+      "devices": [
+        "cpu"
+      ]
+    },
+    {
+      "software_id": "b9a5245057cbde4dae0e",
+      "package": "cellphonedb",
+      "version": "5.0.1",
+      "commit": null,
+      "methods": [
+        {
+          "method_id": "M-e2436e84d7",
+          "name": "CellPhoneDB",
+          "primary_domain": "scrna"
+        }
+      ],
+      "devices": [
+        "cpu"
+      ]
+    },
+    {
+      "software_id": "2d573f0fb3fb7b692c67",
+      "package": "pyscenic",
+      "version": "0.12.1",
+      "commit": null,
+      "methods": [
+        {
+          "method_id": "M-d0dfba8a09",
+          "name": "SCENIC",
+          "primary_domain": "scrna"
+        }
+      ],
+      "devices": [
+        "cpu"
+      ]
+    },
+    {
+      "software_id": "bb8ef361fb6b21ead604",
+      "package": "copykat",
+      "version": "1.2.5",
+      "commit": "01924c0999bb660064da8d3e1561615ac6efb76f",
+      "methods": [
+        {
+          "method_id": "M-f03d132421",
+          "name": "CopyKAT",
+          "primary_domain": "scrna"
+        }
+      ],
+      "devices": [
+        "cpu"
+      ]
+    },
+    {
+      "software_id": "85816c070e6d15198d89",
+      "package": "scgpt",
+      "version": "0.2.4",
+      "commit": null,
+      "methods": [
+        {
+          "method_id": "M-97734b46d3",
+          "name": "scGPT",
+          "primary_domain": "scrna"
+        }
+      ],
+      "devices": [
+        "gpu"
+      ]
+    },
+    {
+      "software_id": "f524afde45ead59b4019",
+      "package": "UCE",
+      "version": "9c416007be15ad6753dc84af4468c1dc10421ab9",
+      "commit": "9c416007be15ad6753dc84af4468c1dc10421ab9",
+      "methods": [
+        {
+          "method_id": "M-5e4896e418",
+          "name": "UCE",
+          "primary_domain": "scrna"
+        }
+      ],
+      "devices": [
+        "gpu"
+      ]
+    },
+    {
+      "software_id": "b7c1d5039bbad8bd661e",
+      "package": "geneformer",
+      "version": "0.1.0",
+      "commit": "1f7fbae4e469a5f4f1af8c111a529cfe1b3829f5",
+      "methods": [
+        {
+          "method_id": "M-b24fdfe5e0",
+          "name": "Geneformer",
+          "primary_domain": "scrna"
+        }
+      ],
+      "devices": [
+        "gpu"
+      ]
+    },
+    {
+      "software_id": "aca06910d2b70a10ef62",
+      "package": "dreamlet",
+      "version": "1.10.0",
+      "commit": null,
+      "methods": [
+        {
+          "method_id": "M-530e0fd30a",
+          "name": "dreamlet",
+          "primary_domain": "scrna"
+        }
+      ],
+      "devices": [
+        "cpu"
+      ]
+    },
+    {
+      "software_id": "73f62b6477aaf3307bc9",
+      "package": "MAST",
+      "version": "1.38.0",
+      "commit": null,
+      "methods": [
+        {
+          "method_id": "M-91cc51653d",
+          "name": "MAST",
+          "primary_domain": "scrna"
+        }
+      ],
+      "devices": [
+        "cpu"
+      ]
+    },
+    {
+      "software_id": "7fc1f3896b6ce111a45d",
+      "package": "umi-tools",
+      "version": "1.1.6",
+      "commit": null,
+      "methods": [
+        {
+          "method_id": "M-045e15f416",
+          "name": "UMI-tools",
+          "primary_domain": "scrna"
+        }
+      ],
+      "devices": [
+        "cpu"
+      ]
+    },
+    {
+      "software_id": "50cbe64d8999987ff78a",
+      "package": "ArchR",
+      "version": "1.0.3",
+      "commit": "eda96f593dc5b57c9f23fcc00419e6f74cf66e55",
+      "methods": [
+        {
+          "method_id": "M-356daf8785",
+          "name": "ArchR",
+          "primary_domain": "scatac"
+        }
+      ],
+      "devices": [
+        "cpu"
+      ]
+    },
+    {
+      "software_id": "281263d2433567746ea8",
+      "package": "Signac",
+      "version": "1.17.1",
+      "commit": null,
+      "methods": [
+        {
+          "method_id": "M-aac5321a0f",
+          "name": "Signac",
+          "primary_domain": "scatac"
+        }
+      ],
+      "devices": [
+        "cpu"
+      ]
+    },
+    {
+      "software_id": "f038cfb65e04e49db4a7",
+      "package": "snapatac2",
+      "version": "2.10.0",
+      "commit": null,
+      "methods": [
+        {
+          "method_id": "M-519b3d1df2",
+          "name": "SnapATAC2",
+          "primary_domain": "scatac"
+        }
+      ],
+      "devices": [
+        "cpu"
+      ]
+    },
+    {
+      "software_id": "8f4ce99208825e8277b2",
+      "package": "chromVAR",
+      "version": "1.34.1",
+      "commit": null,
+      "methods": [
+        {
+          "method_id": "M-9eed64dd61",
+          "name": "chromVAR",
+          "primary_domain": "scatac"
+        }
+      ],
+      "devices": [
+        "cpu"
+      ]
+    },
+    {
+      "software_id": "030e40147e76518e336d",
+      "package": "cicero",
+      "version": "1.29.2",
+      "commit": "2cc70b941c97b890327d761ede0c238e54e4c2c0",
+      "methods": [
+        {
+          "method_id": "M-03b1d98b47",
+          "name": "Cicero",
+          "primary_domain": "scatac"
+        }
+      ],
+      "devices": [
+        "cpu"
+      ]
+    },
+    {
+      "software_id": "3c3ffc29a8d0d408fe09",
+      "package": "amulet",
+      "version": "1.1",
+      "commit": null,
+      "methods": [
+        {
+          "method_id": "M-c889cfabf9",
+          "name": "AMULET",
+          "primary_domain": "scatac"
+        }
+      ],
+      "devices": [
+        "cpu"
+      ]
+    },
+    {
+      "software_id": "369a3b99edeb91a36583",
+      "package": "scprinter",
+      "version": "1.2.0",
+      "commit": "42462b87654f7b32a687b0bba7e43ad5ce890778",
+      "methods": [
+        {
+          "method_id": "M-6d0d5876e6",
+          "name": "PRINT",
+          "primary_domain": "scatac"
+        }
+      ],
+      "devices": [
+        "cpu",
+        "gpu"
+      ]
+    },
+    {
+      "software_id": "29d0b3de7f1d8781e11b",
+      "package": "get_model",
+      "version": "0.1.0",
+      "commit": "fb05735325350d83c104b5020e50b8ae8ebf13cb",
+      "methods": [
+        {
+          "method_id": "M-783923e57b",
+          "name": "GET",
+          "primary_domain": "scatac"
+        }
+      ],
+      "devices": [
+        "gpu"
+      ]
+    },
+    {
+      "software_id": "50e5aa67249f4c95573d",
+      "package": "scATAnno",
+      "version": "1.0.2",
+      "commit": "a45de92bc98ff2e7fb6ab9146c12c895ae399ed4",
+      "methods": [
+        {
+          "method_id": "M-aa2969d946",
+          "name": "scATAnno",
+          "primary_domain": "scatac"
+        }
+      ],
+      "devices": [
+        "cpu"
+      ]
+    },
+    {
+      "software_id": "6d85b22a100f6b34d8b7",
+      "package": "scglue",
+      "version": "0.5.2",
+      "commit": null,
+      "methods": [
+        {
+          "method_id": "M-bf135d1f23",
+          "name": "GLUE",
+          "primary_domain": "rna_atac"
+        }
+      ],
+      "devices": [
+        "cpu",
+        "gpu"
+      ]
+    },
+    {
+      "software_id": "be50c116fa17416c2df6",
+      "package": "MOFA2",
+      "version": "1.22.1",
+      "commit": null,
+      "methods": [
+        {
+          "method_id": "M-389cd092a5",
+          "name": "MOFA / MOFA+",
+          "primary_domain": "rna_atac"
+        }
+      ],
+      "devices": [
+        "cpu"
+      ]
+    },
+    {
+      "software_id": "11948d8213a1e0396bda",
+      "package": "cobolt",
+      "version": "0.0.1",
+      "commit": "cf5a448c6539025346a6393c215ba329cb3a0183",
+      "methods": [
+        {
+          "method_id": "M-1771911e37",
+          "name": "Cobolt",
+          "primary_domain": "rna_atac"
+        }
+      ],
+      "devices": [
+        "cpu",
+        "gpu"
+      ]
+    },
+    {
+      "software_id": "1354c6807346c93f5509",
+      "package": "COSMOS",
+      "version": "56ea355be51e64d9253e2871b8bd447fdfd0d230",
+      "commit": "56ea355be51e64d9253e2871b8bd447fdfd0d230",
+      "methods": [
+        {
+          "method_id": "M-094c26f496",
+          "name": "COSMOS",
+          "primary_domain": "rna_atac"
+        }
+      ],
+      "devices": [
+        "cpu",
+        "gpu"
+      ]
+    },
+    {
+      "software_id": "30fe798f77e0889156bc",
+      "package": "scJoint",
+      "version": "cbbfa5d7e7faa35f3d725bd5257507a01a22810f",
+      "commit": "cbbfa5d7e7faa35f3d725bd5257507a01a22810f",
+      "methods": [
+        {
+          "method_id": "M-e10b2a241c",
+          "name": "scJoint",
+          "primary_domain": "rna_atac"
+        }
+      ],
+      "devices": [
+        "cpu",
+        "gpu"
+      ]
+    },
+    {
+      "software_id": "6198800f994b2d205e01",
+      "package": "scenicplus",
+      "version": "1.0a2",
+      "commit": "86fa25e6819919e2a824c14f7fd0d6e01e257ae9",
+      "methods": [
+        {
+          "method_id": "M-82e76085b0",
+          "name": "SCENIC+",
+          "primary_domain": "rna_atac"
+        }
+      ],
+      "devices": [
+        "cpu"
+      ]
+    },
+    {
+      "software_id": "85b0c47b0bd5580147e3",
+      "package": "rliger",
+      "version": "2.2.1",
+      "commit": null,
+      "methods": [
+        {
+          "method_id": "M-42feee0501",
+          "name": "LIGER",
+          "primary_domain": "rna_atac"
+        }
+      ],
+      "devices": [
+        "cpu"
+      ]
+    },
+    {
+      "software_id": "30992765fd25a2a69d78",
+      "package": "squidpy",
+      "version": "1.8.4",
+      "commit": null,
+      "methods": [
+        {
+          "method_id": "M-e7a04268d2",
+          "name": "Squidpy",
+          "primary_domain": "spatial"
+        }
+      ],
+      "devices": [
+        "cpu"
+      ]
+    },
+    {
+      "software_id": "786c3565ec12b26f6286",
+      "package": "tangram-sc",
+      "version": "1.0.4",
+      "commit": null,
+      "methods": [
+        {
+          "method_id": "M-def817140e",
+          "name": "Tangram",
+          "primary_domain": "spatial"
+        }
+      ],
+      "devices": [
+        "cpu",
+        "gpu"
+      ]
+    },
+    {
+      "software_id": "bc3cd98796d1edf83787",
+      "package": "spacexr",
+      "version": "2.2.1",
+      "commit": "6be49015228d19aa293c92d615beabe90be56a97",
+      "methods": [
+        {
+          "method_id": "M-7a00d80c16",
+          "name": "RCTD",
+          "primary_domain": "spatial"
+        },
+        {
+          "method_id": "M-1ba0fc7124",
+          "name": "C-SIDE",
+          "primary_domain": "spatial"
+        }
+      ],
+      "devices": [
+        "cpu"
+      ]
+    },
+    {
+      "software_id": "eb40186415bd588e4eb6",
+      "package": "cell2location",
+      "version": "0.1.5",
+      "commit": null,
+      "methods": [
+        {
+          "method_id": "M-e5e7f1bebd",
+          "name": "cell2location",
+          "primary_domain": "spatial"
+        }
+      ],
+      "devices": [
+        "cpu",
+        "gpu"
+      ]
+    },
+    {
+      "software_id": "313d7d2d241bfb790288",
+      "package": "SpaGCN",
+      "version": "1.2.7",
+      "commit": "dc7a1c26ea0fdf4dfe7064adc7699be141b4871f",
+      "methods": [
+        {
+          "method_id": "M-6e6f2b2090",
+          "name": "SpaGCN",
+          "primary_domain": "spatial"
+        }
+      ],
+      "devices": [
+        "cpu",
+        "gpu"
+      ]
+    },
+    {
+      "software_id": "c408fbabb307bded1913",
+      "package": "SPARK",
+      "version": "1.1.1",
+      "commit": "a8b4bf27b804604dfda53da42992f100b8e4e727",
+      "methods": [
+        {
+          "method_id": "M-7187dadeaa",
+          "name": "SPARK",
+          "primary_domain": "spatial"
+        },
+        {
+          "method_id": "M-f413e53711",
+          "name": "SPARK-X",
+          "primary_domain": "spatial"
+        }
+      ],
+      "devices": [
+        "cpu"
+      ]
+    },
+    {
+      "software_id": "227caa274bcc1da94cfa",
+      "package": "CARD",
+      "version": "1.1",
+      "commit": "2d64b91abb5cdd0c7f576b1c5d4727c84e7c93a0",
+      "methods": [
+        {
+          "method_id": "M-2ab0591dbc",
+          "name": "CARD",
+          "primary_domain": "spatial"
+        }
+      ],
+      "devices": [
+        "cpu"
+      ]
+    },
+    {
+      "software_id": "6fc8f5c07f5b02d44a47",
+      "package": "BayesSpace",
+      "version": "1.22.0",
+      "commit": null,
+      "methods": [
+        {
+          "method_id": "M-35c36362e9",
+          "name": "BayesSpace",
+          "primary_domain": "spatial"
+        }
+      ],
+      "devices": [
+        "cpu"
+      ]
+    },
+    {
+      "software_id": "80764ccb11a8b902eb60",
+      "package": "baysor",
+      "version": "0.7.1",
+      "commit": null,
+      "methods": [
+        {
+          "method_id": "M-6b10962660",
+          "name": "Baysor",
+          "primary_domain": "spatial"
+        }
+      ],
+      "devices": [
+        "cpu"
+      ]
+    },
+    {
+      "software_id": "d0bff3f698e7b4a79958",
+      "package": "rust-proseg",
+      "version": "3.2.0",
+      "commit": null,
+      "methods": [
+        {
+          "method_id": "M-5cb64daafa",
+          "name": "Proseg",
+          "primary_domain": "spatial"
+        }
+      ],
+      "devices": [
+        "cpu"
+      ]
+    },
+    {
+      "software_id": "cc49af8d5f906a2cd9b3",
+      "package": "SpotSweeper",
+      "version": "1.8.0",
+      "commit": null,
+      "methods": [
+        {
+          "method_id": "M-b706c4b619",
+          "name": "SpotSweeper",
+          "primary_domain": "spatial"
+        }
+      ],
+      "devices": [
+        "cpu"
+      ]
+    },
+    {
+      "software_id": "e320c8beea2d27b65371",
+      "package": "nicheformer",
+      "version": "0.0.1",
+      "commit": "485cadbc5caa15119adfd54228f8a8af835fcabc",
+      "methods": [
+        {
+          "method_id": "M-ab43cc6e65",
+          "name": "Nicheformer",
+          "primary_domain": "spatial"
+        }
+      ],
+      "devices": [
+        "gpu"
+      ]
+    },
+    {
+      "software_id": "b1c24d5636bec03434a4",
+      "package": "Banksy",
+      "version": "1.5.3",
+      "commit": "02f877e861b86d3ca4232733107c5d25a6ef1cae",
+      "methods": [
+        {
+          "method_id": "M-57e3f66807",
+          "name": "BANKSY",
+          "primary_domain": "spatial"
+        }
+      ],
+      "devices": [
+        "cpu"
+      ]
+    },
+    {
+      "software_id": "e2a268412e5ca30de1ec",
+      "package": "novosparc",
+      "version": "0.4.4",
+      "commit": null,
+      "methods": [
+        {
+          "method_id": "M-3218ae5473",
+          "name": "novoSpaRc",
+          "primary_domain": "spatial"
+        }
+      ],
+      "devices": [
+        "cpu"
+      ]
+    },
+    {
+      "software_id": "6ab16656a94ecf1d0215",
+      "package": "DESeq2",
+      "version": "1.52.0",
+      "commit": null,
+      "methods": [
+        {
+          "method_id": "M-e1b331a1d2",
+          "name": "DESeq2",
+          "primary_domain": "bulk_rna"
+        }
+      ],
+      "devices": [
+        "cpu"
+      ]
+    },
+    {
+      "software_id": "03694eb8045e8f5b6c3c",
+      "package": "edgeR",
+      "version": "4.10.7",
+      "commit": null,
+      "methods": [
+        {
+          "method_id": "M-6ca30b8233",
+          "name": "edgeR",
+          "primary_domain": "bulk_rna"
+        }
+      ],
+      "devices": [
+        "cpu"
+      ]
+    },
+    {
+      "software_id": "2ed5d6bc0f377239586f",
+      "package": "limma",
+      "version": "3.68.5",
+      "commit": null,
+      "methods": [
+        {
+          "method_id": "M-da9530f3e2",
+          "name": "limma / voom",
+          "primary_domain": "bulk_rna"
+        },
+        {
+          "method_id": "M-251e382f76",
+          "name": "camera",
+          "primary_domain": "bulk_rna"
+        },
+        {
+          "method_id": "M-08eb6cc88a",
+          "name": "roast",
+          "primary_domain": "bulk_rna"
+        }
+      ],
+      "devices": [
+        "cpu"
+      ]
+    },
+    {
+      "software_id": "16a37c4e13760b07b952",
+      "package": "sva",
+      "version": "3.60.0",
+      "commit": null,
+      "methods": [
+        {
+          "method_id": "M-01ea15a808",
+          "name": "sva",
+          "primary_domain": "bulk_rna"
+        },
+        {
+          "method_id": "M-a115422c82",
+          "name": "ComBat-seq",
+          "primary_domain": "bulk_rna"
+        }
+      ],
+      "devices": [
+        "cpu"
+      ]
+    },
+    {
+      "software_id": "bd057be8bc272aebfad2",
+      "package": "GSVA",
+      "version": "2.6.15",
+      "commit": null,
+      "methods": [
+        {
+          "method_id": "M-64bee0c9e6",
+          "name": "GSVA",
+          "primary_domain": "bulk_rna"
+        }
+      ],
+      "devices": [
+        "cpu"
+      ]
+    },
+    {
+      "software_id": "c0fad2a72486761b5b5e",
+      "package": "clusterProfiler",
+      "version": "4.20.3",
+      "commit": null,
+      "methods": [
+        {
+          "method_id": "M-edc52a9825",
+          "name": "clusterProfiler",
+          "primary_domain": "bulk_rna"
+        }
+      ],
+      "devices": [
+        "cpu"
+      ]
+    },
+    {
+      "software_id": "dd224e480bdab68234fa",
+      "package": "WGCNA",
+      "version": "1.74",
+      "commit": null,
+      "methods": [
+        {
+          "method_id": "M-6fc75a9f68",
+          "name": "WGCNA",
+          "primary_domain": "bulk_rna"
+        }
+      ],
+      "devices": [
+        "cpu"
+      ]
+    },
+    {
+      "software_id": "9fc3b969b857867eac6d",
+      "package": "star",
+      "version": "2.7.11b",
+      "commit": null,
+      "methods": [
+        {
+          "method_id": "M-4e3e01b9af",
+          "name": "STAR",
+          "primary_domain": "bulk_rna"
+        }
+      ],
+      "devices": [
+        "cpu"
+      ]
+    },
+    {
+      "software_id": "a8fe69c8a5172034a1d9",
+      "package": "salmon",
+      "version": "2.12.0",
+      "commit": null,
+      "methods": [
+        {
+          "method_id": "M-4ffcf321c7",
+          "name": "Salmon",
+          "primary_domain": "bulk_rna"
+        }
+      ],
+      "devices": [
+        "cpu"
+      ]
+    },
+    {
+      "software_id": "7fdb9a033c5fdac4052c",
+      "package": "kallisto",
+      "version": "0.52.0",
+      "commit": null,
+      "methods": [
+        {
+          "method_id": "M-e9d442b264",
+          "name": "kallisto",
+          "primary_domain": "bulk_rna"
+        }
+      ],
+      "devices": [
+        "cpu"
+      ]
+    },
+    {
+      "software_id": "7f440dac26e24aac9df5",
+      "package": "hisat2",
+      "version": "2.2.3",
+      "commit": null,
+      "methods": [
+        {
+          "method_id": "M-26cfe82369",
+          "name": "HISAT2",
+          "primary_domain": "bulk_rna"
+        }
+      ],
+      "devices": [
+        "cpu"
+      ]
+    },
+    {
+      "software_id": "e511b5afcb647c6f1f3c",
+      "package": "Rsubread",
+      "version": "2.26.0",
+      "commit": null,
+      "methods": [
+        {
+          "method_id": "M-1cf3682fc3",
+          "name": "Subread / Rsubread / featureCounts",
+          "primary_domain": "bulk_rna"
+        }
+      ],
+      "devices": [
+        "cpu"
+      ]
+    },
+    {
+      "software_id": "199a1c965c61bcf193e2",
+      "package": "rsem",
+      "version": "1.3.3",
+      "commit": null,
+      "methods": [
+        {
+          "method_id": "M-b77e2c3f33",
+          "name": "RSEM",
+          "primary_domain": "bulk_rna"
+        }
+      ],
+      "devices": [
+        "cpu"
+      ]
+    },
+    {
+      "software_id": "89e8e6026d2c961cc41a",
+      "package": "stringtie",
+      "version": "3.0.3",
+      "commit": null,
+      "methods": [
+        {
+          "method_id": "M-b726270e4a",
+          "name": "StringTie",
+          "primary_domain": "bulk_rna"
+        }
+      ],
+      "devices": [
+        "cpu"
+      ]
+    },
+    {
+      "software_id": "3861a58218addc984b1c",
+      "package": "rmats",
+      "version": "4.4.0",
+      "commit": null,
+      "methods": [
+        {
+          "method_id": "M-1a06329b66",
+          "name": "rMATS",
+          "primary_domain": "bulk_rna"
+        }
+      ],
+      "devices": [
+        "cpu"
+      ]
+    },
+    {
+      "software_id": "686e56a00158dd57ba33",
+      "package": "xCell",
+      "version": "1.1.0",
+      "commit": "20e2919eefd37e15af35f29f4944e30697098a28",
+      "methods": [
+        {
+          "method_id": "M-16ffcfb45c",
+          "name": "xCell",
+          "primary_domain": "bulk_rna"
+        }
+      ],
+      "devices": [
+        "cpu"
+      ]
+    },
+    {
+      "software_id": "ef4251b1bc0291362d62",
+      "package": "MCPcounter",
+      "version": "1.2.0",
+      "commit": "b6eac73e91c246fcff0bb1a5c68a816cd588fc48",
+      "methods": [
+        {
+          "method_id": "M-0ed388aa01",
+          "name": "MCP-counter",
+          "primary_domain": "bulk_rna"
+        }
+      ],
+      "devices": [
+        "cpu"
+      ]
+    },
+    {
+      "software_id": "6a2e6a507af6cdbe77fe",
+      "package": "multiqc",
+      "version": "1.35",
+      "commit": null,
+      "methods": [
+        {
+          "method_id": "M-b09e80cccb",
+          "name": "MultiQC",
+          "primary_domain": "bulk_rna"
+        }
+      ],
+      "devices": [
+        "cpu"
+      ]
+    },
+    {
+      "software_id": "fd2c4cce2e4793735f84",
+      "package": "fastp",
+      "version": "1.4.0",
+      "commit": null,
+      "methods": [
+        {
+          "method_id": "M-102c75c5df",
+          "name": "fastp",
+          "primary_domain": "bulk_rna"
+        }
+      ],
+      "devices": [
+        "cpu"
+      ]
+    },
+    {
+      "software_id": "d143514bcc784abf6d5b",
+      "package": "cutadapt",
+      "version": "5.2",
+      "commit": null,
+      "methods": [
+        {
+          "method_id": "M-8732eb2067",
+          "name": "Cutadapt",
+          "primary_domain": "bulk_rna"
+        }
+      ],
+      "devices": [
+        "cpu"
+      ]
+    },
+    {
+      "software_id": "679d2f797694c7ee9233",
+      "package": "samtools",
+      "version": "1.25",
+      "commit": null,
+      "methods": [
+        {
+          "method_id": "M-10345c639a",
+          "name": "SAMtools",
+          "primary_domain": "bulk_rna"
+        }
+      ],
+      "devices": [
+        "cpu"
+      ]
+    },
+    {
+      "software_id": "2dcefe4cb8075de7e040",
+      "package": "trimmomatic",
+      "version": "0.42",
+      "commit": null,
+      "methods": [
+        {
+          "method_id": "M-628af9a021",
+          "name": "Trimmomatic",
+          "primary_domain": "bulk_rna"
+        }
+      ],
+      "devices": [
+        "cpu"
+      ]
+    },
+    {
+      "software_id": "4bfb1d805ff55c8ae1ac",
+      "package": "tximport",
+      "version": "1.40.0",
+      "commit": null,
+      "methods": [
+        {
+          "method_id": "M-d5c6696dd8",
+          "name": "tximport",
+          "primary_domain": "bulk_rna"
+        }
+      ],
+      "devices": [
+        "cpu"
+      ]
+    },
+    {
+      "software_id": "3f4b53bf3affeedf2953",
+      "package": "Statescope",
+      "version": "1.0.8",
+      "commit": null,
+      "methods": [
+        {
+          "method_id": "M-0b8ed155bc",
+          "name": "Statescope",
+          "primary_domain": "bulk_rna"
+        }
+      ],
+      "devices": [
+        "cpu",
+        "gpu"
+      ]
+    },
+    {
+      "software_id": "dfaa6edbc7fd834d2210",
+      "package": "MACS3",
+      "version": "3.1.0",
+      "commit": null,
+      "methods": [
+        {
+          "method_id": "M-6ab1010313",
+          "name": "MACS",
+          "primary_domain": "bulk_atac"
+        }
+      ],
+      "devices": [
+        "cpu"
+      ]
+    },
+    {
+      "software_id": "4360b89b5eb74221e742",
+      "package": "bedtools",
+      "version": "2.31.1",
+      "commit": null,
+      "methods": [
+        {
+          "method_id": "M-dc2af4efa2",
+          "name": "BEDTools",
+          "primary_domain": "bulk_atac"
+        }
+      ],
+      "devices": [
+        "cpu"
+      ]
+    },
+    {
+      "software_id": "06d18d8fca882815a7c1",
+      "package": "deeptools",
+      "version": "4.1.0",
+      "commit": null,
+      "methods": [
+        {
+          "method_id": "M-23b98720d6",
+          "name": "deepTools2",
+          "primary_domain": "bulk_atac"
+        }
+      ],
+      "devices": [
+        "cpu"
+      ]
+    },
+    {
+      "software_id": "860409d15b3f05ee9fb4",
+      "package": "bowtie2",
+      "version": "2.5.5",
+      "commit": null,
+      "methods": [
+        {
+          "method_id": "M-20032103dc",
+          "name": "Bowtie 2",
+          "primary_domain": "bulk_atac"
+        }
+      ],
+      "devices": [
+        "cpu"
+      ]
+    },
+    {
+      "software_id": "0209d1e75b10d91a4d6f",
+      "package": "bwa",
+      "version": "0.7.19",
+      "commit": null,
+      "methods": [
+        {
+          "method_id": "M-8636742662",
+          "name": "BWA",
+          "primary_domain": "bulk_atac"
+        }
+      ],
+      "devices": [
+        "cpu"
+      ]
+    },
+    {
+      "software_id": "a0ffff70f5c127f01e14",
+      "package": "homer",
+      "version": "5.1",
+      "commit": null,
+      "methods": [
+        {
+          "method_id": "M-8a30fca9ea",
+          "name": "HOMER",
+          "primary_domain": "bulk_atac"
+        }
+      ],
+      "devices": [
+        "cpu"
+      ]
+    },
+    {
+      "software_id": "dde51eff24fddafb5803",
+      "package": "meme",
+      "version": "5.5.9",
+      "commit": null,
+      "methods": [
+        {
+          "method_id": "M-5e20d2c76c",
+          "name": "MEME Suite",
+          "primary_domain": "bulk_atac"
+        }
+      ],
+      "devices": [
+        "cpu"
+      ]
+    },
+    {
+      "software_id": "81aa13444a0d459a5aab",
+      "package": "tobias",
+      "version": "0.17.5",
+      "commit": null,
+      "methods": [
+        {
+          "method_id": "M-059b8b880f",
+          "name": "TOBIAS",
+          "primary_domain": "bulk_atac"
+        }
+      ],
+      "devices": [
+        "cpu"
+      ]
+    },
+    {
+      "software_id": "ef8683d072ccb6763060",
+      "package": "ataqv",
+      "version": "1.3.1",
+      "commit": null,
+      "methods": [
+        {
+          "method_id": "M-713282cb94",
+          "name": "ataqv",
+          "primary_domain": "bulk_atac"
+        }
+      ],
+      "devices": [
+        "cpu"
+      ]
+    },
+    {
+      "software_id": "c60aeb72c0de6474bb73",
+      "package": "hmmratac",
+      "version": "1.2.10",
+      "commit": null,
+      "methods": [
+        {
+          "method_id": "M-3018e230a0",
+          "name": "HMMRATAC",
+          "primary_domain": "bulk_atac"
+        }
+      ],
+      "devices": [
+        "cpu"
+      ]
+    },
+    {
+      "software_id": "2b3070468915eeccaa2f",
+      "package": "ChIPseeker",
+      "version": "1.48.1",
+      "commit": null,
+      "methods": [
+        {
+          "method_id": "M-730cb50f7b",
+          "name": "ChIPseeker",
+          "primary_domain": "bulk_atac"
+        }
+      ],
+      "devices": [
+        "cpu"
+      ]
+    },
+    {
+      "software_id": "7533d2424f235f4a20f5",
+      "package": "csaw",
+      "version": "1.46.0",
+      "commit": null,
+      "methods": [
+        {
+          "method_id": "M-06aac977b3",
+          "name": "csaw",
+          "primary_domain": "bulk_atac"
+        }
+      ],
+      "devices": [
+        "cpu"
+      ]
+    }
+  ],
+  "target_images": 100
+}

@@ -11,7 +11,9 @@ import yaml
 from biopack.common import BioPackError,require,sha256,write_json,resolve
 
 ALLOWED_TEXT={'.ipynb','.qmd','.py','.pyx','.pxd','.pxi','.R','.r','.Rmd','.Rd','.md','.rst','.txt','.toml','.yaml','.yml','.json','.cfg','.ini','.sh','.c','.cpp','.h','.f','.f90','.in'}
-EXCLUDED={'.git','.venv','node_modules','__pycache__','.env','.ssh','.aws','.codex','.biopack','model-credentials','model-settings.json','connection.json'}
+EXCLUDED={'.git','.venv','node_modules','__pycache__','.env','.ssh','.aws','.codex','.biopack',
+          '.codebuddy','.codebuddy.json','.workbuddy','.workbuddy.json','model-credentials','model-settings.json','connection.json',
+          '.biopack-remote','.biopack-workspace','studio-targets.json','studio-targets.tmp'}
 ASSET_SUFFIXES={'.rda','.rdata','.rds','.h5','.h5ad','.pkl','.pt','.pth','.feather','.parquet'}
 SOURCE_NAMES={'Dockerfile','LICENSE','Makefile','GNUmakefile','NAMESPACE','DESCRIPTION',
               'Makevars','Makevars.win','Makevars.ucrt','configure','configure.ac',
@@ -52,7 +54,7 @@ def snapshot_tree(source,destination,max_bytes=100_000_000):
     require(source.is_dir(),'E_SOURCE',f'Source directory absent: {source}')
     for path in sorted(source.rglob('*')):
         relative=path.relative_to(source)
-        if any(p in EXCLUDED for p in relative.parts) or path.is_symlink() or not path.is_file(): continue
+        if any(p.lower() in EXCLUDED for p in relative.parts) or path.is_symlink() or not path.is_file(): continue
         # Never include credentials, local data or binary model weights in a code snapshot.
         if path.suffix not in ALLOWED_TEXT and path.name not in SOURCE_NAMES: continue
         if any(w in path.name.lower() for w in ('credential','secret','token','id_rsa')): continue
@@ -120,7 +122,7 @@ def archive_checkout(url,revision,folder):
             # In particular, rendered test images with very long filenames must
             # not prevent reading a package's actual API on Windows.
             included=(relative.suffix in ALLOWED_TEXT or relative.suffix.lower() in ASSET_SUFFIXES or relative.name in SOURCE_NAMES)
-            if any(p in EXCLUDED for p in relative.parts) or not included:
+            if any(p.lower() in EXCLUDED for p in relative.parts) or not included:
                 omitted.append({'path':relative.as_posix(),'size_bytes':member.size,'reason':'not_code_or_inventoried_asset'})
                 continue
             dest=(folder/relative).resolve()
@@ -160,7 +162,7 @@ def resource_inventory(checkout,url,commit,max_files=150):
     for p in sorted(Path(checkout).rglob('*')):
         if p.is_symlink() or not p.is_file() or p.suffix.lower() not in ASSET_SUFFIXES: continue
         relative=p.relative_to(checkout)
-        if any(part in EXCLUDED for part in relative.parts): continue
+        if any(part.lower() in EXCLUDED for part in relative.parts): continue
         if len(assets)>=max_files: break
         assets.append({'path':relative.as_posix(),'size_bytes':p.stat().st_size,'sha256':sha256(p),'included_in_code_snapshot':False,'semantic_compatibility':'not_verified','url':f'https://raw.githubusercontent.com/{urllib.parse.urlparse(url).path.strip("/").removesuffix(".git")}/{commit}/{urllib.parse.quote(relative.as_posix())}' if commit and url.startswith('https://github.com/') else None})
     return assets

@@ -164,6 +164,16 @@ def test_local_service_can_be_used_without_a_key(tmp_path):
     assert not preferences.save(SettingsInput(**value))['has_api_key']
 
 
+@pytest.mark.parametrize('command,expected',[(None,'failed'),('codex.exe','not_run')])
+def test_codex_check_only_reports_local_command(tmp_path,monkeypatch,command,expected):
+    prefs=ModelSettings(tmp_path,{'provider':'codex'})
+    monkeypatch.setattr('shutil.which',lambda name:command if name=='codex' else None)
+    check=prefs.test(SettingsInput(provider='codex'))
+    assert check['status']==expected
+    assert ('未调用模型' if command else '找不到') in check['message']
+    assert 'API' not in check['message']
+
+
 def test_saved_codex_uses_launch_transport_for_new_jobs_only(tmp_path):
     prefs = ModelSettings(tmp_path, {'provider': 'codex', 'codex_transport': 'https'})
     prefs.save(SettingsInput(provider='codex', model='example-model'))

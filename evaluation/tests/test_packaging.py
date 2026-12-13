@@ -44,6 +44,22 @@ def test_environment_conflicts_produce_separate_images():
 def generation():
     return {'adapter_python':'def run(request, loaded, output):\n    return {}, []\n','supporting_files':[],'pip_requirements':['scikit-learn==1.6.1'],'apt_packages':[],'install_commands':[],'notes':[],'algorithm_modified':False}
 
+@pytest.mark.parametrize('argv', [[], ['mkdir', '-p', '/opt/library'], ['bash', '-c', 'true'], ['Rscript', '\x00']])
+def test_install_feedback_identifies_rejected_command_and_valid_alternative(argv):
+    generated = generation()
+    generated['install_commands'] = [['R', '--version'], argv]
+    with pytest.raises(BioPackError) as exc:
+        verify_generation(generated)
+    assert exc.value.code == 'E_DEPENDENCIES'
+    assert 'install_commands[1]' in str(exc.value)
+    assert 'Rscript' in str(exc.value) and 'dir.create' in str(exc.value)
+
+
+def test_install_directory_can_use_allowed_interpreter():
+    generated = generation()
+    generated['install_commands'] = [['Rscript', '-e', "dir.create('/opt/library', recursive=TRUE)"]]
+    verify_generation(generated)
+
 @pytest.mark.parametrize('mutation',['escape','absolute','unpin','import','formula'])
 def test_generated_code_boundaries(mutation):
     g=generation()
@@ -82,6 +98,15 @@ def test_native_helper_uses_readonly_sif_and_no_privileged(tmp_path):
     req={'execution':{'cpus':1,'memory_mb':2048}}
     command=helper_command('apptainer','helper','image.sif',tmp_path,tmp_path/'out',req,'method','checksum','requesthash')
     assert '--privileged' not in command and '--unsquash' in command and 'no-new-privileges' in command
+
+
+def test_singularity_helper_forces_sandbox_without_probing_broken_fuse(tmp_path):
+    from biopack.execution import helper_command
+    req={'execution':{'cpus':1,'memory_mb':2048}}
+    command=helper_command('singularity','helper','image.sif',tmp_path,tmp_path/'out',req,'method','checksum','requesthash')
+    assert '--tmp-sandbox' in command and '--unsquash' not in command
+    assert '--privileged' not in command and '--network' in command
+    assert 'type=volume,target=/var/tmp' in command and 'SINGULARITY_TMPDIR=/var/tmp' in command
     assert '--network' in command and command[command.index('--network')+1]=='none'
     assert command[-6:]==['biotool','run','--request','/run/request.json','--output','/outputs']
     assert any('target=/sif/image.sif,readonly' in x for x in command)

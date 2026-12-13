@@ -183,7 +183,15 @@ def package(manifest,output,goal=None,config_file=None,resume=False):
         saved=read_json(Path(output)/'state.json')
         require(saved.get('interface_configuration_sha256')==sha256(Path(output)/'interface-configuration.json'),'E_FROZEN','Resolved interface configuration changed after freeze')
         config=read_json(Path(output)/'interface-configuration.json')
-    with subprocess.runtime_session(), interface_scope(config):return _package(manifest,output,goal,config_file,resume)
+    destination=Path(output)
+    require(not destination.exists() or resume or not any(destination.iterdir()),'E_OUTPUT_EXISTS','Agent output must be new, or use --resume')
+    runtime=None
+    try:
+        with subprocess.runtime_session(docker_image=(cfg or {}).get('base_image','biopack/core:0.1.0')) as runtime, interface_scope(config):
+            return _package(manifest,output,goal,config_file,resume)
+    finally:
+        if runtime and (destination/'state.json').is_file():
+            write_json(destination/'runtime-sessions'/f'{uuid.uuid4().hex}.json',runtime)
 
 def _package(manifest,output,goal=None,config_file=None,resume=False):
     manifest=Path(manifest).resolve(); folder=Path(output).resolve()

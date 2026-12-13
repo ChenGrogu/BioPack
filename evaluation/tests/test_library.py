@@ -76,6 +76,27 @@ def test_unaccepted_examples_and_path_escapes_not_published(library):
     assert client.post('/api/download-ticket',params={'owner':'entry:'+key,'file':'../secret.json'}).status_code==404
 
 
+def test_delivery_evidence_is_downloadable_without_controller_state(library):
+    client, app, root, _ = library
+    path = bundle(root)
+    expected = ('execution-plan.json', 'input-preflight.json')
+    for name in expected:
+        write_json(path.parent / name, {'kind': name, 'status': 'recorded'})
+    for name in ('agent.yaml', 'connection.json', 'token', 'state.json'):
+        (path.parent / name).write_text('private controller state', encoding='utf-8')
+    register_bundle(path)
+    owner = 'entry:' + entry_id(read_json(path))
+    names = {row['name'] for row in client.get('/api/artifacts', params={'owner': owner}).json()}
+    assert set(expected) <= names
+    for name in expected:
+        response = client.post('/api/download-ticket', params={'owner': owner, 'file': name})
+        assert response.status_code == 200
+        assert client.get(response.json()['url']).content == (path.parent / name).read_bytes()
+    for name in ('agent.yaml', 'connection.json', 'token', 'state.json'):
+        assert name not in names
+        assert client.post('/api/download-ticket', params={'owner': owner, 'file': name}).status_code == 404
+
+
 def test_supplement_requires_matching_bundle_and_unmodified_evidence(library):
     client,app,root,_=library;p=bundle(root);register_bundle(p)
     evidence=p.parent/'evidence';evidence.mkdir();write_json(evidence/'checks.json',{'status':'passed'})

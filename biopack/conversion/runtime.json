@@ -1,0 +1,18 @@
+{
+  "version": "1.0.1rc2",
+  "image_id": "sha256:d81866ab353d4bb17c0e9e23d94f303490489ddb43762e1e629a14aee1a27906",
+  "docker_archive_sha256": "b0b71e11a3a91617326e2a53896cb6333c3aa43e39d0a3e2c610e8490dfc883f",
+  "sif_sha256": "43411eeb843bf2589532bbf7d24aa7b5945d924a2561624833c923889c51a9f6",
+  "scripts": [
+    {
+      "path": "engine.py",
+      "sha256": "f95ddcc76f654e5bd0a6271398853b6e1d4d3ecad2c374c0c28d908cbf1ae131"
+    },
+    {
+      "path": "bridge.R",
+      "sha256": "d4b941cd7b57a441cc91523c525698cbed4ec6f39a224d9cf54626bcd9aee2fd"
+    }
+  ],
+  "environment_base": "sha256:686e7b33e75dc62f4afa1cf2d1f660430fb7ec7173601943708ec441bf1e4be6",
+  "validation": "see component acceptance; SIF existence alone is not execution"
+}

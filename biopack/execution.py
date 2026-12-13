@@ -114,8 +114,8 @@ def runtime_command(runtime,image,staging,output,work,cache,req,tool,image_id,or
 def helper_command(runtime,helper,image,job,output,req,tool,image_id,original_hash,runtime_requirements=None):
     """Run native SIF through a non-root Linux runtime inside Docker on Windows.
 
-    The outer Docker sandbox enforces network/cgroup limits. Native --unsquash
-    avoids needing a FUSE device or privileged container. This is recorded as
+    The outer Docker sandbox enforces network/cgroup limits. Explicit sandbox
+    extraction avoids needing a FUSE device or privileged container. This is recorded as
     nested-runtime evidence, not bare-metal/HPC validation.
     """
     command=runtime_command('docker',helper,job,output,job/'work',job/'cache',req,tool,image_id,original_hash,runtime_requirements)
@@ -141,7 +141,7 @@ def helper_command(runtime,helper,image,job,output,req,tool,image_id,original_ha
     # Keep scratch on private Linux tmpfs for Unix sockets, with an explicit
     # upper bound. Docker's job memory limit still applies to used tmpfs pages.
     command+=extra+['--security-opt','seccomp=unconfined','--tmpfs',f'/tmp:rw,exec,size={scratch_mb}m','--entrypoint',runtime,'--mount',f'type=bind,source={Path(image).resolve()},target=/sif/image.sif,readonly',helper,'exec','--unsquash','--userns','--containall','--cleanenv','--no-home','--no-eval','--pwd','/work']
-    if runtime=='singularity': command.remove('--unsquash')  # CE automatically extracts without a FUSE device.
+    if runtime=='singularity': command[command.index('--unsquash')]='--tmp-sandbox'
     from biopack.hardware import nvidia_required
     if nvidia_required(runtime_requirements): command+=['--nv']
     for path,mode in (('/inputs','ro'),('/assets','ro'),('/run','ro'),('/outputs','rw'),('/work','rw'),('/cache','rw'),('/tmp','rw')): command+=['--bind',f'{path}:{path}:{mode}']

@@ -94,6 +94,7 @@ setInterval(async()=>{if(state.project&&state.session&&!document.hidden){$('retr
 
 // Locale changes update presentation only: no tool call, submission, or form reset.
 window.addEventListener('biopack:locale',()=>{
+ if(!state.project)$('project-title').textContent=BioPackI18n.t("开始一个研究项目");
  renderRecords();renderConversation();renderJobs();renderMethod();
  if(state.lastFiles)renderFiles(state.lastFiles.job,state.lastFiles.result);
  if(state.job)showJob(state.job).catch(e=>notice(e.message));

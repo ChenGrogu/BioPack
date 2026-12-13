@@ -86,6 +86,40 @@ def test_historical_mapping_status_is_not_fabricated():
     assert assessment['status'] == 'not_run' and value is None
 
 
+def test_provisional_mapping_failure_does_not_discard_independent_valid_workflow():
+    from biopack.packaging.planner import map_proposed_capability
+    good=capability(); bad=capability(); bad['capability_id']='provisional'
+    malformed=copy.deepcopy(bad['interface_mapping'])
+    malformed['outputs'].append({'field':'invented','method_result':'value','evidence':bad['evidence']})
+    class Model:
+        config={'max_discovery_repairs':1}
+        def ask(self,purpose,payload,schema):return copy.deepcopy(malformed)
+    map_proposed_capability(Model(),bad,source_report(),source_report()['sources'])
+    result=attach_plans({'capabilities':[good,bad]},source_report())
+    assert good['status']=='matched' and good['contract_assessment']['status']=='passed'
+    assert bad['status']=='ambiguous_profile' and 'execution_plan' not in bad
+    assert len(bad['mapping_attempts'])==2
+    assert all(x['error']['code']=='E_PLAN' for x in bad['mapping_attempts'])
+    with pytest.raises(BioPackError,match='invents'):assess_mapping(bad,source_report())
+
+
+def test_provisional_mapping_repair_still_checks_literal_evidence():
+    from biopack.packaging.planner import map_proposed_capability
+    cap=capability(); correct=copy.deepcopy(cap['interface_mapping'])
+    malformed=copy.deepcopy(correct);malformed['outputs'][0]['evidence'][0]['quote']='invented quote'
+    class Model:
+        config={'max_discovery_repairs':1}
+        calls=0
+        def ask(self,purpose,payload,schema):
+            self.calls+=1
+            if self.calls==2:assert payload['validation_failure']['code']=='E_EVIDENCE'
+            return copy.deepcopy(malformed if self.calls==1 else correct)
+    map_proposed_capability(Model(),cap,source_report(),source_report()['sources'])
+    assert cap['status']=='matched'
+    assert [a['status'] for a in cap['mapping_attempts']]==['rejected','checked']
+    assert assess_mapping(cap,source_report())[0]['status']=='passed'
+
+
 def test_execution_plan_and_source_evidence_are_frozen():
     value = plan(); verify_plan(value, source_report())
     edited = copy.deepcopy(value); edited['mapping']['inputs'][0]['method_argument'] = 'normalized'

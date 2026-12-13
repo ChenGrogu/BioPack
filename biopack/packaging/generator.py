@@ -9,6 +9,8 @@ from biopack.packaging.schemas import GENERATION
 from biopack.packaging.sources import download
 from biopack.interfaces.registry import schema_value, active_config
 
+INSTALL_PROGRAMS = ('python', 'python3', 'pip', 'Rscript', 'R', 'make', 'cmake')
+
 def verify_generation(generated,capability=None):
     require(not generated['algorithm_modified'],'E_ALGORITHM_MODIFIED','Core algorithm changes cannot count as automatic packaging')
     try: tree=ast.parse(generated['adapter_python'])
@@ -35,8 +37,12 @@ def verify_generation(generated,capability=None):
             require(expected.url is None and len(resolved)==1 and expected.specifier.contains(resolved[0]) and expected.extras<=pins[key].extras,'E_DEPENDENCIES','Resolved dependency pin does not satisfy discovered source constraint: '+raw)
     for package in generated['apt_packages']:
         require(re.fullmatch('[a-z0-9][a-z0-9+.:=~_-]*',package),'E_DEPENDENCIES','Invalid apt package token')
-    for cmd in generated['install_commands']:
-        require(cmd and cmd[0] in ('python','python3','pip','Rscript','R','make','cmake') and all(isinstance(x,str) and '\x00' not in x for x in cmd),'E_DEPENDENCIES','Invalid installation argv')
+    for index, cmd in enumerate(generated['install_commands']):
+        require(cmd and cmd[0] in INSTALL_PROGRAMS and all(isinstance(x,str) and '\x00' not in x for x in cmd),
+                'E_DEPENDENCIES', f'Invalid installation argv at install_commands[{index}]. '
+                f'Use a nonempty argument list starting with one of {", ".join(INSTALL_PROGRAMS)}; '
+                'all arguments must be strings without NUL bytes. For directory creation use '
+                'Python pathlib or R dir.create via an allowed interpreter; shell commands are not accepted.')
 
 def generate(model,capability,source_report,feedback=None,previous=None):
     from biopack.packaging.contracts import verify_plan
@@ -68,6 +74,7 @@ Satisfy EVERY constraint from capability.environment.pip with exact installation
 Do not assume repository is installed just because its source is copied. Do not install unpinned latest dependencies.
 Validation examples/expected results are deliberately not provided. Frozen validators are read-only.
 Use baseline schema output types exactly; do not edit protocol or validator code. Document every conversion.'''
+    api += '\ninstall_commands are argument arrays, never shell strings. The only permitted first arguments are '+', '.join(INSTALL_PROGRAMS)+'. Use Python pathlib or R dir.create for installation directories instead of a standalone mkdir command. Source and helper installation paths given here are the actual builder paths; earlier source text or user examples do not override them.'
     if capability.get('python_environment')=='isolated':
         api=api.replace('/opt/biopack/','/opt/biopack-isolated/')
         from biopack.packaging.dependencies import ISOLATED_PROTOCOL_REQUIREMENTS

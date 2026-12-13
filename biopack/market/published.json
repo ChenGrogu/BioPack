@@ -1,0 +1,1618 @@
+[
+  {
+    "id": "amulet",
+    "name": "AMULET",
+    "package": "amulet",
+    "version": "1.1",
+    "device": "CPU",
+    "repository": "chengrogu/biopack-amulet",
+    "tag": "1.1-cpu-r1",
+    "digest": "sha256:8685ebee63dcf2702f979c9bfa4daba4694f003008138f00fcdf6d872a16d5e7",
+    "external_resources": 0,
+    "upstream": "https://github.com/UcarLab/AMULET",
+    "size_bytes": 611306761,
+    "description": "去污染与双细胞",
+    "domains": [
+      "scatac"
+    ]
+  },
+  {
+    "id": "archr",
+    "name": "ArchR",
+    "package": "ArchR",
+    "version": "1.0.3",
+    "device": "CPU",
+    "repository": "chengrogu/biopack-archr",
+    "tag": "1.0.3-cpu-r1",
+    "digest": "sha256:5162e0834d0a016e0639e0c1a09f084d1b35dcc9d40351b4836d3829d51aa0e5",
+    "external_resources": 0,
+    "upstream": "https://github.com/GreenleafLab/ArchR",
+    "size_bytes": 1977667344,
+    "description": "分析平台与工作流",
+    "domains": [
+      "scatac",
+      "rna_atac"
+    ]
+  },
+  {
+    "id": "ataqv",
+    "name": "ataqv",
+    "package": "ataqv",
+    "version": "1.3.1",
+    "device": "CPU",
+    "repository": "chengrogu/biopack-ataqv",
+    "tag": "1.3.1-cpu-r1",
+    "digest": "sha256:9171dbe56055ed395866e79c97bcc6a82d48557f02b5e4433b67b6a73b185585",
+    "external_resources": 0,
+    "upstream": "https://github.com/ParkerLab/ataqv/",
+    "size_bytes": 362459696,
+    "description": "细胞/样本质控",
+    "domains": [
+      "bulk_atac"
+    ]
+  },
+  {
+    "id": "banksy",
+    "name": "BANKSY",
+    "package": "Banksy",
+    "version": "1.5.3",
+    "device": "CPU",
+    "repository": "chengrogu/biopack-banksy",
+    "tag": "1.5.3-cpu-r1",
+    "digest": "sha256:1e7629dfbfcf5d9cbe0a191fefefbf15e16a35f81e8538d9448d32b194a4bac9",
+    "external_resources": 0,
+    "upstream": "https://github.com/prabhakarlab/Banksy",
+    "size_bytes": 1838195302,
+    "description": "空间域/变异基因",
+    "domains": [
+      "spatial"
+    ]
+  },
+  {
+    "id": "bayesspace",
+    "name": "BayesSpace",
+    "package": "BayesSpace",
+    "version": "1.22.0",
+    "device": "CPU",
+    "repository": "chengrogu/biopack-bayesspace",
+    "tag": "1.22.0-cpu-r1",
+    "digest": "sha256:a23c37b46dc8f28c4a32aa002ccc471c7ce579c2482537fc88514403371ad4f4",
+    "external_resources": 0,
+    "upstream": "https://bioconductor.org/packages/BayesSpace",
+    "size_bytes": 1945836498,
+    "description": "空间域/变异基因",
+    "domains": [
+      "spatial"
+    ]
+  },
+  {
+    "id": "baysor",
+    "name": "Baysor",
+    "package": "baysor",
+    "version": "0.7.1",
+    "device": "CPU",
+    "repository": "chengrogu/biopack-baysor",
+    "tag": "0.7.1-cpu-r1",
+    "digest": "sha256:b167d6ec05e7c6a75c1a84d410f3d492d7888dbb3f51c199391a6e619043a2bc",
+    "external_resources": 0,
+    "upstream": "https://github.com/kharchenkolab/Baysor",
+    "size_bytes": 1645170887,
+    "description": "分割/分子分配",
+    "domains": [
+      "spatial"
+    ]
+  },
+  {
+    "id": "bedtools",
+    "name": "BEDTools",
+    "package": "bedtools",
+    "version": "2.31.1",
+    "device": "CPU",
+    "repository": "chengrogu/biopack-bedtools",
+    "tag": "2.31.1-cpu-r1",
+    "digest": "sha256:765f2e5eae5653ef1c445b4b9bde5f78c367029a146453f3245463cef95a94df",
+    "external_resources": 0,
+    "upstream": "https://github.com/arq5x/bedtools2",
+    "size_bytes": 255334223,
+    "description": "峰识别与区域处理",
+    "domains": [
+      "bulk_atac",
+      "scatac",
+      "bulk_rna"
+    ]
+  },
+  {
+    "id": "bowtie2",
+    "name": "Bowtie 2",
+    "package": "bowtie2",
+    "version": "2.5.5",
+    "device": "CPU",
+    "repository": "chengrogu/biopack-bowtie2",
+    "tag": "2.5.5-cpu-r1",
+    "digest": "sha256:03ff9de20500a317261d30d4962d7e84e3aebb40a69dead3a20185edc8aa1c3a",
+    "external_resources": 0,
+    "upstream": "https://github.com/BenLangmead/bowtie2",
+    "size_bytes": 302603413,
+    "description": "比对与定量",
+    "domains": [
+      "bulk_atac",
+      "scatac"
+    ]
+  },
+  {
+    "id": "bwa",
+    "name": "BWA",
+    "package": "bwa",
+    "version": "0.7.19",
+    "device": "CPU",
+    "repository": "chengrogu/biopack-bwa",
+    "tag": "0.7.19-cpu-r1",
+    "digest": "sha256:aad00096b88a8d19f79790ac0305fca67e67dea158dace793a91afff981c03de",
+    "external_resources": 0,
+    "upstream": "https://github.com/lh3/bwa",
+    "size_bytes": 269834128,
+    "description": "比对与定量",
+    "domains": [
+      "bulk_atac",
+      "scatac"
+    ]
+  },
+  {
+    "id": "card",
+    "name": "CARD",
+    "package": "CARD",
+    "version": "1.1",
+    "device": "CPU",
+    "repository": "chengrogu/biopack-card",
+    "tag": "1.1-cpu-r1",
+    "digest": "sha256:d5911ba8fc23cf22a685fc5b27483df160746023a07d19c98d9b0dfec46303dc",
+    "external_resources": 0,
+    "upstream": "https://github.com/YingMa0107/CARD",
+    "size_bytes": 1875175573,
+    "description": "空间定位/去卷积",
+    "domains": [
+      "spatial"
+    ]
+  },
+  {
+    "id": "cell2location",
+    "name": "cell2location",
+    "package": "cell2location",
+    "version": "0.1.5",
+    "device": "CPU",
+    "repository": "chengrogu/biopack-cell2location",
+    "tag": "0.1.5-cpu-r1",
+    "digest": "sha256:874ce593e33ff83fed092f842df0f4104ae96405108e6ebec9775de61ca8198f",
+    "external_resources": 0,
+    "upstream": "https://github.com/BayraktarLab/cell2location",
+    "size_bytes": 868830727,
+    "description": "空间定位/去卷积",
+    "domains": [
+      "spatial"
+    ]
+  },
+  {
+    "id": "cell2location-gpu",
+    "name": "cell2location",
+    "package": "cell2location",
+    "version": "0.1.5",
+    "device": "GPU",
+    "repository": "chengrogu/biopack-cell2location",
+    "tag": "0.1.5-gpu-cu121-r1",
+    "digest": "sha256:ff7ec62bec55974b3d10bf4038b7d9a2d0f5e3a77fe76e0d7ea7e2d5190b8b10",
+    "external_resources": 0,
+    "upstream": "https://github.com/BayraktarLab/cell2location",
+    "size_bytes": 3552717997,
+    "description": "空间定位/去卷积",
+    "domains": [
+      "spatial"
+    ]
+  },
+  {
+    "id": "cellchat",
+    "name": "CellChat",
+    "package": "CellChat",
+    "version": "2.1.2",
+    "device": "CPU",
+    "repository": "chengrogu/biopack-cellchat",
+    "tag": "2.1.2-cpu-r1",
+    "digest": "sha256:cd3df303c8416d777baae18359f46d053b005db0672d2107afb696dcd19b59fc",
+    "external_resources": 0,
+    "upstream": "https://github.com/jinworks/CellChat",
+    "size_bytes": 1884056979,
+    "description": "细胞通讯",
+    "domains": [
+      "scrna"
+    ]
+  },
+  {
+    "id": "cellphonedb",
+    "name": "CellPhoneDB",
+    "package": "cellphonedb",
+    "version": "5.0.1",
+    "device": "CPU",
+    "repository": "chengrogu/biopack-cellphonedb",
+    "tag": "5.0.1-cpu-r1",
+    "digest": "sha256:dd10e7bdbc06cdf497621878d824ab5684d1acb484b21f4251e1001ab31d4f06",
+    "external_resources": 0,
+    "upstream": "https://github.com/ventolab/CellphoneDB",
+    "size_bytes": 505002148,
+    "description": "细胞通讯",
+    "domains": [
+      "scrna"
+    ]
+  },
+  {
+    "id": "celltypist",
+    "name": "CellTypist",
+    "package": "celltypist",
+    "version": "1.7.1",
+    "device": "CPU",
+    "repository": "chengrogu/biopack-celltypist",
+    "tag": "1.7.1-cpu-r1",
+    "digest": "sha256:5f1f78ecf170ef268564f1aa553cea43e3e82d1ee856d7b250560db7cd043c2d",
+    "external_resources": 0,
+    "upstream": "https://github.com/Teichlab/celltypist",
+    "size_bytes": 508890765,
+    "description": "注释/标签转移",
+    "domains": [
+      "scrna"
+    ]
+  },
+  {
+    "id": "chipseeker",
+    "name": "ChIPseeker",
+    "package": "ChIPseeker",
+    "version": "1.48.1",
+    "device": "CPU",
+    "repository": "chengrogu/biopack-chipseeker",
+    "tag": "1.48.1-cpu-r1",
+    "digest": "sha256:99f97b7fe279a57ac7d51758218f41ec59f80137d5373b442c502a66dde7106f",
+    "external_resources": 0,
+    "upstream": "https://bioconductor.org/packages/ChIPseeker",
+    "size_bytes": 1992402945,
+    "description": "区域注释与富集",
+    "domains": [
+      "bulk_atac",
+      "scatac"
+    ]
+  },
+  {
+    "id": "chromvar",
+    "name": "chromVAR",
+    "package": "chromVAR",
+    "version": "1.34.1",
+    "device": "CPU",
+    "repository": "chengrogu/biopack-chromvar",
+    "tag": "1.34.1-cpu-r1",
+    "digest": "sha256:3f3ca0136bf319ddf450230f5ce2603fe7ddbf652ab6595c04ec5b02094e2f82",
+    "external_resources": 0,
+    "upstream": "https://github.com/GreenleafLab/chromVAR",
+    "size_bytes": 1862506429,
+    "description": "motif/TF活性与足迹",
+    "domains": [
+      "scatac",
+      "bulk_atac"
+    ]
+  },
+  {
+    "id": "cicero",
+    "name": "Cicero",
+    "package": "cicero",
+    "version": "1.29.2",
+    "device": "CPU",
+    "repository": "chengrogu/biopack-cicero",
+    "tag": "1.29.2-cpu-r1",
+    "digest": "sha256:302d413193c5c9737c533e6e68c3ce6007c42ab121b54e2856abe937a3915961",
+    "external_resources": 0,
+    "upstream": "https://github.com/cole-trapnell-lab/cicero-release",
+    "size_bytes": 1955459892,
+    "description": "peak–gene关联",
+    "domains": [
+      "scatac"
+    ]
+  },
+  {
+    "id": "clusterprofiler",
+    "name": "clusterProfiler",
+    "package": "clusterProfiler",
+    "version": "4.20.3",
+    "device": "CPU",
+    "repository": "chengrogu/biopack-clusterprofiler",
+    "tag": "4.20.3-cpu-r1",
+    "digest": "sha256:b0f0af5c6d6ad3e1460e2c441c43bec36f5f3b93db69f403bec42356e9ae78d3",
+    "external_resources": 0,
+    "upstream": "https://bioconductor.org/packages/clusterProfiler",
+    "size_bytes": 1878169309,
+    "description": "功能富集与通路评分",
+    "domains": [
+      "bulk_rna",
+      "scrna",
+      "bulk_atac",
+      "scatac"
+    ]
+  },
+  {
+    "id": "cobolt",
+    "name": "Cobolt",
+    "package": "cobolt",
+    "version": "0.0.1",
+    "device": "CPU",
+    "repository": "chengrogu/biopack-cobolt",
+    "tag": "0.0.1-cpu-r1",
+    "digest": "sha256:a0c85ca82223921b51760524e024c70030afe36af4ff6b7e2164f294b8f114ae",
+    "external_resources": 0,
+    "upstream": "https://github.com/boyinggong/cobolt",
+    "size_bytes": 1129247490,
+    "description": "跨模态整合/匹配/预测",
+    "domains": [
+      "rna_atac"
+    ]
+  },
+  {
+    "id": "cobolt-gpu",
+    "name": "Cobolt",
+    "package": "cobolt",
+    "version": "0.0.1",
+    "device": "GPU",
+    "repository": "chengrogu/biopack-cobolt",
+    "tag": "0.0.1-gpu-cu121-r1",
+    "digest": "sha256:c8e19240bac131ff045f7c1bbe857506c1ad5563cdecbfd97510eee61406fe1b",
+    "external_resources": 0,
+    "upstream": "https://github.com/boyinggong/cobolt",
+    "size_bytes": 3475837383,
+    "description": "跨模态整合/匹配/预测",
+    "domains": [
+      "rna_atac"
+    ]
+  },
+  {
+    "id": "copykat",
+    "name": "CopyKAT",
+    "package": "copykat",
+    "version": "1.2.5",
+    "device": "CPU",
+    "repository": "chengrogu/biopack-copykat",
+    "tag": "1.2.5-cpu-r1",
+    "digest": "sha256:fd2b92d2c3a9af1178b93e1e145188d5169e4abf9bf8cf3229b23cc8c543fd0d",
+    "external_resources": 0,
+    "upstream": "https://github.com/navinlabcode/copykat",
+    "size_bytes": 1790485113,
+    "description": "CNV/恶性细胞推断",
+    "domains": [
+      "scrna"
+    ]
+  },
+  {
+    "id": "cosmos",
+    "name": "COSMOS",
+    "package": "COSMOS",
+    "version": "56ea355be51e64d9253e2871b8bd447fdfd0d230",
+    "device": "CPU",
+    "repository": "chengrogu/biopack-cosmos",
+    "tag": "56ea355be51e64d9253e2871b8bd447fdfd0d230-cpu-r1",
+    "digest": "sha256:a4f16dac9871df78eaf41db615f5e7d634cd1b4c0c45b94c60535cad432e0aea",
+    "external_resources": 0,
+    "upstream": "https://github.com/Lin-Xu-lab/COSMOS",
+    "size_bytes": 748539953,
+    "description": "跨模态整合/匹配/预测",
+    "domains": [
+      "spatial",
+      "rna_atac"
+    ]
+  },
+  {
+    "id": "cosmos-gpu",
+    "name": "COSMOS",
+    "package": "COSMOS",
+    "version": "56ea355be51e64d9253e2871b8bd447fdfd0d230",
+    "device": "GPU",
+    "repository": "chengrogu/biopack-cosmos",
+    "tag": "56ea355be51e64d9253e2871b8bd447fdfd0d230-gpu-cu121-r1",
+    "digest": "sha256:a974804f1df47c036b4d42977c2d683e6abdeb1904126f48f7b75fdd6e3d5498",
+    "external_resources": 0,
+    "upstream": "https://github.com/Lin-Xu-lab/COSMOS",
+    "size_bytes": 3432417290,
+    "description": "跨模态整合/匹配/预测",
+    "domains": [
+      "spatial",
+      "rna_atac"
+    ]
+  },
+  {
+    "id": "csaw",
+    "name": "csaw",
+    "package": "csaw",
+    "version": "1.46.0",
+    "device": "CPU",
+    "repository": "chengrogu/biopack-csaw",
+    "tag": "1.46.0-cpu-r1",
+    "digest": "sha256:0389542ed838ec4d366891aca8b5a2da46e3082f1c97d31a19630d7764f838c2",
+    "external_resources": 0,
+    "upstream": "https://bioconductor.org/packages/csaw",
+    "size_bytes": 1814018106,
+    "description": "差异表达/可及性",
+    "domains": [
+      "bulk_atac"
+    ]
+  },
+  {
+    "id": "cutadapt",
+    "name": "Cutadapt",
+    "package": "cutadapt",
+    "version": "5.2",
+    "device": "CPU",
+    "repository": "chengrogu/biopack-cutadapt",
+    "tag": "5.2-cpu-r1",
+    "digest": "sha256:21dd6143fe216bfd3737ca00bb33d436a3e33207e0df796278be7f329fa3d25e",
+    "external_resources": 0,
+    "upstream": "https://github.com/marcelm/cutadapt",
+    "size_bytes": 235030179,
+    "description": "读段质控与预处理",
+    "domains": [
+      "bulk_rna",
+      "bulk_atac",
+      "scrna",
+      "scatac"
+    ]
+  },
+  {
+    "id": "deeptools",
+    "name": "deepTools2",
+    "package": "deeptools",
+    "version": "4.1.0",
+    "device": "CPU",
+    "repository": "chengrogu/biopack-deeptools",
+    "tag": "4.1.0-cpu-r1",
+    "digest": "sha256:3b7a4799a44172a8e4023f15868924a96b66b10d598734a0a678b0a93ad00185",
+    "external_resources": 0,
+    "upstream": "https://github.com/deeptools/deepTools",
+    "size_bytes": 395555137,
+    "description": "分析平台与工作流",
+    "domains": [
+      "bulk_atac",
+      "bulk_rna"
+    ]
+  },
+  {
+    "id": "deseq2",
+    "name": "DESeq2",
+    "package": "DESeq2",
+    "version": "1.52.0",
+    "device": "CPU",
+    "repository": "chengrogu/biopack-deseq2",
+    "tag": "1.52.0-cpu-r1",
+    "digest": "sha256:0b8fce2877037679f995d351dcca8c1989df2cef56516f8c4ff8ab24514d7b8c",
+    "external_resources": 0,
+    "upstream": "https://bioconductor.org/packages/DESeq2",
+    "size_bytes": 1793027182,
+    "description": "差异表达/可及性",
+    "domains": [
+      "bulk_rna",
+      "bulk_atac",
+      "scrna",
+      "scatac"
+    ]
+  },
+  {
+    "id": "doubletfinder",
+    "name": "DoubletFinder",
+    "package": "DoubletFinder",
+    "version": "2.0.6",
+    "device": "CPU",
+    "repository": "chengrogu/biopack-doubletfinder",
+    "tag": "2.0.6-cpu-r1",
+    "digest": "sha256:1bc592566add5bd948ce2174f5bf3f9f07c9bd0e8e2daf986f84ea13de588aa4",
+    "external_resources": 0,
+    "upstream": "https://github.com/chris-mcginnis-ucsf/DoubletFinder",
+    "size_bytes": 1825064856,
+    "description": "去污染与双细胞",
+    "domains": [
+      "scrna"
+    ]
+  },
+  {
+    "id": "dreamlet",
+    "name": "dreamlet",
+    "package": "dreamlet",
+    "version": "1.10.0",
+    "device": "CPU",
+    "repository": "chengrogu/biopack-dreamlet",
+    "tag": "1.10.0-cpu-r1",
+    "digest": "sha256:a8708d81afd78e665b49acb5274ce71d6c01de82eec7ea05a8cb147e367d5c61",
+    "external_resources": 0,
+    "upstream": "https://diseaseneurogenomics.github.io/dreamlet",
+    "size_bytes": 2083490835,
+    "description": "差异表达/可及性",
+    "domains": [
+      "scrna"
+    ]
+  },
+  {
+    "id": "dropletutils",
+    "name": "EmptyDrops",
+    "package": "DropletUtils",
+    "version": "1.32.1",
+    "device": "CPU",
+    "repository": "chengrogu/biopack-dropletutils",
+    "tag": "1.32.1-cpu-r1",
+    "digest": "sha256:257b044a12a1146b58e0ffb0bc3e4b4f8f1d14ffd02dad5488e2d1bde3ac7d1a",
+    "external_resources": 0,
+    "upstream": "https://bioconductor.org/packages/DropletUtils",
+    "size_bytes": 1866132700,
+    "description": "细胞/样本质控",
+    "domains": [
+      "scrna"
+    ]
+  },
+  {
+    "id": "edger",
+    "name": "edgeR",
+    "package": "edgeR",
+    "version": "4.10.7",
+    "device": "CPU",
+    "repository": "chengrogu/biopack-edger",
+    "tag": "4.10.7-cpu-r1",
+    "digest": "sha256:b8cb35ca1ed9c24ac6fcb686f76f298b948e1f657819928eb7f59a344fd193c1",
+    "external_resources": 0,
+    "upstream": "https://bioconductor.org/packages/edgeR",
+    "size_bytes": 1743961648,
+    "description": "差异表达/可及性",
+    "domains": [
+      "bulk_rna",
+      "bulk_atac",
+      "scrna",
+      "scatac"
+    ]
+  },
+  {
+    "id": "fastp",
+    "name": "fastp",
+    "package": "fastp",
+    "version": "1.4.0",
+    "device": "CPU",
+    "repository": "chengrogu/biopack-fastp",
+    "tag": "1.4.0-cpu-r1",
+    "digest": "sha256:fa135b30e275e98647c2cfed6de2b4f2513e5f4813878e24a0e8032e1b30338a",
+    "external_resources": 0,
+    "upstream": "https://github.com/OpenGene/fastp",
+    "size_bytes": 260647085,
+    "description": "读段质控与预处理",
+    "domains": [
+      "bulk_rna",
+      "bulk_atac",
+      "scrna",
+      "scatac"
+    ]
+  },
+  {
+    "id": "geneformer-gpu",
+    "name": "Geneformer",
+    "package": "geneformer",
+    "version": "0.1.0",
+    "device": "GPU",
+    "repository": "chengrogu/biopack-geneformer",
+    "tag": "0.1.0-gpu-cu121-r1",
+    "digest": "sha256:2a18e6bbd73e017ae947e4f4f6f103689e4a5554336386cccd023e0e735381f9",
+    "external_resources": 0,
+    "upstream": "https://huggingface.co/ctheodoris/Geneformer",
+    "size_bytes": 3783438337,
+    "description": "细胞基础模型",
+    "domains": [
+      "scrna"
+    ]
+  },
+  {
+    "id": "gsva",
+    "name": "GSVA",
+    "package": "GSVA",
+    "version": "2.6.15",
+    "device": "CPU",
+    "repository": "chengrogu/biopack-gsva",
+    "tag": "2.6.15-cpu-r1",
+    "digest": "sha256:96e608d22e062c0b897ae9827df0e7e229d3f4387f67bea72eef83edcce32405",
+    "external_resources": 0,
+    "upstream": "https://bioconductor.org/packages/GSVA",
+    "size_bytes": 1881036026,
+    "description": "功能富集与通路评分",
+    "domains": [
+      "bulk_rna",
+      "scrna"
+    ]
+  },
+  {
+    "id": "harmony",
+    "name": "Harmony",
+    "package": "harmony",
+    "version": "2.0.5",
+    "device": "CPU",
+    "repository": "chengrogu/biopack-harmony",
+    "tag": "2.0.5-cpu-r1",
+    "digest": "sha256:8d7ce031db02fbdf1ef6bff23c8fe74226d606d2e961cb7f6cc0c20d58fb2703",
+    "external_resources": 0,
+    "upstream": "https://github.com/immunogenomics/harmony",
+    "size_bytes": 1760939688,
+    "description": "批次整合与变异分析",
+    "domains": [
+      "scrna"
+    ]
+  },
+  {
+    "id": "hisat2",
+    "name": "HISAT2",
+    "package": "hisat2",
+    "version": "2.2.3",
+    "device": "CPU",
+    "repository": "chengrogu/biopack-hisat2",
+    "tag": "2.2.3-cpu-r1",
+    "digest": "sha256:fc2e96e0732f153d733e1b94babaf47daa5fef858e3caf870a777e482eba224c",
+    "external_resources": 0,
+    "upstream": "https://github.com/DaehwanKimLab/hisat2",
+    "size_bytes": 727530840,
+    "description": "比对与定量",
+    "domains": [
+      "bulk_rna"
+    ]
+  },
+  {
+    "id": "hmmratac",
+    "name": "HMMRATAC",
+    "package": "hmmratac",
+    "version": "1.2.10",
+    "device": "CPU",
+    "repository": "chengrogu/biopack-hmmratac",
+    "tag": "1.2.10-cpu-r1",
+    "digest": "sha256:b20b1d88b14ab54b9504f732417f14627f97e6f8ef1bd1296e91a7937e6242cf",
+    "external_resources": 0,
+    "upstream": "https://github.com/LiuLabUB/HMMRATAC",
+    "size_bytes": 537246094,
+    "description": "峰识别与区域处理",
+    "domains": [
+      "bulk_atac"
+    ]
+  },
+  {
+    "id": "kallisto",
+    "name": "kallisto",
+    "package": "kallisto",
+    "version": "0.52.0",
+    "device": "CPU",
+    "repository": "chengrogu/biopack-kallisto",
+    "tag": "0.52.0-cpu-r1",
+    "digest": "sha256:c3a82dfee46ebe549c27b0f09f70b045d72c59fe494c8bf8df7f4efa4eed4e04",
+    "external_resources": 0,
+    "upstream": "https://github.com/pachterlab/kallisto",
+    "size_bytes": 290104063,
+    "description": "比对与定量",
+    "domains": [
+      "bulk_rna"
+    ]
+  },
+  {
+    "id": "limma",
+    "name": "limma / voom / camera / roast",
+    "package": "limma",
+    "version": "3.68.5",
+    "device": "CPU",
+    "repository": "chengrogu/biopack-limma",
+    "tag": "3.68.5-cpu-r1",
+    "digest": "sha256:2b1bfae7a9a0aed6af4ecf1d6e729bf53cb0d53e9ee62a0c698a3408fb8689b9",
+    "external_resources": 0,
+    "upstream": "https://bioconductor.org/packages/limma",
+    "size_bytes": 1740223789,
+    "description": "差异表达/可及性、功能富集与通路评分",
+    "domains": [
+      "bulk_rna",
+      "bulk_atac",
+      "scrna"
+    ]
+  },
+  {
+    "id": "macs3",
+    "name": "MACS",
+    "package": "MACS3",
+    "version": "3.1.0",
+    "device": "CPU",
+    "repository": "chengrogu/biopack-macs3",
+    "tag": "3.1.0-cpu-r1",
+    "digest": "sha256:91e208c8157014b31767c4565d22d83d44fcfc131af2ec6c039b3c06ac98830a",
+    "external_resources": 0,
+    "upstream": "https://github.com/macs3-project/MACS",
+    "size_bytes": 421949393,
+    "description": "峰识别与区域处理",
+    "domains": [
+      "bulk_atac",
+      "scatac"
+    ]
+  },
+  {
+    "id": "mast",
+    "name": "MAST",
+    "package": "MAST",
+    "version": "1.38.0",
+    "device": "CPU",
+    "repository": "chengrogu/biopack-mast",
+    "tag": "1.38.0-cpu-r1",
+    "digest": "sha256:3e05d0a64aa943a596c67d1e82df5b88f410a710e654bbbf68ba71f87bfa1991",
+    "external_resources": 0,
+    "upstream": "http://www.github.com/RGLab/MAST",
+    "size_bytes": 1784771303,
+    "description": "差异表达/可及性",
+    "domains": [
+      "scrna"
+    ]
+  },
+  {
+    "id": "mcpcounter",
+    "name": "MCP-counter",
+    "package": "MCPcounter",
+    "version": "1.2.0",
+    "device": "CPU",
+    "repository": "chengrogu/biopack-mcpcounter",
+    "tag": "1.2.0-cpu-r1",
+    "digest": "sha256:74e91423256efe325c55098764e9f8ca398a61f7d2e7a4599ec53b5293a1d15b",
+    "external_resources": 0,
+    "upstream": "http://github.com/ebecht/MCPcounter",
+    "size_bytes": 1733963110,
+    "description": "细胞组成与反卷积",
+    "domains": [
+      "bulk_rna"
+    ]
+  },
+  {
+    "id": "mofa2",
+    "name": "MOFA / MOFA+",
+    "package": "MOFA2",
+    "version": "1.22.1",
+    "device": "CPU",
+    "repository": "chengrogu/biopack-mofa2",
+    "tag": "1.22.1-cpu-r1",
+    "digest": "sha256:200d0dba0ba7ec4904d3429565d1c4c5f2082f5e726b8a741a15f224e3a85be5",
+    "external_resources": 0,
+    "upstream": "https://github.com/bioFAM/MOFA2",
+    "size_bytes": 1849107037,
+    "description": "跨模态整合/匹配/预测",
+    "domains": [
+      "rna_atac",
+      "scrna"
+    ]
+  },
+  {
+    "id": "monocle3",
+    "name": "Monocle",
+    "package": "monocle3",
+    "version": "1.4.27",
+    "device": "CPU",
+    "repository": "chengrogu/biopack-monocle3",
+    "tag": "1.4.27-cpu-r1",
+    "digest": "sha256:f24fe36335456cc0605997f8a1187fa1abbb8c301b3f86b09dce8575491be111",
+    "external_resources": 0,
+    "upstream": "https://github.com/cole-trapnell-lab/monocle3",
+    "size_bytes": 2050254087,
+    "description": "轨迹/velocity",
+    "domains": [
+      "scrna"
+    ]
+  },
+  {
+    "id": "multiqc",
+    "name": "MultiQC",
+    "package": "multiqc",
+    "version": "1.35",
+    "device": "CPU",
+    "repository": "chengrogu/biopack-multiqc",
+    "tag": "1.35-cpu-r1",
+    "digest": "sha256:f8e4f3c2042e8be5d0043c658b0184e18d716b822887e0820d292249363cf746",
+    "external_resources": 0,
+    "upstream": "https://github.com/MultiQC/MultiQC",
+    "size_bytes": 570166464,
+    "description": "细胞/样本质控",
+    "domains": [
+      "bulk_rna",
+      "bulk_atac",
+      "scrna",
+      "scatac"
+    ]
+  },
+  {
+    "id": "nicheformer-gpu",
+    "name": "Nicheformer",
+    "package": "nicheformer",
+    "version": "0.0.1",
+    "device": "GPU",
+    "repository": "chengrogu/biopack-nicheformer",
+    "tag": "0.0.1-gpu-cu121-r1",
+    "digest": "sha256:84f556c70646cd477dd4ee2fd71522e262421e81370b5b2dbf9d372b6b4dc1ca",
+    "external_resources": 0,
+    "upstream": "https://github.com/theislab/nicheformer",
+    "size_bytes": 3640017404,
+    "description": "细胞基础模型",
+    "domains": [
+      "scrna",
+      "spatial"
+    ]
+  },
+  {
+    "id": "novosparc",
+    "name": "novoSpaRc",
+    "package": "novosparc",
+    "version": "0.4.4",
+    "device": "CPU",
+    "repository": "chengrogu/biopack-novosparc",
+    "tag": "0.4.4-cpu-r1",
+    "digest": "sha256:6782f47e3408294ba08edf3a2025c42086409041d7a27b5e347012c011fa0ec9",
+    "external_resources": 0,
+    "upstream": "https://github.com/rajewsky-lab/novosparc",
+    "size_bytes": 547081637,
+    "description": "空间配准/重建",
+    "domains": [
+      "spatial",
+      "scrna"
+    ]
+  },
+  {
+    "id": "pyscenic",
+    "name": "SCENIC",
+    "package": "pyscenic",
+    "version": "0.12.1",
+    "device": "CPU",
+    "repository": "chengrogu/biopack-pyscenic",
+    "tag": "0.12.1-cpu-r1",
+    "digest": "sha256:be039b594d83113fb919a5a68d6d76d36eae09127bd8c41156151662dab4375a",
+    "external_resources": 0,
+    "upstream": "https://github.com/aertslab/pySCENIC",
+    "size_bytes": 531884233,
+    "description": "调控网络/调控子",
+    "domains": [
+      "scrna"
+    ]
+  },
+  {
+    "id": "rliger",
+    "name": "LIGER",
+    "package": "rliger",
+    "version": "2.2.1",
+    "device": "CPU",
+    "repository": "chengrogu/biopack-rliger",
+    "tag": "2.2.1-cpu-r1",
+    "digest": "sha256:80aba66b1f4c3f0d737705f466baccf34684dcb76bf8edf9e02fcf5b00721783",
+    "external_resources": 0,
+    "upstream": "https://github.com/welch-lab/liger",
+    "size_bytes": 1855939035,
+    "description": "跨模态整合/匹配/预测",
+    "domains": [
+      "scrna",
+      "scatac",
+      "rna_atac"
+    ]
+  },
+  {
+    "id": "rsem",
+    "name": "RSEM",
+    "package": "rsem",
+    "version": "1.3.3",
+    "device": "CPU",
+    "repository": "chengrogu/biopack-rsem",
+    "tag": "1.3.3-cpu-r1",
+    "digest": "sha256:de4bac0638d3200585802c69c1c425982c102fbf0bb0aae9898e0644daa34dfc",
+    "external_resources": 0,
+    "upstream": "https://github.com/deweylab/RSEM",
+    "size_bytes": 807503152,
+    "description": "比对与定量",
+    "domains": [
+      "bulk_rna"
+    ]
+  },
+  {
+    "id": "rsubread",
+    "name": "Subread / Rsubread / featureCounts",
+    "package": "Rsubread",
+    "version": "2.26.0",
+    "device": "CPU",
+    "repository": "chengrogu/biopack-rsubread",
+    "tag": "2.26.0-cpu-r1",
+    "digest": "sha256:6e8fd4daa3810201daba873039787b875dfc9dce6b9ddb3cdcebfeadd6644e7c",
+    "external_resources": 0,
+    "upstream": "https://bioconductor.org/packages/Rsubread",
+    "size_bytes": 1749090399,
+    "description": "比对与定量",
+    "domains": [
+      "bulk_rna",
+      "bulk_atac"
+    ]
+  },
+  {
+    "id": "rust-proseg",
+    "name": "Proseg",
+    "package": "rust-proseg",
+    "version": "3.2.0",
+    "device": "CPU",
+    "repository": "chengrogu/biopack-rust-proseg",
+    "tag": "3.2.0-cpu-r1",
+    "digest": "sha256:8557204938f42c19b741aa11eb194a1b97381957308cc789228a57722e439cbc",
+    "external_resources": 0,
+    "upstream": "https://github.com/dcjones/proseg",
+    "size_bytes": 463588448,
+    "description": "分割/分子分配",
+    "domains": [
+      "spatial"
+    ]
+  },
+  {
+    "id": "salmon",
+    "name": "Salmon",
+    "package": "salmon",
+    "version": "2.12.0",
+    "device": "CPU",
+    "repository": "chengrogu/biopack-salmon",
+    "tag": "2.12.0-cpu-r1",
+    "digest": "sha256:224e22cd5e4396ad47f479538500519c13b68dd04a82e882dee37dd7c3fc34fe",
+    "external_resources": 0,
+    "upstream": "https://github.com/COMBINE-lab/salmon",
+    "size_bytes": 259974676,
+    "description": "比对与定量",
+    "domains": [
+      "bulk_rna"
+    ]
+  },
+  {
+    "id": "samtools",
+    "name": "SAMtools",
+    "package": "samtools",
+    "version": "1.25",
+    "device": "CPU",
+    "repository": "chengrogu/biopack-samtools",
+    "tag": "1.25-cpu-r1",
+    "digest": "sha256:fadcf61558992484bbb3e42dcfbb8c8b325a55608df12b9948834dcbdec31ccd",
+    "external_resources": 0,
+    "upstream": "https://github.com/samtools/samtools",
+    "size_bytes": 284923627,
+    "description": "读段质控与预处理",
+    "domains": [
+      "bulk_rna",
+      "bulk_atac",
+      "scrna",
+      "scatac"
+    ]
+  },
+  {
+    "id": "scanpy",
+    "name": "Scanpy / PAGA / DPT",
+    "package": "scanpy",
+    "version": "1.13.0",
+    "device": "CPU",
+    "repository": "chengrogu/biopack-scanpy",
+    "tag": "1.13.0-cpu-r1",
+    "digest": "sha256:8c0f12788e001cd006c54ee6d595c170edfb116633ac2f559aaa901c66457ef6",
+    "external_resources": 0,
+    "upstream": "https://github.com/scverse/scanpy",
+    "size_bytes": 528829610,
+    "description": "分析平台与工作流、轨迹/velocity",
+    "domains": [
+      "scrna"
+    ]
+  },
+  {
+    "id": "scglue",
+    "name": "GLUE",
+    "package": "scglue",
+    "version": "0.5.2",
+    "device": "CPU",
+    "repository": "chengrogu/biopack-scglue",
+    "tag": "0.5.2-cpu-r1",
+    "digest": "sha256:854074e78eeb3a89b29860f0239b58638fc3d2a6a8f6578f0446ccd189e8c22c",
+    "external_resources": 0,
+    "upstream": "https://github.com/gao-lab/GLUE",
+    "size_bytes": 765641100,
+    "description": "跨模态整合/匹配/预测",
+    "domains": [
+      "rna_atac"
+    ]
+  },
+  {
+    "id": "scglue-gpu",
+    "name": "GLUE",
+    "package": "scglue",
+    "version": "0.5.2",
+    "device": "GPU",
+    "repository": "chengrogu/biopack-scglue",
+    "tag": "0.5.2-gpu-cu121-r1",
+    "digest": "sha256:dbb7827ddaf7ab4b4c3f17c02874056f916fcad2d1303d8075fa99350c571e66",
+    "external_resources": 0,
+    "upstream": "https://github.com/gao-lab/GLUE",
+    "size_bytes": 3449517096,
+    "description": "跨模态整合/匹配/预测",
+    "domains": [
+      "rna_atac"
+    ]
+  },
+  {
+    "id": "scgpt-gpu",
+    "name": "scGPT",
+    "package": "scgpt",
+    "version": "0.2.4",
+    "device": "GPU",
+    "repository": "chengrogu/biopack-scgpt",
+    "tag": "0.2.4-gpu-cu121-r1",
+    "digest": "sha256:9b83f01e8d4d15cb5408a2b62b747e0405a46152e5389601779b339cb5bc9640",
+    "external_resources": 0,
+    "upstream": "https://github.com/bowang-lab/scGPT",
+    "size_bytes": 3802534161,
+    "description": "细胞基础模型",
+    "domains": [
+      "scrna"
+    ]
+  },
+  {
+    "id": "scprinter",
+    "name": "PRINT",
+    "package": "scprinter",
+    "version": "1.2.0",
+    "device": "CPU",
+    "repository": "chengrogu/biopack-scprinter",
+    "tag": "1.2.0-cpu-r1",
+    "digest": "sha256:0e8d7ef80721cbeca94f7c791a72ce0bcfbfb63cd462cefcfd753dd269e5edd9",
+    "external_resources": 17,
+    "upstream": "https://github.com/buenrostrolab/PRINT",
+    "size_bytes": 1165257791,
+    "description": "motif/TF活性与足迹",
+    "domains": [
+      "scatac",
+      "bulk_atac"
+    ]
+  },
+  {
+    "id": "scprinter-gpu",
+    "name": "PRINT",
+    "package": "scprinter",
+    "version": "1.2.0",
+    "device": "GPU",
+    "repository": "chengrogu/biopack-scprinter",
+    "tag": "1.2.0-gpu-cu121-r1",
+    "digest": "sha256:6ecf2cca996b52a08791c5046c18646da5c11eabbcb841e0b0824cd1673f5839",
+    "external_resources": 17,
+    "upstream": "https://github.com/buenrostrolab/PRINT",
+    "size_bytes": 3849129967,
+    "description": "motif/TF活性与足迹",
+    "domains": [
+      "scatac",
+      "bulk_atac"
+    ]
+  },
+  {
+    "id": "scrublet",
+    "name": "Scrublet",
+    "package": "scrublet",
+    "version": "0.2.3",
+    "device": "CPU",
+    "repository": "chengrogu/biopack-scrublet",
+    "tag": "0.2.3-cpu-r1",
+    "digest": "sha256:6016f6f2e3a7418b4113e0893c83c7066ce5e5f170f81507a437b91d31778822",
+    "external_resources": 0,
+    "upstream": "https://github.com/swolock/scrublet",
+    "size_bytes": 473452267,
+    "description": "去污染与双细胞",
+    "domains": [
+      "scrna"
+    ]
+  },
+  {
+    "id": "sctransform",
+    "name": "SCTransform",
+    "package": "sctransform",
+    "version": "0.4.3",
+    "device": "CPU",
+    "repository": "chengrogu/biopack-sctransform",
+    "tag": "0.4.3-cpu-r1",
+    "digest": "sha256:13c6e5e4e782f9f4b751b016984fdf6b1be5119b207845e9269acedc3109f72f",
+    "external_resources": 0,
+    "upstream": "https://github.com/satijalab/sctransform",
+    "size_bytes": 1757571390,
+    "description": "归一化与特征选择",
+    "domains": [
+      "scrna"
+    ]
+  },
+  {
+    "id": "scvelo",
+    "name": "scVelo",
+    "package": "scvelo",
+    "version": "0.3.4",
+    "device": "CPU",
+    "repository": "chengrogu/biopack-scvelo",
+    "tag": "0.3.4-cpu-r1",
+    "digest": "sha256:761c793e618e41f3f666c01dea3173564391ca2b0644deed50c41feb1756d66c",
+    "external_resources": 0,
+    "upstream": "https://github.com/theislab/scvelo",
+    "size_bytes": 493048667,
+    "description": "轨迹/velocity",
+    "domains": [
+      "scrna"
+    ]
+  },
+  {
+    "id": "scvi-tools",
+    "name": "scVI / scANVI / PeakVI / MultiVI",
+    "package": "scvi-tools",
+    "version": "1.5.2",
+    "device": "CPU",
+    "repository": "chengrogu/biopack-scvi-tools",
+    "tag": "1.5.2-cpu-r1",
+    "digest": "sha256:2e06aa16cde6df67f63edab2045295ceeb248af18bfbb9c261ec99cbc3e9cbc1",
+    "external_resources": 0,
+    "upstream": "https://github.com/scverse/scvi-tools",
+    "size_bytes": 785193286,
+    "description": "批次整合与变异分析、注释/标签转移、降维/聚类、跨模态整合/匹配/预测",
+    "domains": [
+      "scrna",
+      "scatac",
+      "rna_atac"
+    ]
+  },
+  {
+    "id": "scvi-tools-gpu",
+    "name": "scVI / scANVI / PeakVI / MultiVI",
+    "package": "scvi-tools",
+    "version": "1.5.2",
+    "device": "GPU",
+    "repository": "chengrogu/biopack-scvi-tools",
+    "tag": "1.5.2-gpu-cu121-r1",
+    "digest": "sha256:821df19e8744ed0ce44d277d025f95cef49493cd1d4c24ae58f6a047aba3aa29",
+    "external_resources": 0,
+    "upstream": "https://github.com/scverse/scvi-tools",
+    "size_bytes": 3469080540,
+    "description": "批次整合与变异分析、注释/标签转移、降维/聚类、跨模态整合/匹配/预测",
+    "domains": [
+      "scrna",
+      "scatac",
+      "rna_atac"
+    ]
+  },
+  {
+    "id": "seurat",
+    "name": "Seurat",
+    "package": "Seurat",
+    "version": "6.0.0",
+    "device": "CPU",
+    "repository": "chengrogu/biopack-seurat",
+    "tag": "6.0.0-cpu-r1",
+    "digest": "sha256:cf4b8c136b7ff3185fd6b5fc1487ec127e938694ed1c22ae12c0049286860d32",
+    "external_resources": 0,
+    "upstream": "https://github.com/satijalab/seurat",
+    "size_bytes": 1830897240,
+    "description": "分析平台与工作流",
+    "domains": [
+      "scrna"
+    ]
+  },
+  {
+    "id": "signac",
+    "name": "Signac",
+    "package": "Signac",
+    "version": "1.17.1",
+    "device": "CPU",
+    "repository": "chengrogu/biopack-signac",
+    "tag": "1.17.1-cpu-r1",
+    "digest": "sha256:0211bb99449acc7a8c9b260109305586b097c52252889e7e492a9577fdd0cfb3",
+    "external_resources": 0,
+    "upstream": "https://github.com/stuart-lab/signac",
+    "size_bytes": 1843643737,
+    "description": "分析平台与工作流",
+    "domains": [
+      "scatac",
+      "rna_atac"
+    ]
+  },
+  {
+    "id": "singler",
+    "name": "SingleR",
+    "package": "SingleR",
+    "version": "2.14.2",
+    "device": "CPU",
+    "repository": "chengrogu/biopack-singler",
+    "tag": "2.14.2-cpu-r1",
+    "digest": "sha256:3d67fd88c5eced006ab6f0cdd37c8472c5be32b809be21fe82261de08c913bd5",
+    "external_resources": 0,
+    "upstream": "https://github.com/dviraran/SingleR",
+    "size_bytes": 1770840564,
+    "description": "注释/标签转移",
+    "domains": [
+      "scrna"
+    ]
+  },
+  {
+    "id": "slingshot",
+    "name": "Slingshot",
+    "package": "slingshot",
+    "version": "2.20.0",
+    "device": "CPU",
+    "repository": "chengrogu/biopack-slingshot",
+    "tag": "2.20.0-cpu-r1",
+    "digest": "sha256:58f5c66c5aceb97af9fce4a6175a96ebfc31a8ca4ea3f0970e169522983f1125",
+    "external_resources": 0,
+    "upstream": "https://github.com/kstreet13/slingshot",
+    "size_bytes": 1766564817,
+    "description": "轨迹/velocity",
+    "domains": [
+      "scrna"
+    ]
+  },
+  {
+    "id": "snapatac2",
+    "name": "SnapATAC2",
+    "package": "snapatac2",
+    "version": "2.10.0",
+    "device": "CPU",
+    "repository": "chengrogu/biopack-snapatac2",
+    "tag": "2.10.0-cpu-r1",
+    "digest": "sha256:8707257e85e625c4c2c1718b81cbeb94636595fb556d09d5e2c8079332771f5d",
+    "external_resources": 0,
+    "upstream": "https://github.com/kaizhang/SnapATAC2",
+    "size_bytes": 584153960,
+    "description": "分析平台与工作流",
+    "domains": [
+      "scatac",
+      "rna_atac"
+    ]
+  },
+  {
+    "id": "soupx",
+    "name": "SoupX",
+    "package": "SoupX",
+    "version": "1.6.2",
+    "device": "CPU",
+    "repository": "chengrogu/biopack-soupx",
+    "tag": "1.6.2-cpu-r1",
+    "digest": "sha256:8c1f2cb8ec9f67111855e624899ea6e9409330042298c91eaeb2cdb833eef825",
+    "external_resources": 0,
+    "upstream": "https://github.com/constantAmateur/SoupX",
+    "size_bytes": 1821214417,
+    "description": "去污染与双细胞",
+    "domains": [
+      "scrna"
+    ]
+  },
+  {
+    "id": "spacexr",
+    "name": "RCTD / C-SIDE",
+    "package": "spacexr",
+    "version": "2.2.1",
+    "device": "CPU",
+    "repository": "chengrogu/biopack-spacexr",
+    "tag": "2.2.1-cpu-r1",
+    "digest": "sha256:98d3ad72f311410cb9aec7f0cbecde778139539b94a5241f541460b1ff496f24",
+    "external_resources": 0,
+    "upstream": "https://github.com/dmcable/spacexr",
+    "size_bytes": 2203367982,
+    "description": "空间定位/去卷积、差异表达/可及性",
+    "domains": [
+      "spatial"
+    ]
+  },
+  {
+    "id": "spagcn",
+    "name": "SpaGCN",
+    "package": "SpaGCN",
+    "version": "1.2.7",
+    "device": "CPU",
+    "repository": "chengrogu/biopack-spagcn",
+    "tag": "1.2.7-cpu-r1",
+    "digest": "sha256:6e33a220b086e6be5c7c7f8af12a693adb6422c802972af9361539f05ae003f2",
+    "external_resources": 0,
+    "upstream": "https://github.com/jianhuupenn/SpaGCN",
+    "size_bytes": 741315565,
+    "description": "空间域/变异基因",
+    "domains": [
+      "spatial"
+    ]
+  },
+  {
+    "id": "spagcn-gpu",
+    "name": "SpaGCN",
+    "package": "SpaGCN",
+    "version": "1.2.7",
+    "device": "GPU",
+    "repository": "chengrogu/biopack-spagcn",
+    "tag": "1.2.7-gpu-cu121-r1",
+    "digest": "sha256:eb2f4f196d0012c199c2d04098c73e555204f3740a236085719683a81b1a63f9",
+    "external_resources": 0,
+    "upstream": "https://github.com/jianhuupenn/SpaGCN",
+    "size_bytes": 3425192215,
+    "description": "空间域/变异基因",
+    "domains": [
+      "spatial"
+    ]
+  },
+  {
+    "id": "spark",
+    "name": "SPARK / SPARK-X",
+    "package": "SPARK",
+    "version": "1.1.1",
+    "device": "CPU",
+    "repository": "chengrogu/biopack-spark",
+    "tag": "1.1.1-cpu-r1",
+    "digest": "sha256:be608a173024ed4c24959b75e86a3155b5072db95cf1aadbcad6e31fdbe03085",
+    "external_resources": 0,
+    "upstream": "https://github.com/xzhoulab/SPARK",
+    "size_bytes": 1741415384,
+    "description": "空间域/变异基因",
+    "domains": [
+      "spatial"
+    ]
+  },
+  {
+    "id": "spotsweeper",
+    "name": "SpotSweeper",
+    "package": "SpotSweeper",
+    "version": "1.8.0",
+    "device": "CPU",
+    "repository": "chengrogu/biopack-spotsweeper",
+    "tag": "1.8.0-cpu-r1",
+    "digest": "sha256:25515012b1cec6cdbbd6556929dcc5a2100d866fbb20bbf3ffcecaa94c6f2c2a",
+    "external_resources": 0,
+    "upstream": "https://bioconductor.org/packages/SpotSweeper",
+    "size_bytes": 1855527849,
+    "description": "细胞/样本质控",
+    "domains": [
+      "spatial"
+    ]
+  },
+  {
+    "id": "squidpy",
+    "name": "Squidpy",
+    "package": "squidpy",
+    "version": "1.8.4",
+    "device": "CPU",
+    "repository": "chengrogu/biopack-squidpy",
+    "tag": "1.8.4-cpu-r1",
+    "digest": "sha256:e1878c86197757e6d151ed83b01f602253ddb24fbeb845ec7f47786a26ce1000",
+    "external_resources": 0,
+    "upstream": "https://github.com/scverse/squidpy",
+    "size_bytes": 746684859,
+    "description": "分析平台与工作流",
+    "domains": [
+      "spatial"
+    ]
+  },
+  {
+    "id": "star",
+    "name": "STAR",
+    "package": "star",
+    "version": "2.7.11b",
+    "device": "CPU",
+    "repository": "chengrogu/biopack-star",
+    "tag": "2.7.11b-cpu-r1",
+    "digest": "sha256:ec316bb54c7d30ac70abe643cd06629a8cc4ffe5488348ba21a0380933d8b172",
+    "external_resources": 0,
+    "upstream": "https://github.com/alexdobin/STAR",
+    "size_bytes": 294815125,
+    "description": "比对与定量",
+    "domains": [
+      "bulk_rna",
+      "scrna"
+    ]
+  },
+  {
+    "id": "statescope",
+    "name": "Statescope",
+    "package": "Statescope",
+    "version": "1.0.8",
+    "device": "CPU",
+    "repository": "chengrogu/biopack-statescope",
+    "tag": "1.0.8-cpu-r1",
+    "digest": "sha256:44c194223c49313445a581d93d8acec290f2b706db74baa024ed559f618a36a5",
+    "external_resources": 0,
+    "upstream": "https://github.com/tgac-vumc/Statescope",
+    "size_bytes": 3535925626,
+    "description": "细胞组成与反卷积",
+    "domains": [
+      "bulk_rna"
+    ]
+  },
+  {
+    "id": "statescope-gpu",
+    "name": "Statescope",
+    "package": "Statescope",
+    "version": "1.0.8",
+    "device": "GPU",
+    "repository": "chengrogu/biopack-statescope",
+    "tag": "1.0.8-gpu-cu121-r1",
+    "digest": "sha256:13c280a03b12b4354beb25e14b8f19007d4e1e19ded837112123e6587a1c6c87",
+    "external_resources": 0,
+    "upstream": "https://github.com/tgac-vumc/Statescope",
+    "size_bytes": 3383875928,
+    "description": "细胞组成与反卷积",
+    "domains": [
+      "bulk_rna"
+    ]
+  },
+  {
+    "id": "stringtie",
+    "name": "StringTie",
+    "package": "stringtie",
+    "version": "3.0.3",
+    "device": "CPU",
+    "repository": "chengrogu/biopack-stringtie",
+    "tag": "3.0.3-cpu-r1",
+    "digest": "sha256:12f24d33af1b2aba9148b94a7000c1efe60ce1428a7c816d7ee4862663ad18b0",
+    "external_resources": 0,
+    "upstream": "https://github.com/gpertea/stringtie",
+    "size_bytes": 336589138,
+    "description": "剪接与异构体/APA",
+    "domains": [
+      "bulk_rna"
+    ]
+  },
+  {
+    "id": "sva",
+    "name": "sva / ComBat-seq",
+    "package": "sva",
+    "version": "3.60.0",
+    "device": "CPU",
+    "repository": "chengrogu/biopack-sva",
+    "tag": "3.60.0-cpu-r1",
+    "digest": "sha256:2cfae0cef8f815853ede65e226fc7504dbf2c46adb06ef6bb3eb530115f25c55",
+    "external_resources": 0,
+    "upstream": "https://bioconductor.org/packages/sva",
+    "size_bytes": 1799113444,
+    "description": "批次整合与变异分析",
+    "domains": [
+      "bulk_rna"
+    ]
+  },
+  {
+    "id": "tangram-sc",
+    "name": "Tangram",
+    "package": "tangram-sc",
+    "version": "1.0.4",
+    "device": "CPU",
+    "repository": "chengrogu/biopack-tangram-sc",
+    "tag": "1.0.4-cpu-r1",
+    "digest": "sha256:8ff0e4edeb3967ac829ee22c4d947a290a84f61ac01b0c083f0049ee756279d9",
+    "external_resources": 0,
+    "upstream": "https://github.com/broadinstitute/Tangram",
+    "size_bytes": 734572513,
+    "description": "空间定位/去卷积",
+    "domains": [
+      "spatial"
+    ]
+  },
+  {
+    "id": "tangram-sc-gpu",
+    "name": "Tangram",
+    "package": "tangram-sc",
+    "version": "1.0.4",
+    "device": "GPU",
+    "repository": "chengrogu/biopack-tangram-sc",
+    "tag": "1.0.4-gpu-cu121-r1",
+    "digest": "sha256:aa415dfe41ff4afe5fc049e8d39cc2b9ad28a3e0e197fedb1e8e17c371b50a2b",
+    "external_resources": 0,
+    "upstream": "https://github.com/broadinstitute/Tangram",
+    "size_bytes": 3418449774,
+    "description": "空间定位/去卷积",
+    "domains": [
+      "spatial"
+    ]
+  },
+  {
+    "id": "tobias",
+    "name": "TOBIAS",
+    "package": "tobias",
+    "version": "0.17.5",
+    "device": "CPU",
+    "repository": "chengrogu/biopack-tobias",
+    "tag": "0.17.5-cpu-r1",
+    "digest": "sha256:85d67d1651b8d1f0b12b967fa88475333a2f7eab043774315a97c5d6e185ca6c",
+    "external_resources": 0,
+    "upstream": "https://github.com/loosolab/TOBIAS",
+    "size_bytes": 532252564,
+    "description": "motif/TF活性与足迹",
+    "domains": [
+      "bulk_atac",
+      "scatac"
+    ]
+  },
+  {
+    "id": "trimmomatic",
+    "name": "Trimmomatic",
+    "package": "trimmomatic",
+    "version": "0.42",
+    "device": "CPU",
+    "repository": "chengrogu/biopack-trimmomatic",
+    "tag": "0.42-cpu-r1",
+    "digest": "sha256:96c3702ca85f372ce12f44207981783e27037ac105363b79a4913adef6d46871",
+    "external_resources": 0,
+    "upstream": "https://github.com/usadellab/Trimmomatic",
+    "size_bytes": 514686690,
+    "description": "读段质控与预处理",
+    "domains": [
+      "bulk_rna",
+      "bulk_atac"
+    ]
+  },
+  {
+    "id": "tximport",
+    "name": "tximport",
+    "package": "tximport",
+    "version": "1.40.0",
+    "device": "CPU",
+    "repository": "chengrogu/biopack-tximport",
+    "tag": "1.40.0-cpu-r1",
+    "digest": "sha256:c0a98bfe82ceb0164055fc014f1b1ad1ceeaa2c2f5b79ffa5c0b9e06c869aafb",
+    "external_resources": 0,
+    "upstream": "https://bioconductor.org/packages/tximport",
+    "size_bytes": 1734238019,
+    "description": "比对与定量",
+    "domains": [
+      "bulk_rna"
+    ]
+  },
+  {
+    "id": "uce-gpu",
+    "name": "UCE",
+    "package": "UCE",
+    "version": "9c416007be15ad6753dc84af4468c1dc10421ab9",
+    "device": "GPU",
+    "repository": "chengrogu/biopack-uce",
+    "tag": "9c416007be15ad6753dc84af4468c1dc10421ab9-gpu-cu121-r1",
+    "digest": "sha256:696ef2c730ceadf0208d36c31186c7797a2c2dfe608b2eaefbea808b746e6a85",
+    "external_resources": 0,
+    "upstream": "https://github.com/snap-stanford/uce",
+    "size_bytes": 2853030567,
+    "description": "细胞基础模型",
+    "domains": [
+      "scrna"
+    ]
+  },
+  {
+    "id": "umi-tools",
+    "name": "UMI-tools",
+    "package": "umi-tools",
+    "version": "1.1.6",
+    "device": "CPU",
+    "repository": "chengrogu/biopack-umi-tools",
+    "tag": "1.1.6-cpu-r1",
+    "digest": "sha256:a49c76adc9506426e7570b4e9bc3f65d9e54bfad0fb21dfe91c8d8f7d142d31b",
+    "external_resources": 0,
+    "upstream": "https://github.com/CGATOxford/UMI-tools",
+    "size_bytes": 437639570,
+    "description": "比对与定量",
+    "domains": [
+      "scrna"
+    ]
+  },
+  {
+    "id": "wgcna",
+    "name": "WGCNA",
+    "package": "WGCNA",
+    "version": "1.74",
+    "device": "CPU",
+    "repository": "chengrogu/biopack-wgcna",
+    "tag": "1.74-cpu-r1",
+    "digest": "sha256:c1850b0b3afc1e46f84c69551938807ac6ef142d696a3ee9c411c6a6bd231786",
+    "external_resources": 0,
+    "upstream": "http://www.genetics.ucla.edu/labs/horvath/CoexpressionNetwork/Rpackages/WGCNA",
+    "size_bytes": 1765710295,
+    "description": "调控网络/调控子",
+    "domains": [
+      "bulk_rna"
+    ]
+  },
+  {
+    "id": "xcell",
+    "name": "xCell",
+    "package": "xCell",
+    "version": "1.1.0",
+    "device": "CPU",
+    "repository": "chengrogu/biopack-xcell",
+    "tag": "1.1.0-cpu-r1",
+    "digest": "sha256:07ddd383b29d92ba6e373837cde3834b6dfc268a74351d2d185bd9388aec3c79",
+    "external_resources": 0,
+    "upstream": "https://github.com/dviraran/xCell",
+    "size_bytes": 1883026766,
+    "description": "细胞组成与反卷积",
+    "domains": [
+      "bulk_rna"
+    ]
+  }
+]

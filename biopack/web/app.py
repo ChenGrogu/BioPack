@@ -25,7 +25,7 @@ from biopack.common import ROOT, BioPackError, catalog, contract, read_json, sha
 from biopack.web.queue import JobQueue
 from biopack.web.store import Store
 from biopack.web.workflows import workflows, bundle_sif_issue
-from biopack.web.model_settings import ModelSettings, SettingsInput
+from biopack.web.model_settings import ModelSettings, SettingsInput, WorkBuddyTest
 from biopack.interfaces.registry import default_pack, validate_config, interface_scope, compile_definition
 from biopack.web import library, method_library, data_prep
 from biopack.advisor.service import Consultations
@@ -37,7 +37,7 @@ DEFAULT_STATE = Path.home() / '.biopack' / 'console'
 DEFAULT_CONNECTION = Path.home() / '.biopack' / 'connection.json'
 SESSION_COOKIE = 'biopack_browser_session'
 SESSION_SECONDS = 7 * 24 * 60 * 60
-ALLOWED_UPLOADS = {'.pdf', '.json', '.h5ad', '.h5mu', '.tsv', '.csv', '.bed', '.gz', '.bam', '.bai', '.tbi', '.fasta', '.fa', '.fai', '.zip'}
+ALLOWED_UPLOADS = {'.pdf', '.json', '.h5ad', '.h5mu', '.rds', '.qs', '.tsv', '.csv', '.bed', '.gz', '.bam', '.bai', '.tbi', '.fasta', '.fa', '.fai', '.zip'}
 
 
 def _runtime_helper(runtime):
@@ -107,7 +107,7 @@ def read_tail(path, limit=18000):
 def bundle_files(path):
     root = path.parent
     files = []
-    for name in ('bundle.json', 'interface.json', 'README.md', 'INPUT_OUTPUT.md', 'input-output-specification.json', 'run-slurm.sh', 'run.py', 'environment.lock', 'software-inventory.json', 'delivery.json', 'image.docker.tar', 'image.sif'):
+    for name in ('bundle.json', 'interface.json', 'README.md', 'INPUT_OUTPUT.md', 'input-output-specification.json', 'run-slurm.sh', 'run.py', 'convert.py', 'run-formats.py', 'conversion.json', 'CONVERSION.md', 'conversion/runtime.json', 'conversion/engine.py', 'conversion/bridge.R', 'environment.lock', 'software-inventory.json', 'execution-plan.json', 'input-preflight.json', 'delivery.json', 'image.docker.tar', 'image.sif'):
         if (root / name).is_file():
             files.append(root / name)
     if (root / 'assets').is_dir():
@@ -142,7 +142,8 @@ def native_delivery_job(store, row):
         return None
 
 
-def create_app(state_dir=None, token=None, config_file=None, start_worker=True):
+def create_app(state_dir=None, token=None, config_file=None, start_worker=True, *,
+               enable_targets=True, workspace_root=None):
     store = Store(state_dir or DEFAULT_STATE)
     token_file = store.root / 'token'
     if token is None:
@@ -158,22 +159,47 @@ def create_app(state_dir=None, token=None, config_file=None, start_worker=True):
     queue = JobQueue(store)
     model_settings = ModelSettings(store.root, cfg.get('model', {'provider':'codex'}))
     consultations = Consultations(store, model_settings)
+    from biopack.web.method_usage import MethodUsage, mount_routes as mount_usage_routes
+    method_usage = MethodUsage(store, model_settings)
+    from biopack.web.conversions import Conversions, mount_routes as mount_conversion_routes
+    conversions = Conversions(store, model_settings)
+    from biopack.web.market import ImageMarket
+    market = ImageMarket(store, workspace_root or store.root)
 
     @asynccontextmanager
     async def lifespan(app):
         if start_worker:
             queue.start()
             workbench.records.recover()
-        yield
-        workbench.close()
-        if start_worker:
-            queue.close()
-        consultations.close()
+        try:
+            yield
+        finally:
+            if targets:
+                targets.close()
+            workbench.close()
+            if start_worker:
+                queue.close()
+            consultations.close()
+            method_usage.close()
+            conversions.close()
+            market.close()
 
     app = FastAPI(title='BioPack local console', version=__version__, docs_url=None, redoc_url=None, openapi_url=None, lifespan=lifespan)
     app.state.store, app.state.queue = store, queue
     app.state.model_settings = model_settings
+    targets = None
+    if enable_targets:
+        from biopack.web.targets import Targets
+        targets = Targets(store.root, workspace_root or store.root)
+        targets.install(app)
+        app.state.targets = targets
     app.state.consultations = consultations
+    app.state.method_usage = method_usage
+    mount_usage_routes(app, method_usage)
+    app.state.conversions = conversions
+    app.state.market = market
+    market.install(app)
+    mount_conversion_routes(app, conversions)
     app.add_middleware(TrustedHostMiddleware, allowed_hosts=['localhost', '127.0.0.1', '[::1]', 'testserver'])
 
     def sign(key, filename, expires):
@@ -237,7 +263,7 @@ def create_app(state_dir=None, token=None, config_file=None, start_worker=True):
         except (OSError, subprocess.TimeoutExpired):
             docker = {'status': 'unavailable', 'version': None}
         selected=model_settings.public();provider=selected['provider']
-        return {'version': __version__, 'deployment': 'local-single-operator', 'queue': {'enabled':start_worker,'alive':bool(getattr(queue,'thread',None) and queue.thread.is_alive()),'active_job':queue.active,'last_error':queue.last_error}, 'docker': docker, 'model': {'provider': provider,'model':selected['model'],'base_url':selected['base_url'],'has_api_key':selected['has_api_key'], 'availability': 'command_found_login_not_checked' if provider == 'codex' and shutil.which('codex') else 'configured_not_probed'}, 'target': {'os': 'linux', 'architecture': 'amd64', 'device': 'cpu', 'offline_execution': True}, 'max_upload_bytes': 512 * 1024 * 1024}
+        return {'version': __version__, 'deployment': 'local-single-operator', 'core': getattr(app.state, 'core_setup', None), 'queue': {'enabled':start_worker,'alive':bool(getattr(queue,'thread',None) and queue.thread.is_alive()),'active_job':queue.active,'last_error':queue.last_error}, 'docker': docker, 'model': {'provider': provider,'model':selected['model'],'base_url':selected['base_url'],'has_api_key':selected['has_api_key'], 'availability': 'command_found_login_not_checked' if provider in ('codex', 'workbuddy') and shutil.which('codex' if provider == 'codex' else 'codebuddy') else 'configured_not_probed'}, 'target': {'os': 'linux', 'architecture': 'amd64', 'device': 'cpu', 'offline_execution': True}, 'max_upload_bytes': 512 * 1024 * 1024}
 
     @app.get('/api/model-settings')
     def get_model_settings():
@@ -250,6 +276,13 @@ def create_app(state_dir=None, token=None, config_file=None, start_worker=True):
     @app.post('/api/model-settings/test')
     def test_model_settings(settings: SettingsInput):
         return model_settings.test(settings)
+
+    @app.post('/api/model-settings/workbuddy-turn')
+    def workbuddy_turn(settings: WorkBuddyTest):
+        if not settings.use_credits:
+            raise HTTPException(422, '请明确选择使用积分进行一次测试。')
+        from biopack.packaging.workbuddy import test_turn
+        return test_turn(settings.model)
 
     @app.get('/api/catalog')
     def list_catalog():
@@ -330,11 +363,14 @@ def create_app(state_dir=None, token=None, config_file=None, start_worker=True):
 
     @app.get('/api/methods')
     def list_methods():
-        return method_library.inventory(store)
+        return method_library.studio_inventory(store, market.imported_images())
+
+    def studio_method(key):
+        return next((method for method in list_methods() if method['method_id'] == key), None)
 
     @app.put('/api/methods/{key}/organization')
     def organize_method(key: str, organization: method_library.MethodOrganization):
-        method=method_library.select(store,key)
+        method=studio_method(key)
         if method is None:raise HTTPException(404,'Unknown method')
         if organization.preferred_tool and organization.preferred_tool not in {c['tool_id'] for c in method['capabilities']}:
             raise HTTPException(422,'Preferred usage does not belong to this method')
@@ -344,7 +380,7 @@ def create_app(state_dir=None, token=None, config_file=None, start_worker=True):
 
     @app.get('/api/methods/{key}/guide')
     def method_guide(key: str):
-        method=method_library.select(store,key)
+        method=studio_method(key)
         if method is None:raise HTTPException(404,'Unknown method')
         return {'markdown':method_library.guide(method)}
 
@@ -498,6 +534,8 @@ def create_app(state_dir=None, token=None, config_file=None, start_worker=True):
         return submit_internal(submission)
 
     def submit_internal(submission, reserved_job_id=None):
+        if submission.mode == 'package' and getattr(app.state, 'core_setup', {}).get('status', 'ready') != 'ready':
+            raise HTTPException(409, '服务器基础镜像尚未就绪，请在运行位置查看状态')
         config=validate_config(submission.interfaces)
         if submission.mode=='run':
             selected_bundle=library.select(store,entry=submission.bundle_id,tool=submission.tool_id)
@@ -818,5 +856,11 @@ def create_app(state_dir=None, token=None, config_file=None, start_worker=True):
     workbench=Workbench(store,queue,model_settings,cfg,submit_internal,Submission,custom_requests,get_job,job_evidence,artifacts,ticket)
     app.state.workbench=workbench
     install(app,workbench,upload)
+    @app.get('/')
+    @app.get('/index.html')
+    @app.get('/workbench.html')
+    @app.get('/preparation.html')
+    def studio():
+        return FileResponse(Path(__file__).parent / 'static' / 'studio.html')
     app.mount('/', StaticFiles(directory=Path(__file__).parent / 'static', html=True), name='console')
     return app

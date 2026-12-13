@@ -35,6 +35,7 @@ def configure_paths(root):
         'BIOPACK_BUNDLE_REGISTRY': 'bundles.json',
         'BIOPACK_RUNTIME_CONFIG': 'runtime.json',
         'BIOPACK_KNOWLEDGE_DIR': 'knowledge',
+        'BIOPACK_JOB_ROOT': 'runtime-jobs',
     }.items():
         os.environ[key] = str(root / name)
     os.environ.pop('BIOPACK_WSL_DISTRO', None)
@@ -48,7 +49,30 @@ def publish_connection(root, value):
     temporary.replace(root / 'connection.json')
 
 
-def serve(root):
+def service_status(identity, queue):
+    """Return liveness without disk or runtime calls on the reconnect path.
+
+    The last observed pending count is explicitly dated and is never used to
+    authorize shutdown. The stop endpoint still reads the durable job store.
+    """
+    health = queue.health()
+    return {**identity, 'pending_jobs': health['pending_snapshot']['count'],
+            'pending_jobs_observation': health['pending_snapshot'],
+            'queue_alive': bool(getattr(queue, 'thread', None) and queue.thread.is_alive()),
+            'queue_health': health}
+
+
+def auxiliary_pending(store):
+    """Protect durable conversion and model requests from an idle-only shutdown."""
+    with store.connect() as db:
+        tables={r[0] for r in db.execute("SELECT name FROM sqlite_master WHERE type='table'")}
+        for name in ('conversion_jobs','method_usage_answers','consultation_turns'):
+            if name in tables and db.execute(f"SELECT 1 FROM {name} WHERE status IN ('queued','running') LIMIT 1").fetchone():
+                return True
+    return False
+
+
+def serve(root, *, enable_targets=True, prepare_core=False):
     import psutil
     import uvicorn
     from fastapi.responses import JSONResponse
@@ -60,7 +84,16 @@ def serve(root):
         configure_paths(root)
         with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as sock:
             sock.bind(('127.0.0.1', 0))
-            app = create_app(root / 'state')
+            app = create_app(root / 'state', enable_targets=enable_targets, workspace_root=root)
+            if prepare_core:
+                from biopack.web.core_setup import prepare
+                prepare(app, root)
+
+                @app.post('/api/health/prepare-core')
+                async def retry_core():
+                    if app.state.core_setup['status'] == 'failed':
+                        prepare(app, root)
+                    return app.state.core_setup
             server = uvicorn.Server(uvicorn.Config(app, log_level='warning', access_log=False))
             identity = {'kind': 'biopack-desktop-service', 'version': __version__,
                         'data_dir': str(root), 'pid': os.getpid(),
@@ -85,17 +118,17 @@ def serve(root):
             @app.post('/api/desktop/stop')
             def stop():
                 app.state.desktop_stopping = True
-                if app.state.desktop_writes > 1 or app.state.store.pending():
+                if (app.state.desktop_writes > 1 or app.state.store.pending() or auxiliary_pending(app.state.store)
+                        or app.state.market.busy()
+                        or getattr(app.state, 'core_setup', {}).get('status') == 'building'):
                     app.state.desktop_stopping = False
                     return JSONResponse({'detail': 'Tasks or requests are active. Finish or cancel them before stopping the service.'}, 409)
                 server.should_exit = True
                 return {'status': 'stopping'}
 
             @app.get('/api/desktop/status')
-            def status():
-                return {**identity, 'pending_jobs': len(app.state.store.pending()),
-                        'queue_alive': bool(getattr(app.state.queue, 'thread', None)
-                                            and app.state.queue.thread.is_alive())}
+            async def status():
+                return service_status(identity, app.state.queue)
 
             # create_app ends with a catch-all StaticFiles mount. Desktop-only
             # endpoints must precede that mount, just like the existing REST API.
@@ -113,9 +146,11 @@ def serve(root):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--data-dir', required=True)
+    parser.add_argument('--workspace-only', action='store_true')
+    parser.add_argument('--prepare-core', action='store_true')
     args = parser.parse_args()
     try:
-        serve(Path(args.data_dir))
+        serve(Path(args.data_dir), enable_targets=not args.workspace_only, prepare_core=args.prepare_core)
     except OSError as exc:
         print(f'Local service could not start: {exc}', file=sys.stderr, flush=True)
         return 1

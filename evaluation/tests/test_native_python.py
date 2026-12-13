@@ -66,6 +66,8 @@ def test_generation_receives_execution_protocol_and_public_goal(monkeypatch):
     assert model.payload['packaging_context']['goal']=='retain native settings'
     assert model.payload['packaging_context']['native_python']['executable']=='/opt/native/bin/python'
     assert 'Read this controller-owned file' in model.payload['instruction']
+    assert 'The only permitted first arguments are python, python3, pip, Rscript, R, make, cmake' in model.payload['instruction']
+    assert 'instead of a standalone mkdir command' in model.payload['instruction']
 
 
 def test_context_rejects_native_binding_to_other_base(tmp_path,monkeypatch):

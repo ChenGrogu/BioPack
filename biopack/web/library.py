@@ -53,10 +53,15 @@ def examples(path, bundle):
     root=path.parent
     accepted=set(bundle.get('validation',{}).get('request_hashes',[]))
     found=[]
-    for candidate in sorted((root/'validation-inputs').glob('*.json')):
+    candidates = sorted((root/'validation-inputs').glob('*.json'))
+    # Portable deliveries keep each accepted request next to its own inputs.
+    candidates.extend(sorted((root/'examples').glob('*/request.json')))
+    seen = set()
+    for candidate in candidates:
         try:
             candidate=contained(root,candidate)
-            if sha256(candidate) not in accepted:continue
+            digest=sha256(candidate)
+            if digest not in accepted or digest in seen:continue
             req=read_json(candidate)
             if req.get('contract_id')!=bundle['contract_id']:continue
             files=[candidate]
@@ -64,6 +69,7 @@ def examples(path, bundle):
                 for key in ('path','index'):
                     if key in descriptor:files.append(contained(root,candidate.parent/descriptor[key]))
             found.append({'path':candidate,'files':files,'source':'bundle_validation','data_kind':bundle['validation'].get('data_kind','see_provenance')})
+            seen.add(digest)
         except (OSError,ValueError,KeyError,TypeError):continue
     if found:return found
     with interface_scope(bundle.get('interface_configuration',{'version':'1.0.0','mode':'defaults','contracts':[]})):

@@ -27,9 +27,15 @@ PRESETS = [
 ]
 
 
+class WorkBuddyTest(BaseModel):
+    model_config = ConfigDict(extra='forbid', strict=True)
+    model: str = Field(max_length=160)
+    use_credits: bool
+
+
 class SettingsInput(BaseModel):
     model_config = ConfigDict(extra='forbid')
-    provider: Literal['codex','openai_compatible'] = 'codex'
+    provider: Literal['codex','workbuddy','openai_compatible'] = 'codex'
     preset: str = Field(default='custom', max_length=40)
     base_url: str = Field(default='', max_length=500)
     model: str = Field(default='', max_length=160)
@@ -72,7 +78,7 @@ class ModelSettings:
     def public(self):
         item=self.current();model=item['model'];identity=item.get('credential_id')
         env=model.get('api_key_env','BIOPACK_MODEL_API_KEY')
-        has_key=bool(identity or os.environ.get(env))
+        has_key=model.get('provider')=='openai_compatible' and bool(identity or os.environ.get(env))
         return {'provider':model.get('provider','codex'),'preset':item.get('preset','custom'),
                 'base_url':model.get('base_url',''),'model':model.get('model',''),'response_mode':model.get('response_mode','json_object'),
                 'max_calls':model.get('max_calls'),'timeout_seconds':model.get('timeout_seconds',420),
@@ -86,6 +92,11 @@ class ModelSettings:
         require(payload.preset in {p['id'] for p in PRESETS},'E_MODEL_CONFIG','未知服务商预设')
         previous=self.current();identity=None;key=None
         model['max_prompt_chars']=self.default.get('max_prompt_chars')
+        if model['provider']=='workbuddy':
+            from biopack.packaging.workbuddy import validate_config
+            require(not (payload.api_key and payload.api_key.get_secret_value()),'E_MODEL_CONFIG',
+                    '请在运行 BioPack 的主机登录 codebuddy，无需提供 API Key')
+            validate_config(model)
         if model['provider']=='openai_compatible':
             model['base_url']=base_url(model['base_url'])
             require(model['model'],'E_MODEL_CONFIG','请填写 Model Name')
@@ -136,7 +147,17 @@ class ModelSettings:
             model,key,_=self.resolve(payload);before=self.current()
         if model['provider']=='codex':
             import shutil
-            return {'status':'not_run','code':'CLI_NOT_PROBED','message':'Codex 使用已有登录；此按钮仅测试 API。检测到命令：'+('是' if shutil.which('codex') else '否')}
+            if not shutil.which('codex'):
+                return {'status':'failed','code':'E_CODEX_MISSING','message':'当前运行机器找不到 Codex CLI，请确认已安装并加入 PATH。'}
+            return {'status':'not_run','code':'CLI_NOT_PROBED','message':'已找到 Codex CLI。未检查登录状态，未调用模型。'}
+        if model['provider']=='workbuddy':
+            from biopack.packaging.workbuddy import probe
+            try:
+                probe()
+            except BioPackError as exc:
+                return {'status':'failed','code':exc.code,'message':str(exc)}
+            return {'status':'not_run','code':'CLI_NOT_PROBED',
+                    'message':'已找到支持所需选项的 WorkBuddy Code CLI。未调用模型，未检查登录、套餐或积分余额。'}
         start=time.monotonic()
         schema={'type':'object','properties':{'status':{'const':'ok'}},'required':['status'],'additionalProperties':False}
         try:

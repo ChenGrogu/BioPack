@@ -1,3 +1,13 @@
+**2026 年 12 月 13 日 · Web R10.4 0.8.5.dev25**　[我的方法](studio-r10-guide.zh-CN.md)展示本工作区已成功导入 Docker 的基础镜像，兼容 R10.3 导入记录。已有方法的标准接口与验证结果保持原样。
+
+**2026-12-13 · Web R10.3 0.8.5.dev24**　[镜像库](studio-r10-guide.zh-CN.md)预列 92 个已发布的基础镜像，支持单项下载、目录设置、HTTPS 中转前缀与显式导入 Docker。下载仅代表软件环境可获取，方法验证仍单独记录。R10.2 与既有任务保留，本次仅在本机交付。
+
+**2026-12-13 · Web R10.2 0.8.5.dev23**　[运行位置与存储](studio-r10-guide.zh-CN.md)加入一次性 SSH 密码输入，留空继续使用密钥。需事先核实主机指纹。[WorkBuddy](workbuddy.zh-CN.md) 可分别检查命令和发送一条使用积分的固定测试消息。保留 R10.1 原包、历史任务和失败记录。
+
+**2026-12-13 · Web R10.1 本地修订版 0.8.5.dev22**　[使用说明](studio-r10-guide.zh-CN.md)。R10 的一次 CSV 转换在清理 Docker 容器时超时，原失败记录保留。修订版单独显示清理异常，校验输入、转换回执与输出文件后才开放下载。Codex 检查只报告命令是否存在。旧版交付与方法结果保持不变。
+
+**2026-12-13 · Web R10 工程候选版 0.8.5.dev21**　[运行位置、存储和版本说明](studio-r10-guide.zh-CN.md) · [WorkBuddy 账号接入](workbuddy.zh-CN.md)。沿用 R9 四个入口，新增按工作区隔离的本机目录和 SSH 服务。保留 R9 原包及既有方法。未发布新 GitHub Release。
+
 **2026-12-08，桌面版 GitHub Release：** Windows x64 便携包新增中英文 Docker/WSL/SIF 配置、模型连接说明和离线帮助；程序沿用 dev20 已验证载荷。源码、wheel、验收附件和 SHA256 分开交付。[下载](https://github.com/ChenGrogu/BioPack/releases/tag/v0.8.5-dev.20) · [配置说明](desktop-runtime-setup.zh-CN.md)。
 
 **2026-12-07，0.8.5.dev20：** 交付 Windows 独立桌面便携包，内置 Python、Git 和完整工作台。项目保存、关闭重连、取消与停止保护已检查；本轮不新增科学分析成功次数。[使用说明](desktop-standalone.md) · [验证范围与失败记录](release-0.8.5.dev20.md)。

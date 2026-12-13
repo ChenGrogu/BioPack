@@ -6,6 +6,35 @@ from biopack.method_docs import source_identity, method_id, manual_markdown
 from biopack.web import library
 from biopack.interfaces.registry import interface_scope
 from biopack.common import contract
+from urllib.parse import urlsplit,parse_qs
+import re
+
+
+def display_title(bundle,identity,fallback):
+    """Use declared source/package names instead of adapter operation IDs."""
+    tool=bundle['tool'];original=tool.get('original_package') or {}
+    if not identity.startswith('tool:'):
+        parsed=urlsplit(identity);parts=parsed.path.strip('/').split('/')
+        if parsed.hostname in ('github.com','www.github.com') and len(parts)>1:return parts[1]
+        if parsed.hostname=='bioconductor.org' and 'packages' in parts:return parts[-1]
+        if parsed.hostname=='pypi.org' and len(parts)>1:return parts[1]
+        if 'package' in parse_qs(parsed.query):return parse_qs(parsed.query)['package'][0]
+    if original.get('name'):return original['name']
+    entry=tool.get('original_entrypoint','').split(';')[0].split()[0] if tool.get('original_entrypoint') else ''
+    if re.fullmatch(r'[A-Za-z][A-Za-z0-9_-]*',entry):return entry
+    return fallback
+
+
+def measured_method_version(bundle,title):
+    """Only display a package version measured in this delivery's inventory."""
+    normalize=lambda value:re.sub(r'[-_.]+','-',str(value)).lower()
+    inventory=bundle.get('software_inventory') or {}
+    for field in ('python_packages','r_packages'):
+        packages=inventory.get(field) or {}
+        if not isinstance(packages,dict):continue
+        for name,value in packages.items():
+            if normalize(name)==normalize(title) and isinstance(value,str):return value
+    return None
 
 
 class MethodOrganization(library.Organization):
@@ -21,7 +50,7 @@ def inventory(store):
         key=method_id(identity)
         if key not in groups:
             old=row['organization']
-            groups[key]={'method_id':key,'identity':identity,'default_title':row['default_title'],
+            groups[key]={'method_id':key,'identity':identity,'default_title':display_title(bundle,identity,row['default_title']),
                 'organization':metadata.get('method:'+key,metadata.get('method:'+method_id('tool:'+row['tool_id']),{**old,'preferred_tool':''})),
                 'capabilities':[],'domains':[],'tasks':[],'manuals':[],'created':row['created']}
         group=groups[key]
@@ -30,9 +59,12 @@ def inventory(store):
             from biopack.web.data_prep import expanded_schema
             usage={'inputs':spec['inputs'],'input_schema':expanded_schema(spec['input_schema']),
                    'parameters':expanded_schema(spec['parameter_schema']),'outputs':spec['outputs'],'entrypoint':bundle['tool'].get('entrypoint')}
+            names=spec.get('name',{})
+            usage['name']=names if isinstance(names,dict) else {'en':str(names),'zh':str(names)}
         examples=library.examples(Path(row['_bundle_path']),bundle)
         if examples:usage['example_request']=read_json(examples[0]['path'])
-        group['capabilities'].append({**library.public(row),'usage':usage})
+        group['capabilities'].append({**library.public(row),'usage':usage,
+            'software_version':measured_method_version(bundle,group['default_title'])})
         group['domains']=list(dict.fromkeys(group['domains']+row['domains']))
         group['tasks']=list(dict.fromkeys(group['tasks']+[row['task_id']]))
         path=Path(row['_bundle_path'])
@@ -63,6 +95,32 @@ def inventory(store):
     return sorted(groups.values(),key=lambda m:m['created'],reverse=True)
 
 
+def studio_inventory(store, images):
+    """Join import history for display only. Recommendations and execution use inventory()."""
+    delivered = inventory(store)
+    if not images:
+        return delivered
+    groups = {group['method_id']: group for group in delivered}
+    metadata = store.library_metadata()
+    for image in images:
+        upstream = re.sub(r'^https?://(?:www\.)?github\.com/', 'https://github.com/', image['upstream'], flags=re.I)
+        identity = source_identity({'url': upstream}) or 'docker.io/' + image['repository']
+        key = method_id(identity)
+        if key not in groups:
+            groups[key] = {
+                'method_id': key, 'identity': identity, 'default_title': image['name'],
+                'organization': metadata.get('method:' + key, MethodOrganization().model_dump()),
+                'capabilities': [], 'domains': [], 'tasks': [], 'manuals': [], 'usages': [],
+                'tool_count': 0, 'function_count': 0, 'coverage': 'environment_only',
+                'created': image['imported_at'],
+            }
+        group = groups[key]
+        group.setdefault('base_images', []).append(image)
+        group['domains'] = list(dict.fromkeys([*group['domains'], *image['domains']]))
+    return sorted(groups.values(), key=lambda g: max(
+        [g['created'], *(item['imported_at'] for item in g.get('base_images', []))]), reverse=True)
+
+
 def merged_usages(manuals,capabilities):
     """Presentation overrides must not hide subsequently registered deliveries."""
     usages={}
@@ -89,10 +147,17 @@ def select(store,key):
 
 
 def guide(method):
+    images = method.get('base_images', [])
+    references = ''.join(f"- {i['device']} · `{i['repository']}:{i['tag']}` · "
+                         f"[使用说明](https://hub.docker.com/r/{i['repository']})\n" for i in images)
+    imported = ('\n## 已导入的基础镜像\n\n' + references +
+                '\n这里列出软件环境。标准接口、示例和验证结果以各封装版本为准。\n') if images else ''
+    if images and not method['capabilities']:
+        return '# ' + method['default_title'] + '\n' + imported
     text=manual_markdown({'methods':method['manuals']})
     heading, _, body = text.partition('\n')
     text = f"{heading} · {method['default_title']}\n\n来源标识 `{method['identity']}`\n{body}"
-    text+='\n## 已封装用法与离线运行\n\n'
+    text+=imported+'\n## 已封装用法与离线运行\n\n'
     for cap in method['capabilities']:
         text+=f"### {cap['task_name']}\n\n工具 `{cap['tool_id']}` · 版本 `{cap['version']}`\n\n标准接口 `{cap['contract_id']}`\n\n镜像 `{cap['image_id']}`\n\n"
         usage=cap.get('usage',{})
@@ -101,11 +166,11 @@ def guide(method):
         text+='核心输出：\n\n```json\n'+__import__('json').dumps(usage.get('outputs',{}),ensure_ascii=False,indent=2)+'\n```\n\n'
         if usage.get('example_request'):
             text+='可参照的请求（请将输入路径、校验值和语义字段改成你自己的真实数据；不要只修改文件名）：\n\n```json\n'+__import__('json').dumps(usage['example_request'],ensure_ascii=False,indent=2)+'\n```\n\n'
-        text+='在网页选择对应功能标签，再点击运行。若没有内置示例，请上传已通过校验的标准请求及其引用的全部数据。交付内容以该版本的文件清单为准。\n\n'
+        text+='在镜像库选择用法，点击“使用代码”查看命令。将标准请求和引用的数据放到目标机器后执行。交付内容以该版本的文件清单为准。\n\n'
         text+='解压交付目录，在 Linux 中使用原样请求（路径相对请求文件）：\n\n```bash\npython3 run.py --request /data/job.json --output /results/run1 --runtime docker\npython3 run.py --request /data/job.json --output /results/run2 --runtime apptainer\npython3 run.py --request /data/job.json --output /results/run3 --runtime singularity\n```\n\n'
         text+='使用其他原生 API 前，先核对该镜像是否包含所需依赖与资产；不能仅凭函数可导入判断可以运行。依赖满足后按原文档编写 `analysis.py`，这属于原生 API 使用，不自动获得公共接口验收状态：\n\n'
         text+=f"```bash\ndocker run --rm --network none --read-only --tmpfs /tmp -v /absolute/data:/inputs:ro -v /absolute/results:/outputs --entrypoint python {cap['image_id']} /inputs/analysis.py\napptainer exec --containall --bind /absolute/data:/inputs:ro --bind /absolute/results:/outputs image.sif python /inputs/analysis.py\n```\n\n"
-    text+='\n## 数据准备\n\n从“我的数据”上传 h5ad 或显式轴方向的 CSV/TSV，声明观测模态与数值尺度。转换保留对象 ID，不执行隐式归一化、预测、配对或 ID 合并。缺少空间坐标、注释、重复或另一模态时补充真实输入，不能从文件格式推断。\n'
+    text+='\n## 数据转换\n\n从“数据转换”上传 h5ad、CSV/TSV、RDS 或 QS，声明矩阵方向、观测模态与数值尺度。转换保留对象 ID，不执行隐式归一化、预测、配对或 ID 合并。缺少空间坐标、注释、重复或另一模态时补充真实输入，不能从文件格式推断。\n'
     from biopack.usage_docs import SLURM
     text+='\n## Slurm submission template / Slurm 提交模板\n\nSave as run-slurm.sh; choose site partition/account and resources matching your unchanged request. This is a template, not an HPC validation result.\n\n```bash\n'+SLURM+'```\n'
     return text

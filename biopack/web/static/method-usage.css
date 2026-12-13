@@ -1,0 +1,8 @@
+.method-usage-dialog{width:min(900px,calc(100vw - 40px));max-height:90vh;overflow:auto;padding:32px;border:1px solid #d4e0e3;border-radius:12px;background:#fff;color:#18323c}
+.method-usage-dialog textarea,.method-usage-dialog select{width:100%;box-sizing:border-box;margin-bottom:18px}
+.method-usage-dialog label{display:block;margin:16px 0 8px}
+.method-usage-dialog pre{font-size:14px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere;padding:16px;background:#f4f7f8;max-height:440px;overflow:auto}
+.method-usage-dialog details{margin:18px 0;border-top:1px solid #dce4e6;padding-top:12px}
+.method-usage-dialog summary{cursor:pointer;font-weight:600;font-size:16px}
+.method-usage-dialog p,.method-usage-dialog li{line-height:1.65;overflow-wrap:anywhere}
+@media(max-width:700px){.method-usage-dialog{padding:20px;width:calc(100vw - 24px)}}

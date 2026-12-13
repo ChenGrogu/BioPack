@@ -26,6 +26,21 @@ class Model:
         self.usage=read_json(self.usage_path) if self.usage_path.exists() else {'calls':[],'cost':None}
 
     def ask(self,purpose,payload,schema):
+        from biopack.packaging.http_model import deepseek_flash
+        from biopack.common import BioPackError
+        try:
+            return self._attempt(purpose,payload,schema)
+        except BioPackError as exc:
+            if not deepseek_flash(self.config) or exc.code not in ('E_MODEL_RESPONSE','E_MODEL_SCHEMA') or not isinstance(payload,dict):
+                raise
+            limit=self.config.get('max_calls')
+            if limit is not None and len(self.usage['calls'])>=limit:
+                raise
+            retry={**payload,'format_feedback':{'error':str(exc),'instruction':
+                'Regenerate the full JSON from the evidence. Follow the exact structure guide, required keys and data types. Use short literal single-line excerpts. Do not change the task.'}}
+            return self._attempt(purpose+'_format_retry',retry,schema)
+
+    def _attempt(self,purpose,payload,schema):
         max_calls=self.config.get('max_calls')
         require(max_calls is None or len(self.usage['calls'])<max_calls,'E_MODEL_BUDGET','Model call budget exhausted')
         i=len(self.usage['calls']); folder=self.folder/f'{i:03d}-{purpose}'; folder.mkdir(exist_ok=False)
@@ -67,6 +82,9 @@ class Model:
                 completed=[e for e in events if e.get('type')=='turn.completed']; record['usage']=completed[-1].get('usage') if completed else None
                 require(p.returncode==0 and output.is_file(),'E_MODEL',f'Model call failed; see {folder}/stderr.log')
                 result=read_json(output)
+            elif provider=='workbuddy':
+                from biopack.packaging.workbuddy import completion
+                result=completion(self.config,self.system_prompt,payload,schema,record)
             elif provider=='openai_compatible':
                 from biopack.packaging.http_model import completion
                 key=self.api_key or os.environ.get(self.config.get('api_key_env','BIOPACK_MODEL_API_KEY'))
@@ -76,7 +94,11 @@ class Model:
                 write_json(folder/'response.json',result)
             else: raise BioPackError('E_MODEL','Unknown provider; no silent mock fallback')
             errors=list(Draft202012Validator(schema).iter_errors(result))
-            require(not errors,'E_MODEL_SCHEMA','; '.join(e.message for e in errors[:3]))
+            if provider=='workbuddy':
+                require(not errors,'E_MODEL_SCHEMA','WorkBuddy 返回的 JSON 未通过字段校验。')
+                write_json(folder/'response.json',result)
+            else:
+                require(not errors,'E_MODEL_SCHEMA','; '.join(e.message for e in errors[:3]))
             record['status']='passed'; return result
         except Exception as exc:
             record.update(status='failed',error={'code':getattr(exc,'code','E_MODEL'),'message':str(exc)})

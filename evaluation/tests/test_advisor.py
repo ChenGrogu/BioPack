@@ -144,6 +144,23 @@ def test_local_explicit_facts_and_changed_constraints():
     p=infer_local('现在可以联网',p)
     assert p['offline']=='no' and p['biological_replicates']=='yes'
 
+
+def test_explicit_english_count_units_and_unknown_h5ad():
+    for label in ('raw UMI counts','raw read counts','raw counts','raw integer counts'):
+        assert infer_local('human scRNA '+label+' in h5ad',profile())['representation']=='raw_counts'
+    assert infer_local('scRNA integer matrix in h5ad',profile())['representation']=='unknown'
+
+
+def test_advisor_preserves_selected_response_configuration(client,tmp_path):
+    c,app=client;captured={}
+    def factory(config,*args,**kwargs):
+        captured.update(config)
+        return object()
+    app.state.consultations.model_factory=factory
+    app.state.consultations._model({'model':{'provider':'openai_compatible','max_output_tokens':32768,'timeout_seconds':900,'max_calls':None}},tmp_path)
+    assert captured['max_output_tokens']==32768 and captured['timeout_seconds']==900
+    assert captured['max_calls'] is None
+
 def test_library_matches_source_not_ambiguous_method_name():
     p=profile(domains=['spatial'],categories=['空间定位/去卷积'])
     installed=[{'identity':'https://github.com/broadinstitute/Tangram.git','method_id':'local-tangram','default_title':'Tangram','capabilities':[{'contract_id':'mapping/example@1.0.0'}]},

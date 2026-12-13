@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "biopack-rna-atac"
-version = "0.8.5.dev20"
+version = "0.8.5.dev25"
 description = "Automated packaging of omics methods with standardized interfaces"
 requires-python = ">=3.11"
 dependencies = ["jsonschema==4.23.0", "PyYAML==6.0.2", "numpy==2.2.6", "scipy==1.15.3", "pandas==2.2.3", "scikit-learn==1.6.1", "anndata==0.11.4"]
@@ -15,6 +15,7 @@ test = ["pytest==8.3.5"]
 agent = ["pypdf==5.9.0", "packaging>=24"]
 web = ["fastapi==0.165.0", "uvicorn==0.54.0", "python-multipart==0.0.34", "httpx==0.28.1", "psutil==7.0.0"]
 mcp = ["mcp==2.3.0", "httpx==0.28.1"]
+market = ["httpx==0.28.1", "packaging>=24"]
 
 [project.scripts]
 biopack = "biopack.cli:main"
@@ -27,7 +28,9 @@ include = ["biopack*"]
 [tool.setuptools.package-data]
 biopack = ["*.R"]
 "biopack.web" = ["static/*"]
+"biopack.market" = ["published.json"]
 "biopack.advisor" = ["data/*.json"]
+"biopack.conversion" = ["*.R", "*.json"]
 
 [tool.pytest.ini_options]
 testpaths = ["evaluation/tests"]
