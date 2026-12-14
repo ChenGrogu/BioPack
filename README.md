@@ -1,135 +1,128 @@
-
 <p align="center">
-  <img src="docs/assets/biopack-logo.svg" width="380" alt="BioPack">
+  <img src="docs/assets/biopack-logo.svg" width="320" alt="BioPack">
 </p>
-<p align="center">Container packaging for RNA and ATAC analysis software</p>
+<p align="center"><strong>Package RNA and ATAC analysis tools and run them locally or over SSH.</strong></p>
 <p align="center">
-  <a href="#installation">Installation</a> ·
-  <a href="docs/usage-guide.md">User guide</a> ·
+  <a href="https://github.com/ChenGrogu/BioPack/releases/download/v0.8.5-dev.26/BioPack-Web-r10.5.zip"><strong>Download for Windows x64</strong></a> ·
+  <a href="#quick-start">Quick start</a> ·
+  <a href="#remote-linux">Linux &amp; SSH</a> ·
   <a href="#documentation">Documentation</a> ·
-  <a href="https://github.com/ChenGrogu/BioPack/issues">Issues</a>
-</p>
-<p align="center">
-  <strong>English</strong>　<a href="README.zh-CN.md"><img src="docs/assets/language-zh.svg" height="26" alt="简体中文"></a>
+  <a href="README.zh-CN.md">简体中文</a>
 </p>
 
-## Overview
+**BioPack Web R10.5** · [0.8.5.dev26 pre-release](https://github.com/ChenGrogu/BioPack/releases/tag/v0.8.5-dev.26) · [SHA-256 checksums](https://github.com/ChenGrogu/BioPack/releases/download/v0.8.5-dev.26/SHA256SUMS.txt)
 
-**[Deploy on a remote Linux server](docs/linux-deployment-r10.zh-CN.md)** · Web R10.5 can supply a private Python runtime over SSH on x86_64 Linux with glibc. The guide also covers manual installation. The guide is in Chinese.
+Choose from **92 published base images** or bring a paper or GitHub repository to package a method. BioPack records the source, software versions, input and output specifications, and validation results for each packaged workflow. BioPack covers single-cell and single-nucleus RNA, scATAC, RNA+ATAC multiome, spatial RNA/ATAC, bulk RNA and bulk ATAC.
 
-The local [Web R10.5 candidate](docs/studio-r10-guide.zh-CN.md) (0.8.5.dev26) adds a sidebar for local storage and SSH workspaces, 92 on-demand base images listed under My methods after Docker import, an example runner for delivered images, and [WorkBuddy Code CLI](docs/workbuddy.zh-CN.md) alongside API keys and Codex CLI. The Windows desktop release linked below remains dev20.
+![BioPack R10.5 image library showing the local download folder, Docker Hub source and per-image Pull buttons](docs/assets/screenshots/web-r10.5/library-en.png)
 
-BioPack packages RNA and ATAC analysis software into Docker and SIF containers. It uses an agent to identify implementations from papers and repositories, resolve software versions and dependencies, and generate adapters for defined input/output specifications. Each package includes the source information, execution instructions, and validation records needed to run the selected workflow.
+## Quick start
 
-The project covers scRNA/snRNA, scATAC, RNA+ATAC multiome, spatial RNA/ATAC, bulk RNA, and bulk ATAC. Methods can be accessed through a web interface or the command line. Compatible workflows can share an environment, and completed packages can run offline without a language model.
+1. **Start the workbench.** Extract the entire [Windows ZIP](https://github.com/ChenGrogu/BioPack/releases/download/v0.8.5-dev.26/BioPack-Web-r10.5.zip) into a new folder. Keep `Web.dat`, the wheel and `cpython-*.tar.gz` together. Double-click `Start-BioPack.cmd` to open the app in your browser. Python and Git are included.
+2. **Choose where to work.** Under **Run location → Local**, keep the default workspace or select an empty folder for uploads, jobs and results. For a server, follow the [SSH steps](#remote-linux).
+3. **Find a tool.** Open **Image library → Base images** and search for `Cutadapt`. You can browse and download images without a model account. Importing or running images requires a [Docker Linux engine](docs/desktop-runtime-setup.md) on the selected machine.
 
-![BioPack architecture](docs/assets/biopack-framework.png)
+Upgrading from an earlier Web package? Wait for jobs to finish, then run the old folder’s `Stop-BioPack.cmd` before opening the new one. Keep the old workspace and installation. [Desktop dev20](https://github.com/ChenGrogu/BioPack/releases/tag/v0.8.5-dev.20) uses `BioPack.exe` and has a different interface.
 
-<p align="center"><em>From source identification and adapter generation to container execution and method reuse.</em> <a href="docs/assets/biopack-framework.svg">SVG</a></p>
+## Pull an image and find it in My methods
 
-## Installation
+| Step | What to do |
+| --- | --- |
+| Choose storage | In **Download settings**, set an absolute folder or leave it blank for the workspace’s `images` directory. Use Docker Hub directly or enter a trusted HTTPS mirror prefix. |
+| Download | Click **Pull**. BioPack checks the published digests before saving the `.oci.tar` archive. Docker manages its own image storage separately. |
+| Import | Click **Import to Docker**, then **View method**. The image now appears in **My methods** in this workspace. Expand the entry to copy its tag or open the upstream documentation. |
 
-**[Download Windows desktop](https://github.com/ChenGrogu/BioPack/releases/tag/v0.8.5-dev.20):** BioPack Desktop includes Python, Git and the complete local workbench. Extract the complete portable ZIP and run `BioPack.exe`; no separate browser or Python setup is needed. Docker/SIF runtimes and model access are configured separately. [Desktop guide](docs/desktop-standalone.md) · [Docker, SIF and model setup](docs/desktop-runtime-setup.md). This is an unsigned Windows x64 pre-release.
+![Cutadapt in My methods after Docker import, showing its CPU tag and links to the usage guide and upstream project](docs/assets/screenshots/web-r10.5/methods-en.png)
 
-BioPack requires **Python ≥3.11** and **Docker with Linux containers**. Python 3.11 is recommended. Apptainer or SingularityCE is needed for direct SIF execution. Installation and container builds require network access.
+The [catalogue](biopack/market/published.json) lists **79 CPU and 13 GPU** variants for `linux/amd64`. Images, model weights and GPU drivers are separate downloads. An imported image supplies a software environment. **Run example** is available for registered workflows with an example. Validation applies to the recorded method version, inputs and runtime.
 
-Clone the repository:
+## Remote Linux
+
+1. Confirm the host fingerprint with the server administrator, then connect once with `ssh -p 22 lin@server.example.org` using your own address. The server must allow command execution and local port forwarding.
+2. Select **Run location → Remote server**. Enter the SSH host, port and a new absolute workspace path such as `/home/lin/biopack`. Leave the password blank to use a key, or enter the SSH account password for this connection.
+3. Click **Connect & set up**. Once the sidebar shows the server name, downloads, Docker operations, jobs and model calls use the server. After a disconnect, reconnect to the same workspace with the same wheel and check existing jobs before retrying.
+
+![Remote server form with an illustrative SSH host, port 22, empty password and a Linux workspace path](docs/assets/screenshots/web-r10.5/ssh-en.png)
+
+The server needs Git, a usable local Docker engine and access to Python package repositories. If Python 3.11+ with `venv` is unavailable, the Windows package can provision a private Python under `~/.biopack-python` on x86_64 Linux with glibc. This leaves the system Python intact. See the [Linux deployment guide](docs/linux-deployment-r10.zh-CN.md) for prerequisites and direct server installation.
+
+## Package a method
+
+1. Open **Model settings** and choose an API provider, Codex CLI or WorkBuddy Code CLI. For a CLI, sign in on the machine running the job. WorkBuddy desktop sign-in alone does not configure the CLI.
+2. In **Image packaging**, add a paper or repository, choose a version or commit, and supply the relevant test inputs. Describe the expected output and the checks you need.
+3. Confirm the build mode and select **Build and validate**. Review the build logs, outputs and validation record before reusing the package.
+
+<details>
+<summary>See a Scanpy packaging request</summary>
+
+![Example Scanpy request for per-cell quality metrics from an h5ad file, before submission](docs/assets/screenshots/web-r10.5/packaging-en.png)
+
+This example shows how to describe the request before starting a build.
+
+</details>
+
+Use **Suggestions** to explore methods for your data. **Data conversion** supports CSV/TSV, h5ad, RDS and QS with a [separate conversion component](docs/studio-r9-guide.zh-CN.md).
+
+## Install from source
+
+Use Git and Python 3.11+ with `venv`. Run the commands from a clean checkout.
 
 ```bash
-git clone https://github.com/ChenGrogu/BioPack.git
+git clone --branch v0.8.5-dev.26 --depth 1 https://github.com/ChenGrogu/BioPack.git
 cd BioPack
 ```
 
-**Linux**
+**Linux with a local browser**
 
 ```bash
 bash scripts/install.sh
 bash scripts/start-console.sh
 ```
 
-**Windows — PowerShell**
+**Windows PowerShell**
 
 ```powershell
 .\Install-BioPack.cmd
 .\Start-BioPack.cmd
 ```
 
-The installer creates a project-local virtual environment. The launcher opens the web interface. Docker must be installed separately and accessible to the current user.
-
-For manual installation, API configuration, WSL, and SIF setup, see [Getting started](docs/getting-started.md) and [Runtime helpers](runtimes/README.md).
-
-## Usage
-
-### Web interface
-
-![BioPack English project workbench with recorded container results](docs/assets/screenshots/workbench-dev9-english/workbench-english.png)
-
-The original console and the project view share one backend and a persistent English/Chinese preference. The screenshot shows a completed dev8 task in the dev9 English interface. [View the earlier screenshot gallery](docs/workbench-screenshots-20261201.md).
-
-Configure a model connection, submit a paper or repository, and specify the workflow and validation inputs. The task view provides source information, build logs, and execution results. Completed methods are available in the method library; the data workspace prepares requests for compatible methods.
-
-The [illustrated user guide](docs/usage-guide.md) uses Chinese interface labels; select 中文 to follow those labels.
+For SSH provisioning from source, download the [matching wheel](https://github.com/ChenGrogu/BioPack/releases/download/v0.8.5-dev.26/biopack_rna_atac-0.8.5.dev26-py3-none-any.whl) and set `BIOPACK_DEPLOY_WHEEL` to its absolute path **before** starting the console. Keep that file for reconnects. The Windows ZIP configures this automatically.
 
 <details>
-<summary>View the source-submission interface</summary>
+<summary>Command line and standalone packages</summary>
 
-![Source submission in the BioPack web interface](docs/assets/screenshots/02-package.jpg)
-
-Recorded interface, version 0.3.1. See the user guide for screenshot provenance and additional examples.
-
-</details>
-
-### Command line
-
-Activate the environment (`source .venv/bin/activate` on Linux). On Windows, use `.\.venv\Scripts\biopack.exe` in place of `biopack`.
-
-Build the base image, then package the example method:
+Activate the virtual environment. The following example uses the bundled synthetic input, Ward clustering and a configured Codex CLI. For API access, adapt the [API configuration example](agent.api.config.example.yaml).
 
 ```bash
+biopack catalog check
 biopack build --output artifacts/base-build
 biopack package --sources examples/quickstart-sources.yaml --config agent.config.example.yaml --output artifacts/quickstart-job
-```
-
-This example uses scikit-learn 1.6.1 and bundled synthetic inputs for Ward clustering. The default agent configuration uses an existing Codex CLI setup. For an API connection, use the [API configuration example](agent.api.config.example.yaml), supply credentials through the specified environment variable, and set `base_image` to the built tag (`biopack/core:0.1.0`). SIF export requires a configured converter or helper.
-
-Run a completed package:
-
-```bash
 biopack run --bundle path/to/bundle.json --request path/to/request.json --runtime docker --output results/run-01
 ```
 
-Input paths are resolved relative to the request file. The output directory must be empty. See the [request example](examples/fixtures/cluster.json) for input metadata, parameters, and resource settings.
-
-### Standalone execution
-
-Copy the complete delivery directory, including its images and assets, to the target machine. From that directory, run:
+Replace the paths with your files. Input paths are relative to the [request file](examples/fixtures/cluster.json). Choose an empty output directory. From a complete delivery folder, you can also run the included launcher without installing BioPack or connecting a model.
 
 ```bash
 python3 run.py --request /data/request.json --output /results/run-01 --runtime docker
 ```
 
-For an available SIF image, select `--runtime apptainer` or `--runtime singularity`. The standalone launcher requires Python and the selected container runtime; BioPack and a model connection are not required. Image archives, research data, and model weights are distributed separately from this source repository.
+For an available SIF image, use `--runtime apptainer` or `--runtime singularity` with the corresponding runtime installed.
+
+</details>
 
 ## Documentation
 
-| Topic | Reference |
-|---|---|
-| Installation, configuration, and troubleshooting | [Getting started](docs/getting-started.md) |
-| Web interface | [Illustrated guide](docs/usage-guide.md) · [中文指南](docs/usage-guide.zh-CN.md) |
-| Packaging and delivery | [Agent documentation](docs/agent.md) |
-| Inputs and outputs | [Interfaces](docs/core-interfaces.md) · [Output specifications](docs/output-semantics.md) |
-| Method library and data preparation | [Method workspace](docs/method-workspace.md) |
-| Workbench | [Illustrated walkthrough in Chinese](docs/workbench-dev19.zh-CN.md) |
-| Versions and evaluation | [0.8.5.dev19 release notes](docs/release-0.8.5.dev19.md) · [Delivery status](docs/delivery-status.md) · [Method evaluation](docs/capability-completion-20261130.md) · [Earlier release](docs/release-0.8.4rc13.md) |
+- [R10.5 workbench guide](docs/studio-r10-guide.zh-CN.md) · [Linux deployment](docs/linux-deployment-r10.zh-CN.md) · [WorkBuddy accounts](docs/workbuddy.zh-CN.md) (Chinese)
+- [Getting started](docs/getting-started.md) · [Docker and SIF](runtimes/README.md) · [Packaging agent](docs/agent.md)
+- [Standard interfaces](docs/core-interfaces.md) · [Output specifications](docs/output-semantics.md) · [Delivery status](docs/delivery-status.md) · [Architecture](docs/assets/biopack-framework.svg)
+- [Report an issue](https://github.com/ChenGrogu/BioPack/issues) with the version, OS, steps and sanitized logs. Remove passwords, tokens and private data.
 
-The quickstart and illustrated guide are available in English and Chinese; detailed engineering notes are primarily in Chinese. Validation is reported for individual method versions, workflows, inputs, and runtimes. Some SIF checks use Docker-based Linux helpers rather than independent HPC hosts.
+R10.5 was checked on Windows. SSH transport and disconnect handling were tested on loopback, and private Python setup was tested separately in WSL. End-to-end deployment on a separate Linux server remains unverified.
 
 ## Development
 
 ```bash
-python -m pip install '.[test]'
+python -m pip install '.[web,agent,test]'
 python -m pytest -q
 biopack catalog check
 ```
-
-Please use [GitHub Issues](https://github.com/ChenGrogu/BioPack/issues) for bug reports and feature requests. Include the BioPack version, operating system, command or workflow, and relevant logs, with credentials and private data removed.

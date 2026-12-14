@@ -1,135 +1,130 @@
-
 <p align="center">
-  <img src="docs/assets/biopack-logo.svg" width="380" alt="BioPack">
+  <img src="docs/assets/biopack-logo.svg" width="320" alt="BioPack">
 </p>
-<p align="center">RNA与ATAC分析软件的容器封装</p>
+<p align="center"><strong>封装 RNA 和 ATAC 分析工具，在本机或远程 Linux 服务器上运行。</strong></p>
 <p align="center">
-  <a href="#安装">安装</a> ·
-  <a href="docs/usage-guide.zh-CN.md">使用指南</a> ·
+  <a href="https://github.com/ChenGrogu/BioPack/releases/download/v0.8.5-dev.26/BioPack-Web-r10.5.zip"><strong>下载 Windows x64 版</strong></a> ·
+  <a href="#快速上手">快速上手</a> ·
+  <a href="#连接远程服务器">远程部署</a> ·
   <a href="#文档">文档</a> ·
-  <a href="https://github.com/ChenGrogu/BioPack/issues">问题反馈</a>
-</p>
-<p align="center">
-  <a href="README.md"><img src="docs/assets/language-en.svg" height="26" alt="English"></a>　<strong>简体中文</strong>
+  <a href="README.md">English</a>
 </p>
 
-## 简介
+**BioPack Web R10.5** · [0.8.5.dev26 预发布版](https://github.com/ChenGrogu/BioPack/releases/tag/v0.8.5-dev.26) · [SHA-256 校验文件](https://github.com/ChenGrogu/BioPack/releases/download/v0.8.5-dev.26/SHA256SUMS.txt)
 
-**[远程 Linux 服务器部署指南](docs/linux-deployment-r10.zh-CN.md)**　Web R10.5 通过 SSH 自动配置时，可在缺少 Python 的 x86_64 Linux（glibc）服务器上安装独立 Python。也可手动部署。
+你可以从镜像库中按需拉取 **92 个已发布的基础镜像**，也可以提交论文或 GitHub 仓库，封装自己的分析方法。BioPack 会记录软件来源、版本、输入输出规范和验证结果，方便后续复用。
 
-本地 [Web R10.5 候选版](docs/studio-r10-guide.zh-CN.md)（0.8.5.dev26）新增侧栏「运行位置」，可设置本机存储目录或连接远程 Linux 工作区。镜像库预列 92 个已发布的基础镜像，支持按需下载、自选存储目录和镜像站。导入 Docker 后自动列入「我的方法」。已登记方法仍可运行示例。模型设置保留 API Key 和 Codex CLI，并支持 [WorkBuddy Code CLI](docs/workbuddy.zh-CN.md)。下方已发布的桌面版仍为 dev20。
+工作台覆盖单细胞和单核 RNA、单细胞 ATAC、RNA+ATAC 多组学、空间 RNA/ATAC、bulk RNA 和 bulk ATAC。
 
-BioPack用于将RNA和ATAC分析软件封装为Docker与SIF容器。系统通过Agent识别论文和仓库中的程序实现，解析软件版本与依赖，并依据输入输出规范生成适配器。每个方法包保存来源信息、运行说明和验证记录，供研究者调用相应分析流程。
+![BioPack R10.5 镜像库，可按名称、设备和下载状态筛选 92 个基础镜像](docs/assets/screenshots/web-r10.5/library-zh.png)
 
-项目涵盖scRNA/snRNA、scATAC、RNA+ATAC multiome、空间RNA/ATAC、bulk RNA及bulk ATAC。用户可以通过网页或命令行操作；兼容的分析用法可共享环境，已交付的方法包可在不连接大模型的情况下离线运行。
+## 快速上手
 
-![BioPack架构](docs/assets/biopack-framework.png)
+1. **启动工作台。** 下载 [Windows 便携包](https://github.com/ChenGrogu/BioPack/releases/download/v0.8.5-dev.26/BioPack-Web-r10.5.zip)，完整解压到新文件夹。保留同目录的 `Web.dat`、`.whl` 和 `cpython-*.tar.gz` 文件，双击 `Start-BioPack.cmd`。浏览器打开后，点左下角 **中文**。
+2. **选择运行位置。** 打开侧栏的 **运行位置 → 本机**。可以沿用默认工作区，也可以选择空目录存放上传文件、任务和结果。使用服务器时，请看[远程连接步骤](#连接远程服务器)。
+3. **试用一个工具。** 在 **镜像库 → 基础镜像** 搜索 `Cutadapt`。浏览和下载无需配置模型账号。导入和运行镜像需要在选定的机器上配置 [Docker Linux 引擎](docs/desktop-runtime-setup.zh-CN.md)。
 
-<p align="center"><em>从来源识别、适配器生成，到容器运行与方法复用。</em> <a href="docs/assets/biopack-framework.svg">SVG版本</a></p>
+便携包内含 Python 和 Git。如果旧版工作台还在运行，请等待任务完成，用旧目录中的 `Stop-BioPack.cmd` 停止服务，再启动新版。保留原来的工作区和安装目录。[历史桌面版 dev20](https://github.com/ChenGrogu/BioPack/releases/tag/v0.8.5-dev.20) 使用 `BioPack.exe`，界面与下方截图不同。
 
-## 安装
+## 从基础镜像到我的方法
 
-**[下载 Windows 桌面版](https://github.com/ChenGrogu/BioPack/releases/tag/v0.8.5-dev.20)**：完整解压 ZIP 后双击 `BioPack.exe`，无需打开浏览器或另装 Python、Node.js；完整工作台和 Git 已内置。Docker/SIF 与模型连接单独配置。[桌面使用说明](docs/desktop-standalone.md) · [Docker、SIF 与模型配置](docs/desktop-runtime-setup.zh-CN.md)。当前为 Windows x64 未签名便携预发布版。
+| 操作 | 具体步骤 |
+| --- | --- |
+| 设置下载目录和镜像源 | 打开 **下载设置**，填写绝对路径，留空时使用工作区下的 `images`。默认直连 Docker Hub，也可以选择镜像站或填写可信的 HTTPS 中转前缀。 |
+| 拉取镜像 | 点击 **拉取**。BioPack 校验发布摘要和镜像层后，将 `.oci.tar` 归档保存到指定目录。Docker 引擎另行管理导入后的镜像存储。 |
+| 导入并查看 | 点击 **导入 Docker**，成功后点 **查看方法**。在当前工作区的 **我的方法** 中展开条目，就能复制镜像名、查看使用说明或打开上游项目。 |
 
-BioPack需要 **Python ≥3.11** 和 **支持Linux容器的Docker**，建议使用Python 3.11。直接运行SIF需要Apptainer或SingularityCE。安装依赖和构建镜像时需要网络连接。
+![成功导入 Cutadapt 后，我的方法显示 CPU 版本、镜像标签和使用说明](docs/assets/screenshots/web-r10.5/methods-zh.png)
 
-克隆仓库：
+[发布清单](biopack/market/published.json)包含 **79 个 CPU 版和 13 个 GPU 版**，目标平台为 `linux/amd64`。镜像按需下载，模型权重和 GPU 驱动需另行准备。基础镜像提供软件环境，只有已登记示例的工作流才会显示 **运行示例**。科学分析验证结果按具体版本、工作流、输入和运行时分别记录。
+
+## 连接远程服务器
+
+1. 向管理员核对主机指纹，在本机终端用 `ssh -p 22 lin@server.example.org` 登录一次。请替换示例账号、地址和端口。服务器需允许执行 SSH 命令和本地端口转发。
+2. 在 **运行位置 → 远程服务器** 填写主机、端口和新的工作区绝对路径，例如 `/home/lin/biopack`。使用密钥时密码留空，也可以输入本次连接使用的 SSH 账号密码。
+3. 点击 **连接并配置**。侧栏显示服务器名后，下载、Docker 操作、任务和模型调用都在服务器上执行。断线后请用原来的 wheel 重连同一工作区，先确认任务状态再决定是否重试。
+
+![远程服务器设置示例，包含 SSH 主机、端口、可选密码和工作区目录](docs/assets/screenshots/web-r10.5/ssh-zh.png)
+
+服务器需要 Git、当前用户可访问的 Docker 和下载 Python 依赖的网络。若缺少可用的 Python 3.11+ 或 venv，Windows 便携包可在 x86_64 Linux（glibc）服务器的 `~/.biopack-python` 下准备独立 Python，保留原有系统环境。前置检查和直接在 Linux 安装的步骤见[远程部署指南](docs/linux-deployment-r10.zh-CN.md)。
+
+## 从论文或仓库封装方法
+
+1. 在 **模型设置** 选择 API、Codex CLI 或 WorkBuddy Code CLI。使用 CLI 时，请在实际运行任务的机器上登录。使用 WorkBuddy 时，桌面客户端和 CLI 需要分别登录。
+2. 打开 **镜像封装**，添加论文或仓库，指定版本或提交，提供测试输入。在封装要求中写清预期输出和数据检查方法。
+3. 确认封装方式，点击 **构建并验证**。完成后查看构建日志、输出文件和验证记录，再决定是否复用。
+
+<details>
+<summary>查看 Scanpy 封装请求示例</summary>
+
+![镜像封装页面示例，使用 Scanpy 读取 h5ad 并输出每个细胞的质控指标](docs/assets/screenshots/web-r10.5/packaging-zh.png)
+
+图中展示提交前的填写方式。此示例没有启动构建。
+
+</details>
+
+还可以在 **方案建议** 中按数据类型查找方法，或用 **数据转换** 处理 CSV/TSV、h5ad、RDS 和 QS 文件。转换需要[单独安装共享组件](docs/studio-r9-guide.zh-CN.md)。
+
+## 从源码安装
+
+准备 Git 和带 venv 的 Python 3.11+，在新目录中获取本版源码。
 
 ```bash
-git clone https://github.com/ChenGrogu/BioPack.git
+git clone --branch v0.8.5-dev.26 --depth 1 https://github.com/ChenGrogu/BioPack.git
 cd BioPack
 ```
 
-**Linux**
+**Linux 本机浏览器**
 
 ```bash
 bash scripts/install.sh
 bash scripts/start-console.sh
 ```
 
-**Windows — PowerShell**
+**Windows PowerShell**
 
 ```powershell
 .\Install-BioPack.cmd
 .\Start-BioPack.cmd
 ```
 
-安装程序在项目目录中创建虚拟环境，启动器打开网页工作台。Docker需要单独安装，并允许当前用户访问。
-
-手动安装、API配置、WSL及SIF配置见[安装与使用](docs/getting-started.zh-CN.md)和[运行时helper说明](runtimes/README.md)。
-
-## 使用
-
-### 网页界面
-
-![BioPack 研究项目工作台与实际容器结果](docs/assets/screenshots/workbench-20261201/workbench.png)
-
-新旧视图共用同一后台。[查看完整图库](docs/workbench-screenshots-20261201.md)。
-
-配置模型连接后，提交论文或仓库，指定分析用途和验证输入。在任务页面查看来源信息、构建日志和运行结果。已交付的方法可在镜像库中选择；“我的数据”用于检查输入并生成相应方法的运行请求。
-
-[截图指南](docs/usage-guide.zh-CN.md)按操作顺序介绍各个入口。
+从源码使用 SSH 功能时，请下载[同版 wheel](https://github.com/ChenGrogu/BioPack/releases/download/v0.8.5-dev.26/biopack_rna_atac-0.8.5.dev26-py3-none-any.whl)，在**启动工作台前**将环境变量 `BIOPACK_DEPLOY_WHEEL` 设为它的绝对路径，并保留原文件供重连使用。Windows 便携包会自动设置。
 
 <details>
-<summary>查看方法提交界面</summary>
+<summary>命令行示例与独立运行</summary>
 
-![BioPack方法提交界面](docs/assets/screenshots/02-package.jpg)
-
-截图来自0.3.1版本的实际操作记录；来源及其他操作示例见截图指南。
-
-</details>
-
-### 命令行
-
-先激活虚拟环境，Linux使用`source .venv/bin/activate`。Windows可直接用`.\.venv\Scripts\biopack.exe`替换下面的`biopack`。
-
-构建基础镜像，然后封装示例方法：
+先激活虚拟环境。以下示例使用随包提供的合成输入、Ward 聚类和已登录的 Codex CLI。使用 API 时，请参考 [API 配置示例](agent.api.config.example.yaml)。
 
 ```bash
+biopack catalog check
 biopack build --output artifacts/base-build
 biopack package --sources examples/quickstart-sources.yaml --config agent.config.example.yaml --output artifacts/quickstart-job
-```
-
-该示例使用scikit-learn 1.6.1及随包提供的合成输入，执行基于嵌入的Ward聚类。默认Agent配置使用已有Codex CLI。使用API时，参考[配置示例](agent.api.config.example.yaml)，通过指定环境变量提供密钥，并将`base_image`设为实际构建的标签（默认是`biopack/core:0.1.0`）。导出SIF还需配置转换器或helper。
-
-运行已交付的方法：
-
-```bash
 biopack run --bundle path/to/bundle.json --request path/to/request.json --runtime docker --output results/run-01
 ```
 
-输入路径相对请求文件解析，输出目录必须为空。输入元数据、参数和资源设置见[请求示例](examples/fixtures/cluster.json)。
-
-### 独立运行
-
-将包含镜像和资产的完整交付目录复制到目标机器，在该目录中运行：
+运行时请替换文件路径。输入路径相对于[请求文件](examples/fixtures/cluster.json)解析，输出目录应为空。拿到完整的交付目录后，也可以在其中直接运行自带的启动器，无需安装 BioPack 或连接大模型。
 
 ```bash
 python3 run.py --request /data/request.json --output /results/run-01 --runtime docker
 ```
 
-已有SIF镜像时，可选择`--runtime apptainer`或`--runtime singularity`。独立启动器仅需Python和相应容器运行时，无需安装BioPack或连接大模型。镜像归档、研究数据及模型权重不随源码仓库分发。
+已有 SIF 镜像时，安装相应运行时并使用 `--runtime apptainer` 或 `--runtime singularity`。
+
+</details>
 
 ## 文档
 
-| 内容 | 文档 |
-|---|---|
-| 安装、配置与排障 | [安装与使用](docs/getting-started.zh-CN.md) |
-| 网页操作 | [中文截图指南](docs/usage-guide.zh-CN.md) · [English guide](docs/usage-guide.md) |
-| 方法封装与交付 | [Agent说明](docs/agent.md) |
-| 输入与输出 | [接口定义](docs/core-interfaces.md) · [输出规范](docs/output-semantics.md) |
-| 方法库与数据准备 | [方法工作区](docs/method-workspace.md) |
-| 工作台操作 | [新版图文教程](docs/workbench-dev19.zh-CN.md) |
-| 版本与评估 | [0.8.5.dev19 发布说明](docs/release-0.8.5.dev19.md) · [交付状态](docs/delivery-status.md) · [方法评估](docs/capability-completion-20261130.md) · [历史版本](docs/release-0.8.4rc13.md) |
+- [R10.5 工作台使用说明](docs/studio-r10-guide.zh-CN.md) · [Linux 部署](docs/linux-deployment-r10.zh-CN.md) · [WorkBuddy 账号与用量](docs/workbuddy.zh-CN.md)
+- [安装与排障](docs/getting-started.zh-CN.md) · [Docker 与 SIF](runtimes/README.md) · [方法封装](docs/agent.md)
+- [标准接口](docs/core-interfaces.md) · [输出规范](docs/output-semantics.md) · [交付记录](docs/delivery-status.md) · [架构图](docs/assets/biopack-framework.svg)
+- [提交问题](https://github.com/ChenGrogu/BioPack/issues)时请附版本、操作系统、复现步骤和去除密码、令牌及个人数据的日志。
 
-验证结果按具体方法版本、用法、输入及运行时记录。部分SIF检查在Docker Linux helper中完成，尚不能代表独立HPC环境的验证。
+R10.5 已在 Windows 上检查工作台，通过 SSH 回环测试验证传输和断线保护，并在 WSL 中单独验证独立 Python 的安装与复用。独立远程 Linux 主机的完整部署仍待验证。
 
 ## 开发
 
 ```bash
-python -m pip install '.[test]'
+python -m pip install '.[web,agent,test]'
 python -m pytest -q
 biopack catalog check
 ```
-
-请通过[GitHub Issues](https://github.com/ChenGrogu/BioPack/issues)提交问题或功能建议，附BioPack版本、操作系统、命令或操作步骤，以及移除凭据和私有数据后的相关日志。
