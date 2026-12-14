@@ -867,7 +867,7 @@ def create_app(state_dir=None, token=None, config_file=None, start_worker=True, 
     from biopack.workbench.routes import install
     workbench=Workbench(store,queue,model_settings,cfg,submit_internal,Submission,custom_requests,get_job,job_evidence,artifacts,ticket)
     app.state.workbench=workbench
-    install(app,workbench,upload)
+    install(app,workbench,upload,artifact_map)
     @app.get('/')
     @app.get('/index.html')
     @app.get('/workbench.html')

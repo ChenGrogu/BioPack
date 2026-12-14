@@ -21,7 +21,7 @@ import uuid
 import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
-RELEASE = "BioPack-Web-r10.7"
+RELEASE = "BioPack-Web-r10.8"
 R9 = ROOT / "dist/BioPack-Web-r9.zip"
 R9_SHA = "03d9965e97e97fd46d1b68e6a79c5e71ea3d40e660090196d07c552d95aad1a4"
 SITE = "python/Lib/site-packages/"
@@ -102,7 +102,7 @@ def build_wheel(source, temp, version):
         init = z.read("biopack/__init__.py").decode()
         if not re.search(rf"""__version__\s*=\s*['"]{re.escape(version)}['"]""", init):
             raise ValueError("BioPack version differs from pyproject.toml")
-        for name in ("static/studio.html", "remote.py", "_remote_setup.py", "_remote_python.py",
+        for name in ("static/studio.html", "static/builds.js", "static/builds.css", "remote.py", "_remote_setup.py", "_remote_python.py",
                      "_ssh_askpass.py", "targets.py", "core_setup.py"):
             z.getinfo("biopack/web/" + name)
         z.getinfo("biopack/_resources/taxonomy/extensions.json")
@@ -255,7 +255,7 @@ def build(out, python_dir=None, wheels=None, base=None):
         extras = offline_files(dest, source, wheel, wheels, base, version) if wheels else ()
         if extras:
             receipt['offline_sha256'] = sha(extras[0])
-        guide = f"""BioPack Web R10.7 · {version} · Windows x64
+        guide = f"""BioPack Web R10.8 · {version} · Windows x64
 
 完整解压 {RELEASE}.zip，双击 Start-BioPack.cmd。保留 Web.dat、.whl 和 cpython-*.tar.gz 文件。
 若旧版工作台正在运行，请等任务完成后用旧包的 Stop-BioPack.cmd 停止空闲服务。请保留原数据目录。
@@ -263,6 +263,7 @@ def build(out, python_dir=None, wheels=None, base=None):
 服务器需要 Git 和 Docker Linux 引擎。完整包请保留 offline.json、linux-wheels.zip 和 linux-core.tar。
 完整包在 x86_64 Linux（glibc）使用独立 Python 和离线依赖。精简包需要软件源和镜像仓库网络。
 本机封装前会校验并按需导入 linux-core.tar。请先启动 Docker Linux 引擎。
+左栏「封装记录」可按项目查看历次封装、简要日志和镜像文件。请切换到保存项目的工作区。
 在远程工作区选择 Codex Desktop 并保存，可用本机桌面客户端自带引擎处理模型请求。保持本机服务和 SSH 在线，重新连接后请再次保存。
 详见 linux-deployment-r10.zh-CN.md。
 附带的 CPython 来自 {runtime["URL"]}，许可证见其归档内的 LICENSE.txt 及相关授权文件。

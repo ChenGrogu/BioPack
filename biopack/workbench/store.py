@@ -48,6 +48,12 @@ class ProjectStore:
         with self.jobs.connect() as db:
             return [dict(r) for r in db.execute('SELECT * FROM wb_projects ORDER BY created DESC')]
 
+    def rename(self, key, title):
+        require(title.strip(), 'E_PROJECT_TITLE', '项目名不能为空。')
+        with self.jobs.connect() as db:
+            db.execute('UPDATE wb_projects SET title=? WHERE id=?', (title.strip(), key))
+        return self.project(key)
+
     def create_project(self, title):
         key = uuid.uuid4().hex
         with self.jobs.connect() as db:

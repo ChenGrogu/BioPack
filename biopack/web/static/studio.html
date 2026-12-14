@@ -1,8 +1,8 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>BioPack</title><link rel="stylesheet" href="/studio.css"><link rel="stylesheet" href="/targets.css"><script src="/targets.js" defer></script><link rel="stylesheet" href="/market.css"><script src="/market.js" defer></script><script src="/studio.js" defer></script></head>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>BioPack</title><link rel="stylesheet" href="/studio.css"><link rel="stylesheet" href="/targets.css"><script src="/targets.js" defer></script><link rel="stylesheet" href="/market.css"><script src="/market.js" defer></script><link rel="stylesheet" href="/builds.css"><script src="/builds.js" defer></script><script src="/studio.js" defer></script></head>
 <body>
 <aside class="sidebar"><a class="brand" href="#packaging" aria-label="BioPack"><img src="/biopack-logo.svg" alt="BioPack" width="174" height="60"></a><nav aria-label="Main navigation">
-<a href="#packaging" data-t="packaging">Image packaging</a><a href="#suggestions" data-t="suggestions">Suggestions</a><a href="#library" data-t="library">Image library</a><a href="#conversion" data-t="conversion">Data conversion</a></nav>
+<a href="#packaging" data-t="packaging">Image packaging</a><a href="#builds" data-t="builds">Build history</a><a href="#suggestions" data-t="suggestions">Suggestions</a><a href="#library" data-t="library">Image library</a><a href="#conversion" data-t="conversion">Data conversion</a></nav>
 <button id="target-picker" type="button" aria-haspopup="dialog" hidden>
 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M12 17v4m-5 0h10M7 9l2 2-2 2m5 0h4"/></svg>
 <span><small data-t="location">Run location</small><strong id="target-name">Local</strong></span>
@@ -21,6 +21,24 @@
 <div class="form-grid"><label><span data-t="buildMode">Build mode</span><select id="build-mode"><option value="packaging_submit" data-t="standardBuild">Standard interface + validation</option><option value="environment_build" data-t="environmentBuild">Original software environment</option></select></label><label><span data-t="reuse">Existing environments</span><select id="reuse"><option value="compatible" data-t="reuseCompatible">Reuse compatible versions</option><option value="off" data-t="reuseOff">Build a new environment</option></select></label></div>
 <p class="hint" data-t="buildHint">Target: Linux CPU, offline analysis. The model proposes the implementation; building starts when you click below.</p><button id="build" data-t="build">Build and validate</button></div>
 <div class="card result-card"><div class="step-title"><span>3</span><h2 data-t="delivery">Build & download</h2></div><div id="package-status" class="empty" data-t="noBuild">Your build status and downloads will appear here.</div><div id="package-downloads"></div><button id="cancel-build" class="danger secondary" hidden data-t="cancel">Cancel</button><details id="package-diagnostics" hidden><summary data-t="diagnostics">Build details</summary><pre id="package-log"></pre></details></div></div>
+</section>
+<section id="builds" class="page" hidden>
+  <div class="page-intro">
+    <p data-t="historyIntro"></p>
+    <button class="secondary" id="history-refresh" data-t="refreshBuilds"></button>
+  </div>
+  <div class="history-layout">
+    <div class="project-index">
+      <label class="project-search"><span data-t="searchProjects"></span><input type="search" id="project-search" data-placeholder="findBuild"></label>
+      <div class="project-filters" id="project-filters">
+        <button data-filter="all" aria-pressed="true" data-t="all"></button>
+        <button data-filter="active" aria-pressed="false" data-t="activeBuilds"></button>
+        <button data-filter="attention" aria-pressed="false" data-t="attentionBuilds"></button>
+      </div>
+      <div id="history-list"></div>
+    </div>
+    <div id="history-panel"></div>
+  </div>
 </section>
 <section id="suggestions" class="page" hidden><p class="intro" data-t="suggestIntro">Describe your data and question. Find methods and open available images directly.</p><div class="card narrow"><form id="suggestion-form"><label><span data-t="question">Your data and analysis goal</span><textarea id="suggestion-message" rows="5" required data-placeholder="suggestPlaceholder"></textarea></label><div class="actions"><button data-t="recommend">Find methods</button><button id="new-conversation" type="button" class="secondary" data-t="newConversation">New conversation</button></div></form></div><div id="suggestion-results" class="narrow"></div></section>
 <section id="library" class="page" hidden>

@@ -3,14 +3,16 @@
 </p>
 <p align="center"><strong>封装 RNA 和 ATAC 分析工具，在本机或远程 Linux 服务器上运行。</strong></p>
 <p align="center">
-  <a href="https://github.com/ChenGrogu/BioPack/releases/download/v0.8.5-dev.28/BioPack-Web-r10.7.zip"><strong>下载 Windows x64 版</strong></a> ·
+  <a href="https://github.com/ChenGrogu/BioPack/releases/download/v0.8.5-dev.29/BioPack-Web-r10.8.zip"><strong>下载 Windows x64 版</strong></a> ·
   <a href="#快速上手">快速上手</a> ·
   <a href="#连接远程服务器">远程部署</a> ·
   <a href="#文档">文档</a> ·
   <a href="README.md">English</a>
 </p>
 
-**BioPack Web R10.7** · [0.8.5.dev28 预发布版](https://github.com/ChenGrogu/BioPack/releases/tag/v0.8.5-dev.28) · [SHA-256 校验文件](https://github.com/ChenGrogu/BioPack/releases/download/v0.8.5-dev.28/SHA256SUMS.txt)
+**封装记录** 按项目列出每次封装的状态、简要日志和下载文件。在这里和镜像库下载同一版本时，读取的是同一份文件。
+
+**BioPack Web R10.8** · [0.8.5.dev29 预发布版](https://github.com/ChenGrogu/BioPack/releases/tag/v0.8.5-dev.29) · [SHA-256 校验文件](https://github.com/ChenGrogu/BioPack/releases/download/v0.8.5-dev.29/SHA256SUMS.txt)
 
 你可以从镜像库中按需拉取 **92 个已发布的基础镜像**，也可以提交论文或 GitHub 仓库，封装自己的分析方法。BioPack 会记录软件来源、版本、输入输出规范和验证结果，方便后续复用。
 
@@ -20,7 +22,7 @@
 
 ## 快速上手
 
-1. **启动工作台。** 下载 [Windows 便携包](https://github.com/ChenGrogu/BioPack/releases/download/v0.8.5-dev.28/BioPack-Web-r10.7.zip)，完整解压到新文件夹。保留同目录的 `Web.dat`、`.whl` 和 `cpython-*.tar.gz` 文件，双击 `Start-BioPack.cmd`。浏览器打开后，点左下角 **中文**。
+1. **启动工作台。** 下载 [Windows 便携包](https://github.com/ChenGrogu/BioPack/releases/download/v0.8.5-dev.29/BioPack-Web-r10.8.zip)，完整解压到新文件夹。保留同目录的 `Web.dat`、`.whl` 和 `cpython-*.tar.gz` 文件，双击 `Start-BioPack.cmd`。浏览器打开后，点左下角 **中文**。
 2. **选择运行位置。** 打开侧栏的 **运行位置 → 本机**。可以沿用默认工作区，也可以选择空目录存放上传文件、任务和结果。使用服务器时，请看[远程连接步骤](#连接远程服务器)。
 3. **试用一个工具。** 在 **镜像库 → 基础镜像** 搜索 `Cutadapt`。浏览和下载无需配置模型账号。导入和运行镜像需要在选定的机器上配置 [Docker Linux 引擎](docs/desktop-runtime-setup.zh-CN.md)。
 
@@ -70,7 +72,7 @@
 准备 Git 和带 venv 的 Python 3.11+，在新目录中获取本版源码。
 
 ```bash
-git clone --branch v0.8.5-dev.28 --depth 1 https://github.com/ChenGrogu/BioPack.git
+git clone --branch v0.8.5-dev.29 --depth 1 https://github.com/ChenGrogu/BioPack.git
 cd BioPack
 ```
 
@@ -88,7 +90,7 @@ bash scripts/start-console.sh
 .\Start-BioPack.cmd
 ```
 
-从源码使用 SSH 功能时，请下载[同版 wheel](https://github.com/ChenGrogu/BioPack/releases/download/v0.8.5-dev.28/biopack_rna_atac-0.8.5.dev28-py3-none-any.whl)，在**启动工作台前**将环境变量 `BIOPACK_DEPLOY_WHEEL` 设为它的绝对路径，并保留原文件供重连使用。Windows 便携包会自动设置。
+从源码使用 SSH 功能时，请下载[同版 wheel](https://github.com/ChenGrogu/BioPack/releases/download/v0.8.5-dev.29/biopack_rna_atac-0.8.5.dev29-py3-none-any.whl)，在**启动工作台前**将环境变量 `BIOPACK_DEPLOY_WHEEL` 设为它的绝对路径，并保留原文件供重连使用。Windows 便携包会自动设置。
 
 <details>
 <summary>命令行示例与独立运行</summary>
@@ -114,12 +116,12 @@ python3 run.py --request /data/request.json --output /results/run-01 --runtime d
 
 ## 文档
 
-- [R10.7 工作台使用说明](docs/studio-r10-guide.zh-CN.md) · [Linux 部署](docs/linux-deployment-r10.zh-CN.md) · [WorkBuddy 账号与用量](docs/workbuddy.zh-CN.md)
+- [R10.8 工作台使用说明](docs/studio-r10-guide.zh-CN.md) · [Linux 部署](docs/linux-deployment-r10.zh-CN.md) · [WorkBuddy 账号与用量](docs/workbuddy.zh-CN.md)
 - [安装与排障](docs/getting-started.zh-CN.md) · [Docker 与 SIF](runtimes/README.md) · [方法封装](docs/agent.md)
 - [标准接口](docs/core-interfaces.md) · [输出规范](docs/output-semantics.md) · [交付记录](docs/delivery-status.md) · [架构图](docs/assets/biopack-framework.svg)
 - [提交问题](https://github.com/ChenGrogu/BioPack/issues)时请附版本、操作系统、复现步骤和去除密码、令牌及个人数据的日志。
 
-本文沿用 R10.5 的界面截图。R10.7 的检查范围见发布页所附验收记录。
+本文沿用 R10.5 的界面截图。R10.8 的检查范围见发布页所附验收记录。
 
 ## 开发
 

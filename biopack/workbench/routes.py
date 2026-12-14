@@ -2,7 +2,8 @@ from fastapi import File, UploadFile
 from .schemas import Title,Material,Call,tool_catalog
 
 
-def install(app, service, upload):
+def install(app, service, upload, artifact_map):
+    from . import history
     records=service.records
 
     @app.get('/api/workbench/tools')
@@ -10,6 +11,18 @@ def install(app, service, upload):
 
     @app.get('/api/projects')
     def projects():return records.projects()
+
+    @app.get('/api/projects/overview')
+    def overview():
+        return history.overview(records)
+
+    @app.get('/api/projects/{project}/builds/{key}')
+    def build(project:str, key:str):
+        return history.detail(service, project, key, artifact_map)
+
+    @app.put('/api/projects/{project}')
+    def rename(project:str, value:Title):
+        return records.rename(project, value.title)
 
     @app.post('/api/projects',status_code=201)
     def create_project(value:Title):return records.create_project(value.title)

@@ -1,19 +1,19 @@
-# BioPack Web R10.7 使用说明
+# BioPack Web R10.8 使用说明
 
-2026 年 12 月 14 日 · 0.8.5.dev28 · 预发布版
+2026 年 12 月 14 日 · 0.8.5.dev29 · 预发布版
 
-R10 沿用镜像封装、方案建议、镜像库、数据转换四个入口。在左栏点「运行位置」选择工作区，在「模型设置」选择账号。英文界面可点左下角「中文」。
+R10.8 的左栏包括镜像封装、封装记录、方案建议、镜像库和数据转换。在左栏点「运行位置」选择工作区，在「模型设置」选择账号。英文界面可点左下角「中文」。
 
 ## 从旧版打开
 
-完整解压 `BioPack-Web-r10.7.zip`，保留同目录的 `Web.dat`、`.whl`、`cpython-*.tar.gz` 和脚本。若旧版占用同一工作区，等待任务结束后用旧版的 `Stop-BioPack.cmd` 停止空闲服务，再双击新版 `Start-BioPack.cmd`。保留原数据目录。R10 没有自动迁移旧任务，也没有改写原镜像。
+完整解压 `BioPack-Web-r10.8.zip`，保留同目录的 `Web.dat`、`.whl`、`cpython-*.tar.gz` 和脚本。若旧版占用同一工作区，等待任务结束后用旧版的 `Stop-BioPack.cmd` 停止空闲服务，再双击新版 `Start-BioPack.cmd`。保留原数据目录。R10 没有自动迁移旧任务，也没有改写原镜像。
 
 Windows 包内含 Python 与 Git。源码或独立 wheel 用户安装时需要 Python 3.11+ 和 Web、Agent 依赖。下面的 PowerShell 示例在交付目录运行，使用独立环境和独立工作区。
 
 ```powershell
 python -m venv .venv-r10
-.\.venv-r10\Scripts\python.exe -m pip install ".\biopack_rna_atac-0.8.5.dev28-py3-none-any.whl[web,agent]"
-$env:BIOPACK_DEPLOY_WHEEL = (Resolve-Path .\biopack_rna_atac-0.8.5.dev28-py3-none-any.whl).Path
+.\.venv-r10\Scripts\python.exe -m pip install ".\biopack_rna_atac-0.8.5.dev29-py3-none-any.whl[web,agent]"
+$env:BIOPACK_DEPLOY_WHEEL = (Resolve-Path .\biopack_rna_atac-0.8.5.dev29-py3-none-any.whl).Path
 .\.venv-r10\Scripts\biopack.exe catalog check
 .\.venv-r10\Scripts\python.exe -m biopack.desktop_service --data-dir "$env:LOCALAPPDATA\BioPack-R10"
 ```
@@ -45,6 +45,15 @@ $env:BIOPACK_DEPLOY_WHEEL = (Resolve-Path .\biopack_rna_atac-0.8.5.dev28-py3-non
 5. 断线后点击「运行位置」，用相同服务器、端口、目录和同一版 wheel 重连。SSH 隧道关闭后，远端服务与队列独立运行，能否持续运行取决于服务器会话策略。重连后先查原任务，避免重复提交。切回本机会关闭当前远程隧道，其他使用同一隧道的页面也需重连。服务重启后需要手动确认远程连接。
 
 安装记录保存在远端工作区的 `.biopack-remote` 下。基础镜像失败时，可查看其中的 `core-*.log`，修好环境后点「重试当前服务器的基础镜像」。不同 wheel 不会覆盖已有远端安装。更换版本时请另选目录。此版不自动安装 Docker、系统软件、GPU 驱动、SIF 工具或调度器。数据转换需另备相符的组件，远端应在启动前放到工作区的 `conversion-component` 目录。
+
+## 封装记录
+
+1. 在左栏打开「封装记录」。按项目名称、论文或仓库名称、封装目标搜索。可按「进行中」筛选有活动任务的项目，或按「需关注」筛选最近一次失败、受阻、未受理、部分完成或中断的项目。
+2. 点击项目，按时间选择一次标准接口封装或原软件环境构建。简报列出可用的阶段事件、响应次数和错误摘要。运行中的记录自动刷新。没有提交过封装的项目显示为草稿。
+3. 在「镜像下载」选择 Docker 归档或 SIF。已经收录的版本和镜像库使用同一份文件，点击「在镜像库查看」定位对应版本。原软件环境和未收录的交付从对应任务的原始文件下载。浏览器保存位置由浏览器设置控制。
+4. 「重命名」只修改项目标题。「继续封装」回到该项目的材料和封装设置，不会自动提交任务。
+
+记录按工作区隔离。保留原目录即可保留原项目记录。新建工作区不会自动合并其他工作区的数据库。独立命令行任务和单独下载的基础镜像不属于项目封装历史。
 
 ## 本机基础镜像
 

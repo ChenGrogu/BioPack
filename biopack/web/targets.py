@@ -39,15 +39,16 @@ class ConnectionRequest(Selection):
 def deploy_wheel():
     name = f'biopack_rna_atac-{__version__}-py3-none-any.whl'
     configured = os.environ.get('BIOPACK_DEPLOY_WHEEL')
-    wheel = Path(configured) if configured else ROOT / 'dist' / 'BioPack-Web-r10.7' / name
+    wheel = Path(configured) if configured else ROOT / 'dist' / 'BioPack-Web-r10.8' / name
     require(wheel.name == name and wheel.is_file(), 'E_DEPLOY_WHEEL',
-            f'请使用完整的 R10.7 启动包，或将 BIOPACK_DEPLOY_WHEEL 指向 {name}')
+            f'请使用完整的 R10.8 启动包，或将 BIOPACK_DEPLOY_WHEEL 指向 {name}')
     try:
         with ZipFile(wheel) as package:
             # Never substitute a local working tree or an earlier build with the same version.
             for relative in ('__init__.py', 'desktop_service.py', 'web/app.py', 'web/remote.py',
                              'web/_remote_setup.py', 'web/_remote_python.py', 'web/_ssh_askpass.py',
                              'web/core_setup.py', 'web/targets.py', 'web/codex_relay.py',
+                             'workbench/history.py', 'workbench/routes.py', 'workbench/store.py',
                              'packaging/codex_desktop.py', 'packaging/model.py', 'web/model_settings.py',
                              'web/market.py', 'web/method_library.py', 'market/pull.py', 'market/published.json'):
                 require(package.read('biopack/' + relative) == (Path(__file__).parents[1] / relative).read_bytes(),

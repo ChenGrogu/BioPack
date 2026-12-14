@@ -1,10 +1,10 @@
-# 在远程 Linux 服务器部署 BioPack Web R10.7
+# 在远程 Linux 服务器部署 BioPack Web R10.8
 
-适用版本为 `0.8.5.dev28`。工作台供单个用户使用，只需让自己的电脑通过 SSH 访问服务器。无需将 Web 端口或 Docker 端口开放到公网。
+适用版本为 `0.8.5.dev29`。工作台供单个用户使用，只需让自己的电脑通过 SSH 访问服务器。无需将 Web 端口或 Docker 端口开放到公网。
 
 | 使用场景 | 选择 | 浏览器连接到哪里 |
 | --- | --- | --- |
-| 电脑上已有 R10.7，希望在侧栏切换本机和服务器 | [A　工作台自动配置](#auto) | 本机工作台 |
+| 电脑上已有 R10.8，希望在侧栏切换本机和服务器 | [A　工作台自动配置](#auto) | 本机工作台 |
 | 只有 GitHub 源码，或希望工作台本身也装在服务器上 | [B　直接在 Linux 安装](#manual) | 自己电脑上的 SSH 转发端口 |
 
 两种方式选一种即可。请为每位用户和每种部署方式使用独立目录。下文的 `lin@server.example.org`、端口 `22` 和目录均为示例，请换成自己的值。
@@ -42,14 +42,14 @@ df -h "$HOME"
 <a id="auto"></a>
 ## A　工作台自动配置
 
-1. 在自己的电脑上打开 **Web R10.7**。Windows 便携包需完整解压后运行 `Start-BioPack.cmd`。从 wheel 启动时，按[启动说明](studio-r10-guide.zh-CN.md#从旧版打开)把本机的 `BIOPACK_DEPLOY_WHEEL` 指向同版原始 wheel。旧版 dev20 桌面程序没有此入口。
+1. 在自己的电脑上打开 **Web R10.8**。Windows 便携包需完整解压后运行 `Start-BioPack.cmd`。从 wheel 启动时，按[启动说明](studio-r10-guide.zh-CN.md#从旧版打开)把本机的 `BIOPACK_DEPLOY_WHEEL` 指向同版原始 wheel。旧版 dev20 桌面程序没有此入口。
 2. 点击「运行位置 → 远程服务器」，填写主机 `lin@server.example.org` 或 SSH 别名，单独填写端口。使用可非交互登录的密钥时密码留空。直连也能填写一次性 SSH 账号密码，需要客户端支持 `SSH_ASKPASS_REQUIRE=force`。密码仅用于本次连接，不支持在此输入私钥口令、跳板机密码或多因素验证码。
 3. 输入新目录，例如 `/home/lin/biopack-ssh-r106`。程序可自动创建它。若目录已存在，首次连接时应为空、归当前用户所有且权限为 `0700`。填写绝对路径，路径中不能有软链接、`~` 或 `..`。不要填家目录、源码目录或方式 B 的工作区。
 4. 点击「连接并配置」。程序通过 SSH 传送并校验 wheel，创建独立 Python 环境，安装依赖，检查 Docker，在服务器回环地址启动服务，并建立 SSH 隧道。侧栏显示服务器名后，进入[部署检查](#verify)。
 
 ### 原先提示「远程需要 Linux 和 Python 3.11 或更高版本」怎么办
 
-完整解压 R10.7，保留与 wheel 同目录的 `cpython-*.tar.gz`，无需手动解压该文件。停止空闲的旧版工作台后启动新版，再点「连接并配置」。如果之前在检查 Python 时就失败，且目标目录仍为空或不存在，可继续使用该路径。
+完整解压 R10.8，保留与 wheel 同目录的 `cpython-*.tar.gz`，无需手动解压该文件。停止空闲的旧版工作台后启动新版，再点「连接并配置」。如果之前在检查 Python 时就失败，且目标目录仍为空或不存在，可继续使用该路径。
 
 完整包优先复用经过检查的私有解释器，避免系统 Python 与离线依赖版本不匹配。精简包先检查 SSH 环境中的 Python 和 venv，再尝试安装私有解释器。
 
@@ -64,7 +64,7 @@ df -h "$HOME"
 
 ### 1. 在服务器安装固定版本
 
-在服务器的 Bash 中运行以下命令。示例使用预发布标签 `v0.8.5-dev.28`。首次安装用新目录，已有同名目录时会停止，避免覆盖原安装。
+在服务器的 Bash 中运行以下命令。示例使用预发布标签 `v0.8.5-dev.29`。首次安装用新目录，已有同名目录时会停止，避免覆盖原安装。
 
 ```bash
 (
@@ -73,10 +73,10 @@ df -h "$HOME"
   mkdir -m 700 "$base"
   cd "$base"
   git clone --no-checkout https://github.com/ChenGrogu/BioPack.git src
-  git -C src checkout --detach v0.8.5-dev.28
+  git -C src checkout --detach v0.8.5-dev.29
   python3 -m venv env
   env/bin/python -m pip wheel --no-deps --wheel-dir wheels ./src
-  wheel="$base/wheels/biopack_rna_atac-0.8.5.dev28-py3-none-any.whl"
+  wheel="$base/wheels/biopack_rna_atac-0.8.5.dev29-py3-none-any.whl"
   env/bin/python -m pip install "${wheel}[web,agent]"
   env/bin/biopack catalog check
   mkdir -m 700 workspace workspace/.biopack-remote
@@ -94,7 +94,7 @@ cd "$HOME/biopack-r106" &&
   env/bin/python -I -m biopack.desktop_service --prepare-core --data-dir "$PWD/workspace"
 ```
 
-此命令在前台运行。保持会话打开，或在服务器允许的持久终端中运行。等待出现 `BioPack desktop service 0.8.5.dev28`。手动部署保留完整工作台，页面内「本机」指这台 Linux 服务器，无需再连接它一次。
+此命令在前台运行。保持会话打开，或在服务器允许的持久终端中运行。等待出现 `BioPack desktop service 0.8.5.dev29`。手动部署保留完整工作台，页面内「本机」指这台 Linux 服务器，无需再连接它一次。
 
 ### 3. 在自己的电脑打开网页
 

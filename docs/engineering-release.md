@@ -1,3 +1,5 @@
+**Web R10.8 · 0.8.5.dev29**  Verify project-scoped build history independently of the conversation window. Compare downloads for a historical entry against the same library version. Retain failed attempts and original deliveries when renaming a project.
+
 **Web R10.7 · 0.8.5.dev28**  Keep the offline archive, descriptor and configuration digests together. Test local submission with the release tag absent and reject conflicting tags. Check explicit relay activation, loss of the SSH connection and request validation independently from scientific execution. The first development build exposed an OCI index mismatch with a containerd image store. Preserve that result separately from the revised build.
 
 **2026 年 12 月 14 日 · Web R10.6 0.8.5.dev27**　[Linux 部署](linux-deployment-r10.zh-CN.md)支持从完整包传输固定版本的 Python、离线依赖和核心镜像。以安装记录和镜像摘要判断重连时是否需要传输。容器日志目录不可写时，工作台将运行日志另存至同一输出目录下的独立文件夹。R10.5 的安装目录和失败记录保留。
