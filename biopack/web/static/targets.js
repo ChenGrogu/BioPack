@@ -50,7 +50,9 @@ const workspace = (() => {
       if (health.core) summary.textContent += '   /   ' + ({
         building:text('Preparing base image…','正在准备基础镜像…'),
         ready:text('Base image ready','基础镜像已就绪'),
-        failed:text('Base unavailable. Check .biopack-remote logs.','基础镜像准备失败，请检查 .biopack-remote 下的日志。')
+        failed:health.core.code === 'E_CORE_ARCHIVE'
+          ? text('Reconnect with the full archive to restore the image.','请使用完整安装包重新连接，恢复离线核心镜像。')
+          : text('Check .biopack-remote/core-*.log or reconnect with the offline kit.','请检查 .biopack-remote/core-*.log，或使用完整离线包重连。')
       })[health.core.status];
     }
     $('#model-scope').hidden = !selectedRemote();
@@ -71,8 +73,8 @@ const workspace = (() => {
     $('#target-root').value = current?.mode === (ssh ? 'ssh' : 'local') ? current.root : remembered?.root || '';
     $('#target-root').placeholder = ssh ? '/home/user/biopack' : choices.default;
     $('#target-hint').textContent = ssh ? text(
-      'Verify the SSH host key first. Passwords are not saved. Linux needs Git and Docker. If needed, BioPack installs private Python in your home folder on x86_64 Linux (glibc).',
-      '请先核实 SSH 主机指纹。密码不保存。服务器需有 Git 和 Docker。缺少可用的 Python 时，会在远端用户目录自动安装独立版本（x86_64 Linux，glibc）。')
+      'Verify the SSH host key first. Passwords are not saved. Linux needs Git and Docker. The full package transfers Python, dependencies and the core image on first use (x86_64 Linux, glibc).',
+      '请先核实 SSH 主机指纹。密码不保存。服务器需有 Git 和 Docker。完整包首次连接时按需传输独立 Python、依赖和核心镜像（x86_64 Linux，glibc），请保持连接。')
       : text('Choose an empty folder for uploads, image archives and results. Existing work stays in its original folder. Docker manages its own storage.',
              '选择空目录存放上传文件、镜像归档和结果。原有内容留在原目录。Docker 自身的存储位置保持不变。');
     $('#target-apply').textContent = ssh ? text('Connect & set up','连接并配置') : text('Use this folder','使用此目录');

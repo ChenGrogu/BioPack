@@ -49,7 +49,18 @@ def copy_runtime_log(output, source):
         raise BioPackError('E_PATH', 'Output logs escape the output directory')
     temporary = folder / ('.runtime-' + uuid.uuid4().hex + '.tmp')
     try:
-        shutil.copyfile(source, temporary)
+        try:
+            stream = temporary.open('xb')
+        except PermissionError:
+            # UID 65532 owns logs/ on native Linux and NFS. The immutable raw
+            # log was already copied by preserve_reports. Keep the convenience
+            # copy in a new controller-owned directory without changing ACLs.
+            folder = output / ('host-logs-' + uuid.uuid4().hex)
+            folder.mkdir(mode=0o700)
+            temporary = folder / 'runtime.tmp'
+            stream = temporary.open('xb')
+        with stream, Path(source).open('rb') as raw:
+            shutil.copyfileobj(raw, stream)
         os.replace(temporary, folder / 'runtime.log')
     finally:
         if temporary.exists(): temporary.unlink()

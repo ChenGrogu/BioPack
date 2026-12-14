@@ -55,7 +55,8 @@ for tool in sha256sum tar gzip mkdir mktemp mv head tail cat rm stat id; do
     command -v "$tool" >/dev/null || fail python_tools
 done
 private() {
-    [ -d "$1" ] && [ ! -L "$1" ] && [ "$(stat -c '%u:%a' "$1")" = "$(id -u):700" ]
+    [ -d "$1" ] && [ ! -L "$1" ] && [ "$(stat -c %u "$1")" = "$(id -u)" ] || return 1
+    case "$(stat -c %a "$1")" in 700|2700) return 0;; *) return 1;; esac
 }
 if [ -e "$cache" ] || [ -L "$cache" ]; then
     private "$cache" || fail python_storage
@@ -108,4 +109,7 @@ def _command(script):
 
 
 BOOT = _command(_COMMON + _FIND + _REQUIREMENTS + _REUSE)
+# The bundled Linux wheels have a CPython 3.11 ABI. Use the pinned private
+# interpreter even if the SSH account's default is a newer Python.
+BOOT_OFFLINE = _command(_COMMON + _REQUIREMENTS + _REUSE)
 BOOT_PORTABLE = _command(_COMMON + _REQUIREMENTS + _INSTALL)

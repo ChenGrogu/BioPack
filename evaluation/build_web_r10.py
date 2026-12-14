@@ -16,10 +16,12 @@ import subprocess
 import sys
 import tempfile
 import tomllib
+import tarfile
+import uuid
 import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
-RELEASE = "BioPack-Web-r10.5"
+RELEASE = "BioPack-Web-r10.6"
 R9 = ROOT / "dist/BioPack-Web-r9.zip"
 R9_SHA = "03d9965e97e97fd46d1b68e6a79c5e71ea3d40e660090196d07c552d95aad1a4"
 SITE = "python/Lib/site-packages/"
@@ -153,7 +155,56 @@ def payload_from_r9(outer, payload, wheel, receipt):
     return len(hashes)
 
 
-def build(out, python_dir=None):
+def offline_files(dest, source, wheel, wheels, base, version):
+    """Build from a trusted, preloaded OS + locked Python/R dependency layer."""
+    sys.path.insert(0, str(ROOT))
+    from biopack import process
+    linux = dest / 'linux-wheels.zip'
+    with zipfile.ZipFile(linux, 'x') as z:
+        for path in sorted(wheels.glob('*.whl')):
+            if path.is_symlink() or not re.fullmatch(r'[A-Za-z0-9_][A-Za-z0-9_.+-]*\.whl', path.name):
+                raise ValueError('Unexpected wheel path')
+            z.write(path, path.name)
+    if not re.fullmatch(r'[a-z0-9][a-z0-9./:_-]+', base):
+        raise ValueError('Invalid dependency image')
+    # Allow only the selected wheel and its own build resources into Docker.
+    context = source.parent / 'core-input'
+    context.mkdir()
+    shutil.copyfile(wheel, context / wheel.name)
+    with zipfile.ZipFile(wheel) as z:
+        for name in z.namelist():
+            if name.startswith('biopack/_resources/'):
+                rel = name.split('/', 2)[2]
+                path = context / rel
+                if not path.resolve().is_relative_to(context):
+                    raise ValueError(name)
+                path.parent.mkdir(exist_ok=True, parents=True)
+                path.write_bytes(z.read(name))
+    dockerfile = (context/'runtimes/Dockerfile').read_text(encoding='utf8')
+    suffix = dockerfile[dockerfile.index('COPY pyproject.toml'):]
+    suffix = suffix.replace('RUN pip install --no-deps .',
+        f'COPY {wheel.name} /tmp/\nRUN pip install --no-index --no-deps /tmp/{wheel.name} && pip check')
+    (context/'Dockerfile').write_text(
+        f'FROM {base}\nRUN echo "{sha(source/"requirements.lock")}  /opt/biopack/requirements.lock" | sha256sum -c -\n'
+        + suffix, encoding='utf8')
+    tag = 'biopack/core:studio-' + uuid.uuid4().hex
+    process.run(['docker', 'build', '--network=none', '-t', tag, str(context)], check=True, timeout=1200)
+    core = dest / 'linux-core.tar'
+    with core.open('xb') as stream:
+        process.run(['docker', 'save', tag], stdout=stream, check=True, timeout=1200)
+    with tarfile.open(core, 'r:') as tar:
+        record, = json.load(tar.extractfile('manifest.json'))
+        config = tar.extractfile(record['Config']).read()
+        meta = json.loads(config)
+        if record['RepoTags'] != [tag] or (meta['os'], meta['architecture']) != ('linux', 'amd64'):
+            raise ValueError('Unexpected Docker archive')
+    manifest = dest / 'offline.json'
+    manifest.write_text(json.dumps(dict(version=version, wheel=sha(wheel), deps=sha(linux), core=sha(core),
+                        tag=tag, image_id='sha256:' + hashlib.sha256(config).hexdigest()), indent=2), encoding='utf8')
+    return manifest, linux, core
+
+
+def build(out, python_dir=None, wheels=None, base=None):
     if out.exists():
         raise FileExistsError(f"Choose a new output directory: {out}")
     if sha(R9) != R9_SHA:
@@ -180,13 +231,17 @@ def build(out, python_dir=None):
                    "linux_python": portable.name, "linux_python_sha256": sha(portable),
                    "linux_python_url": runtime["URL"],
                    "base_runtime_archive_sha256": R9_SHA, "source_files": count, "scope": "engineering build"}
-        guide = f"""BioPack Web R10.5 · {version} · Windows x64
+        extras = offline_files(dest, source, wheel, wheels, base, version) if wheels else ()
+        if extras:
+            receipt['offline_sha256'] = sha(extras[0])
+        guide = f"""BioPack Web R10.6 · {version} · Windows x64
 
 完整解压 {RELEASE}.zip，双击 Start-BioPack.cmd。保留 Web.dat、.whl 和 cpython-*.tar.gz 文件。
 若旧版工作台正在运行，请等任务完成后用旧包的 Stop-BioPack.cmd 停止空闲服务。请保留原数据目录。
 侧栏可选择本机目录或已信任的 Linux SSH 服务器。首次连接前请核对服务器主机密钥。
-服务器需要 Git、Docker Linux 引擎及依赖下载网络。缺少可用的 Python 3.11+ 与 venv 时，
-支持在 x86_64 Linux（glibc）的 ~/.biopack-python 中自动准备独立 Python。详见 linux-deployment-r10.zh-CN.md。
+服务器需要 Git 和 Docker Linux 引擎。完整包请保留 offline.json、linux-wheels.zip 和 linux-core.tar。
+完整包在 x86_64 Linux（glibc）使用独立 Python 和离线依赖。精简包需要软件源和镜像仓库网络。
+详见 linux-deployment-r10.zh-CN.md。
 附带的 CPython 来自 {runtime["URL"]}，许可证见其归档内的 LICENSE.txt 及相关授权文件。
 在镜像库的「基础镜像」中打开「下载设置」，选择目录和源。按需下载后可单独导入 Docker。
 模型账号、SIF 运行时和转换组件需另行准备。请勿分享 connection.json、令牌或密钥。
@@ -203,6 +258,9 @@ if ($Action -in 'open','serve') {{
         throw '部署文件校验失败，请完整解压同一版本的 ZIP。'
     }}
 }}"""
+            startup += "\n$env:BIOPACK_OFFLINE_SHA256 = '" + receipt.get('offline_sha256', '') + "'"
+            for asset in extras:
+                z.write(asset, asset.name)
             script, n = re.subn(r"(?m)^\$hash = '[0-9a-f]{64}'", startup, script)
             if n != 1:
                 raise ValueError("Unrecognized Web.ps1")
@@ -230,5 +288,9 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, default=ROOT / "dist" / RELEASE)
     parser.add_argument("--python-dir", type=Path, help="Directory containing the pinned Linux CPython archive")
+    parser.add_argument("--offline-wheels", type=Path, help="Complete Linux x86_64 CPython 3.11 wheelhouse")
+    parser.add_argument("--base-image", help="Trusted local image ending at the locked Python/R dependencies")
     args = parser.parse_args()
-    build(args.output.resolve(), args.python_dir)
+    if bool(args.offline_wheels) != bool(args.base_image):
+        parser.error('Specify both --offline-wheels and --base-image')
+    build(args.output.resolve(), args.python_dir, args.offline_wheels, args.base_image)

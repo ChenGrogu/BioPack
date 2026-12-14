@@ -7,6 +7,7 @@ import os
 from pathlib import Path, PurePosixPath
 import re
 import socket
+import tempfile
 import threading
 
 from biopack import __version__, process
@@ -40,7 +41,11 @@ _ERRORS = {
     'directory': '请使用新的绝对路径或原 BioPack 远程目录。已有目录应仅当前用户可访问（0700），不可含软链接。',
     'busy': '远程工作区正在初始化，或已有不同版本的服务在运行。请稍后重试或选择新目录。',
     'venv': '远程无法创建 Python 环境，请检查 python3-venv、目录权限和可用空间。',
-    'install': '远程安装依赖失败，请检查软件源、网络和可用空间。',
+    'install': '远程安装失败，请查看 .biopack-remote/install-*/setup-*.log。软件源不可用时请使用完整离线包。',
+    'offline': '离线文件缺失、版本不匹配或校验失败，请重新解压同一版完整安装包。',
+    'space': '工作区可用空间不足，请预留至少 2 GB，并检查 Docker 存储目录。',
+    'import_core': '核心镜像导入失败。检查 Docker 空间、同名镜像和 .biopack-remote/import-*.log 后重连。',
+    'catalog': '安装后目录检查失败，请查看 .biopack-remote/install-*/setup-*.log。',
     'service': '远程工作台未能启动，请检查工作区下 .biopack-remote 中的服务日志。',
 }
 
@@ -57,14 +62,51 @@ def validate_remote(host, port, root):
     return str(PurePosixPath(root))
 
 
-def _payload(root, wheel):
+def offline_manifest(wheel):
+    expected = os.environ.get('BIOPACK_OFFLINE_SHA256')
+    if not expected:
+        return None
+    try:
+        path = wheel.parent / 'offline.json'
+        if path.is_symlink() or path.stat().st_size > 4096:
+            raise ValueError()
+        raw = path.read_bytes()
+        if hashlib.sha256(raw).hexdigest() != expected:
+            raise ValueError()
+        info = json.loads(raw)
+        if info['version'] != __version__ or info['wheel'] != hashlib.sha256(wheel.read_bytes()).hexdigest():
+            raise ValueError()
+        return info
+    except (OSError, KeyError, ValueError, TypeError):
+        raise BioPackError('E_REMOTE_OFFLINE', _ERRORS['offline']) from None
+
+
+def _payload(root, wheel, offline=None, transfer=None):
     require(wheel.is_file() and re.fullmatch(r'biopack_rna_atac-[a-zA-Z0-9.+]+-py3-none-any\.whl', wheel.name),
             'E_REMOTE_WHEEL', '请使用含本版本 wheel 的 BioPack 安装包。')
     code = Path(__file__).with_name('_remote_setup.py').read_bytes()
     data = wheel.read_bytes()
-    options = json.dumps({'root': root, 'name': wheel.name, 'sha256': hashlib.sha256(data).hexdigest(),
-                          'version': __version__}).encode('ascii')
+    config = {'root': root, 'name': wheel.name, 'sha256': hashlib.sha256(data).hexdigest(),
+              'version': __version__}
+    if offline:
+        config.update(offline=offline, transfer=transfer, length=len(data))
+    options = json.dumps(config).encode('ascii')
     return str(len(code)).encode() + b'\n' + code + options + b'\n' + data
+
+
+def stage_upload(stream, wheel, info, kind, header):
+    # The peer may only request these fixed release assets, never a path.
+    name = {'deps': 'linux-wheels.zip', 'core': 'linux-core.tar'}[kind]
+    path = wheel.parent / name
+    require(not path.is_symlink() and path.is_file(), 'E_REMOTE_OFFLINE', _ERRORS['offline'])
+    stream.write(header)
+    sha = hashlib.sha256()
+    with path.open('rb') as source:
+        for block in iter(lambda: source.read(1024 * 1024), b''):
+            sha.update(block)
+            stream.write(block)
+    require(sha.hexdigest() == info[kind], 'E_REMOTE_OFFLINE', _ERRORS['offline'])
+    stream.seek(0)
 
 
 def portable_archive(wheel: Path) -> bytes:
@@ -77,7 +119,7 @@ def portable_archive(wheel: Path) -> bytes:
                            '本机无法读取或下载 Linux Python。请使用完整启动包，或将官方 Python 归档放在 wheel 旁。') from None
 
 
-def _parse(reply, *, allow_bootstrap=False):
+def _parse(reply, *, allow_bootstrap=False, pending=()):
     if reply.returncode == 127:
         raise BioPackError('E_REMOTE_SHELL', '服务器无法启动初始化命令，请检查 SSH 远程命令权限和 sh。')
     require(reply.returncode == 0, 'E_REMOTE_SSH',
@@ -87,6 +129,9 @@ def _parse(reply, *, allow_bootstrap=False):
         item = json.loads(reply.stdout.rsplit(b'BIOPACK_RESULT ', 1)[1])
         if allow_bootstrap and item == {'error': 'need_python'}:
             return None
+        for kind in pending:
+            if item == {'error': 'need_' + kind}:
+                return kind
         if isinstance(item, dict) and item.get('error') in _ERRORS:
             key = item['error']
             raise BioPackError('E_REMOTE_' + key.upper(), _ERRORS[key])
@@ -171,19 +216,29 @@ def connect_remote(host: str, port: int, root: str, wheel: Path, password: str |
     env = {k: v for k, v in os.environ.items() if k.upper() in {
         'SYSTEMROOT', 'PROGRAMDATA', 'USERPROFILE', 'HOME', 'PATH', 'SSH_AUTH_SOCK', 'TEMP', 'TMP', 'LANG'}}
     flags = getattr(process, 'CREATE_NO_WINDOW', 0)
-    payload = _payload(root, wheel)
+    offline = offline_manifest(wheel)
+    boot = runtime.BOOT_OFFLINE if offline else _BOOT
+    payload = _payload(root, wheel, offline)
+    pending = {'deps', 'core'} if offline else set()
     def setup(command, data):
         with askpass(env, password) as login:
             result = process.run([*ssh, '-o', 'ClearAllForwardings=yes', '--', host, command],
-                                 input=data, capture_output=True, timeout=1200, env=login, creationflags=flags)
+                                 capture_output=True, timeout=1800, env=login, creationflags=flags,
+                                 **({'input': data} if isinstance(data, bytes) else {'stdin': data}))
         if password and result.returncode == 255 and b'Permission denied' in result.stderr:
             raise BioPackError('E_REMOTE_AUTH', 'SSH 密码登录失败，请确认用户名和密码，检查服务器是否允许密码登录。')
-        return _parse(result, allow_bootstrap=command == _BOOT)
+        return _parse(result, allow_bootstrap=command == boot, pending=pending)
 
     try:
-        ready = setup(_BOOT, payload)
+        ready = setup(boot, payload)
         if ready is None:
             ready = setup(_BOOT_PORTABLE, portable_archive(wheel) + payload)
+        while isinstance(ready, str):
+            pending.remove(ready)
+            with tempfile.TemporaryFile() as stream:
+                stage_upload(stream, wheel, offline, ready, _payload(root, wheel, offline, ready))
+                ready = setup(boot, stream)
+            require(ready is not None, 'E_REMOTE_PROTOCOL', '远程 Python 环境在安装时发生变化。')
         remote_port, token = ready
         with askpass(env, password) as tunnel:
             return _forward(ssh, {'env': tunnel, 'creationflags': flags}, host, root, remote_port, token)

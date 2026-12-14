@@ -9,6 +9,8 @@ import subprocess
 import sys
 import tempfile
 import time
+import zipfile
+from contextlib import contextmanager
 from urllib.parse import urlsplit
 
 
@@ -17,14 +19,51 @@ def finish(**result):
     raise SystemExit(0)
 
 
-def check_command(argv, error, timeout):
+def check_command(argv, error, timeout, log=None, env=None):
     try:
         # The workspace root is private. Installed scripts and staged Docker
         # inputs inside it need to remain readable when mounted under UID 65532.
-        subprocess.run(argv, check=True, timeout=timeout, stdin=subprocess.DEVNULL,
-                       stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, umask=0o022)
-    except (OSError, subprocess.SubprocessError):
+        subprocess.run(argv, check=True, timeout=timeout, stdin=subprocess.DEVNULL, env=env,
+                       stdout=log or subprocess.DEVNULL, stderr=subprocess.STDOUT, umask=0o022)
+    except (OSError, subprocess.SubprocessError) as exc:
+        if log:
+            log.write(f'\n{error}: {type(exc).__name__}\n'.encode())
         finish(error=error)
+
+
+@contextmanager
+def receive(control, options, kind):
+    """Consume only the requested frame. Never unpack unchecked bytes."""
+    if options.get('transfer') != kind:
+        finish(error='need_' + kind)
+    try:
+        with tempfile.TemporaryDirectory(dir=control, prefix='stage-') as name:
+            archive = Path(name) / 'payload'
+            digest = hashlib.sha256()
+            with archive.open('xb') as stream:
+                for block in iter(lambda: sys.stdin.buffer.read(1024*1024), b''):
+                    digest.update(block)
+                    stream.write(block)
+            if digest.hexdigest() != options['offline'][kind]:
+                finish(error='offline')
+            yield archive
+    except OSError as exc:
+        finish(error='space' if exc.errno in (28, 122) else 'offline')
+
+
+def unpack_wheels(archive):
+    folder = archive.parent / 'wheels'
+    folder.mkdir()
+    try:
+        with zipfile.ZipFile(archive) as package:
+            for entry in package.infolist():
+                if not re.fullmatch(r'[A-Za-z0-9_][A-Za-z0-9_.+-]*\.whl', entry.filename):
+                    finish(error='offline')
+                with package.open(entry) as source, (folder / entry.filename).open('xb') as dest:
+                    shutil.copyfileobj(source, dest)
+    except (zipfile.BadZipFile, FileExistsError):
+        finish(error='offline')
+    return folder
 
 
 def prepare(control, data, options):
@@ -32,24 +71,45 @@ def prepare(control, data, options):
     pointer = control / 'installed.json'
     if pointer.is_file():
         record = json.loads(pointer.read_text())
-        if not re.fullmatch(r'install-[a-z0-9_]+', record['dir']):
+        if not re.fullmatch(r'install-[a-z0-9_-]+', record['dir']):
             finish(error='directory')
         if record['sha256'] != options['sha256']:
             finish(error='busy')
         folder = control / record['dir'] / 'env'
         if folder.resolve() != folder:
             finish(error='directory')
+        stored = folder.parent / options['name']
+        if stored.is_symlink() or not stored.is_file() or hashlib.sha256(stored.read_bytes()).hexdigest() != options['sha256']:
+            finish(error='install')
         return folder / 'bin/python'
 
+    offline = options.get('offline')
+    if offline and options.get('transfer') != 'deps':
+        finish(error='need_deps')
+    if offline and shutil.disk_usage(control).free < 2_000_000_000:
+        finish(error='space')
     attempt = Path(tempfile.mkdtemp(prefix='install-', dir=control))
     wheel = attempt / options['name']
     wheel.write_bytes(data)
     python = attempt / 'env/bin/python'
-    check_command([sys.executable, '-I', '-m', 'venv', str(attempt / 'env')], 'venv', 120)
-    check_command([str(python), '-I', '-m', 'pip', 'install', '--disable-pip-version-check',
-                   '--no-input', str(wheel) + '[web,agent]'], 'install', 900)
-    check_command([str(python), '-I', '-c',
-                   'import biopack.web.app, biopack.desktop_service, uvicorn, psutil'], 'install', 60)
+    with (attempt / f'setup-{time.time_ns()}.log').open('xb') as log:
+        check_command([sys.executable, '-I', '-m', 'venv', str(attempt / 'env')], 'venv', 120, log)
+        pip = [str(python), '-I', '-m', 'pip', 'install', '--disable-pip-version-check', '--no-input']
+        if offline:
+            with receive(control, options, 'deps') as archive:
+                folder = unpack_wheels(archive)
+                env = {k:v for k,v in os.environ.items() if not k.startswith('PIP_')}
+                env.update(PIP_CONFIG_FILE=os.devnull, TMPDIR=str(archive.parent))
+                check_command(pip + ['--no-index', '--only-binary=:all:', '--no-cache-dir',
+                                     '--find-links', str(folder), str(wheel)+'[web,agent]'], 'install', 900, log, env)
+        else:
+            # Never copy online index URLs or credentials into a persistent log.
+            log.write(b'Installing web and agent dependencies via configured package index\n')
+            check_command(pip + [str(wheel) + '[web,agent]'], 'install', 900)
+        check_command([str(python), '-I', '-m', 'pip', 'check'], 'install', 90, log)
+        check_command([str(python), '-I', '-c',
+                       'import biopack.web.app, biopack.desktop_service, uvicorn, psutil'], 'install', 90, log)
+        check_command([str(python), '-I', '-m', 'biopack', 'catalog', 'check'], 'catalog', 120, log)
     temporary = pointer.with_suffix('.tmp')
     temporary.write_text(json.dumps({'dir': attempt.name, 'sha256': options['sha256']}))
     temporary.replace(pointer)
@@ -103,7 +163,7 @@ def run_service(root, control, python, version):
 
 def main():
     options = json.loads(sys.stdin.buffer.readline())
-    data = sys.stdin.buffer.read()
+    data = sys.stdin.buffer.read(options.get('length', -1))
     if sys.platform != 'linux' or sys.version_info < (3, 11):
         finish(error='python')
     if (not re.fullmatch(r'biopack_rna_atac-[a-zA-Z0-9.+]+-py3-none-any\.whl', options['name'])
@@ -129,7 +189,7 @@ def main():
     if (info.st_uid != os.geteuid() or info.st_mode & 0o077 or control.is_symlink()
             or (any(root.iterdir()) and not marker.is_file())):
         finish(error='directory')
-    for path in (marker, control / 'installed.json', control / 'installed.tmp',
+    for path in (marker, control / 'installed.json', control / 'installed.tmp', control / 'core.json',
                  root / 'service.lock', root / 'connection.json', root / 'connection.tmp',
                  root / 'state', root / 'state/token'):
         if path.resolve() != path:
@@ -160,6 +220,23 @@ if not endpoint.strip().startswith(b'unix://'):
 system = process.check_output(['docker','info','--format','{{.OSType}}'], timeout=15)
 raise SystemExit(0 if system.strip() == b'linux' else 1)
 '''], 'docker', 40)
+    if options.get('offline'):
+        info = options['offline']
+        args = [str(python), '-I', '-c',
+                'import sys; from biopack.web.core_setup import import_core; import_core(*sys.argv[1:])',
+                str(control), info['tag'], info['image_id'], info['core']]
+        with (control / f'import-{time.time_ns()}.log').open('xb') as log:
+            if options.get('transfer') == 'core':
+                with receive(control, options, 'core') as archive:
+                    check_command(args + [str(archive)], 'import_core', 900, log)
+            else:
+                try:
+                    subprocess.run(args, check=True, timeout=60, stdin=subprocess.DEVNULL,
+                                   stdout=log, stderr=subprocess.STDOUT)
+                except subprocess.CalledProcessError as exc:
+                    finish(error='need_core' if exc.returncode == 42 else 'import_core')
+                except (OSError, subprocess.TimeoutExpired):
+                    finish(error='import_core')
     run_service(root, control, python, options['version'])
 
 

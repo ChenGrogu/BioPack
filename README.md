@@ -3,14 +3,14 @@
 </p>
 <p align="center"><strong>Package RNA and ATAC analysis tools and run them locally or over SSH.</strong></p>
 <p align="center">
-  <a href="https://github.com/ChenGrogu/BioPack/releases/download/v0.8.5-dev.26/BioPack-Web-r10.5.zip"><strong>Download for Windows x64</strong></a> ·
+  <a href="https://github.com/ChenGrogu/BioPack/releases/download/v0.8.5-dev.27/BioPack-Web-r10.6.zip"><strong>Download for Windows x64</strong></a> ·
   <a href="#quick-start">Quick start</a> ·
   <a href="#remote-linux">Linux &amp; SSH</a> ·
   <a href="#documentation">Documentation</a> ·
   <a href="README.zh-CN.md">简体中文</a>
 </p>
 
-**BioPack Web R10.5** · [0.8.5.dev26 pre-release](https://github.com/ChenGrogu/BioPack/releases/tag/v0.8.5-dev.26) · [SHA-256 checksums](https://github.com/ChenGrogu/BioPack/releases/download/v0.8.5-dev.26/SHA256SUMS.txt)
+**BioPack Web R10.6** · [0.8.5.dev27 pre-release](https://github.com/ChenGrogu/BioPack/releases/tag/v0.8.5-dev.27) · [SHA-256 checksums](https://github.com/ChenGrogu/BioPack/releases/download/v0.8.5-dev.27/SHA256SUMS.txt)
 
 Choose from **92 published base images** or bring a paper or GitHub repository to package a method. BioPack records the source, software versions, input and output specifications, and validation results for each packaged workflow. BioPack covers single-cell and single-nucleus RNA, scATAC, RNA+ATAC multiome, spatial RNA/ATAC, bulk RNA and bulk ATAC.
 
@@ -18,7 +18,7 @@ Choose from **92 published base images** or bring a paper or GitHub repository t
 
 ## Quick start
 
-1. **Start the workbench.** Extract the entire [Windows ZIP](https://github.com/ChenGrogu/BioPack/releases/download/v0.8.5-dev.26/BioPack-Web-r10.5.zip) into a new folder. Keep `Web.dat`, the wheel and `cpython-*.tar.gz` together. Double-click `Start-BioPack.cmd` to open the app in your browser. Python and Git are included.
+1. **Start the workbench.** Extract the entire [Windows ZIP](https://github.com/ChenGrogu/BioPack/releases/download/v0.8.5-dev.27/BioPack-Web-r10.6.zip) into a new folder. Keep `Web.dat`, the wheel and `cpython-*.tar.gz` together. Double-click `Start-BioPack.cmd` to open the app in your browser. Python and Git are included.
 2. **Choose where to work.** Under **Run location → Local**, keep the default workspace or select an empty folder for uploads, jobs and results. For a server, follow the [SSH steps](#remote-linux).
 3. **Find a tool.** Open **Image library → Base images** and search for `Cutadapt`. You can browse and download images without a model account. Importing or running images requires a [Docker Linux engine](docs/desktop-runtime-setup.md) on the selected machine.
 
@@ -44,7 +44,7 @@ The [catalogue](biopack/market/published.json) lists **79 CPU and 13 GPU** varia
 
 ![Remote server form with an illustrative SSH host, port 22, empty password and a Linux workspace path](docs/assets/screenshots/web-r10.5/ssh-en.png)
 
-The server needs Git, a usable local Docker engine and access to Python package repositories. If Python 3.11+ with `venv` is unavailable, the Windows package can provision a private Python under `~/.biopack-python` on x86_64 Linux with glibc. This leaves the system Python intact. See the [Linux deployment guide](docs/linux-deployment-r10.zh-CN.md) for prerequisites and direct server installation.
+For initial setup, the full Windows ZIP supplies a private CPython 3.11, Linux wheels and a version-specific Docker image. Keep `offline.json`, `linux-wheels.zip` and `linux-core.tar` next to the wheel. The remote host needs x86_64 Linux with glibc 2.17+, Git and a usable local Docker engine. Downloads of additional methods and model calls still require network access. See [Linux deployment](docs/linux-deployment-r10.zh-CN.md).
 
 ## Package a method
 
@@ -68,7 +68,7 @@ Use **Suggestions** to explore methods for your data. **Data conversion** suppor
 Use Git and Python 3.11+ with `venv`. Run the commands from a clean checkout.
 
 ```bash
-git clone --branch v0.8.5-dev.26 --depth 1 https://github.com/ChenGrogu/BioPack.git
+git clone --branch v0.8.5-dev.27 --depth 1 https://github.com/ChenGrogu/BioPack.git
 cd BioPack
 ```
 
@@ -86,7 +86,7 @@ bash scripts/start-console.sh
 .\Start-BioPack.cmd
 ```
 
-For SSH provisioning from source, download the [matching wheel](https://github.com/ChenGrogu/BioPack/releases/download/v0.8.5-dev.26/biopack_rna_atac-0.8.5.dev26-py3-none-any.whl) and set `BIOPACK_DEPLOY_WHEEL` to its absolute path **before** starting the console. Keep that file for reconnects. The Windows ZIP configures this automatically.
+For SSH provisioning from source, download the [matching wheel](https://github.com/ChenGrogu/BioPack/releases/download/v0.8.5-dev.27/biopack_rna_atac-0.8.5.dev27-py3-none-any.whl) and set `BIOPACK_DEPLOY_WHEEL` to its absolute path **before** starting the console. Keep that file for reconnects. The Windows ZIP configures this automatically.
 
 <details>
 <summary>Command line and standalone packages</summary>
@@ -112,12 +112,12 @@ For an available SIF image, use `--runtime apptainer` or `--runtime singularity`
 
 ## Documentation
 
-- [R10.5 workbench guide](docs/studio-r10-guide.zh-CN.md) · [Linux deployment](docs/linux-deployment-r10.zh-CN.md) · [WorkBuddy accounts](docs/workbuddy.zh-CN.md) (Chinese)
+- [R10.6 workbench guide](docs/studio-r10-guide.zh-CN.md) · [Linux deployment](docs/linux-deployment-r10.zh-CN.md) · [WorkBuddy accounts](docs/workbuddy.zh-CN.md) (Chinese)
 - [Getting started](docs/getting-started.md) · [Docker and SIF](runtimes/README.md) · [Packaging agent](docs/agent.md)
 - [Standard interfaces](docs/core-interfaces.md) · [Output specifications](docs/output-semantics.md) · [Delivery status](docs/delivery-status.md) · [Architecture](docs/assets/biopack-framework.svg)
 - [Report an issue](https://github.com/ChenGrogu/BioPack/issues) with the version, OS, steps and sanitized logs. Remove passwords, tokens and private data.
 
-R10.5 was checked on Windows. SSH transport and disconnect handling were tested on loopback, and private Python setup was tested separately in WSL. End-to-end deployment on a separate Linux server remains unverified.
+The screenshots show R10.5. For the scope of R10.6 checks, see the acceptance record attached to the release.
 
 ## Development
 
