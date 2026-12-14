@@ -39,15 +39,16 @@ class ConnectionRequest(Selection):
 def deploy_wheel():
     name = f'biopack_rna_atac-{__version__}-py3-none-any.whl'
     configured = os.environ.get('BIOPACK_DEPLOY_WHEEL')
-    wheel = Path(configured) if configured else ROOT / 'dist' / 'BioPack-Web-r10.6' / name
+    wheel = Path(configured) if configured else ROOT / 'dist' / 'BioPack-Web-r10.7' / name
     require(wheel.name == name and wheel.is_file(), 'E_DEPLOY_WHEEL',
-            f'请使用完整的 R10.6 启动包，或将 BIOPACK_DEPLOY_WHEEL 指向 {name}')
+            f'请使用完整的 R10.7 启动包，或将 BIOPACK_DEPLOY_WHEEL 指向 {name}')
     try:
         with ZipFile(wheel) as package:
             # Never substitute a local working tree or an earlier build with the same version.
             for relative in ('__init__.py', 'desktop_service.py', 'web/app.py', 'web/remote.py',
                              'web/_remote_setup.py', 'web/_remote_python.py', 'web/_ssh_askpass.py',
-                             'web/core_setup.py', 'web/targets.py',
+                             'web/core_setup.py', 'web/targets.py', 'web/codex_relay.py',
+                             'packaging/codex_desktop.py', 'packaging/model.py', 'web/model_settings.py',
                              'web/market.py', 'web/method_library.py', 'market/pull.py', 'market/published.json'):
                 require(package.read('biopack/' + relative) == (Path(__file__).parents[1] / relative).read_bytes(),
                         'E_DEPLOY_WHEEL', '当前控制端与部署包不一致，请重新构建或使用完整启动包')
@@ -158,7 +159,7 @@ def start_local(root):
     if service is None:
         # Never import modules from the user-selected storage directory.
         env = {k: v for k, v in os.environ.items() if k not in
-               ('BIOPACK_MODEL_API_KEY', 'BIOPACK_JOB_MODEL_API_KEY', 'PYTHONPATH', 'BIOPACK_DEPLOY_WHEEL')}
+               ('BIOPACK_MODEL_API_KEY', 'BIOPACK_JOB_MODEL_API_KEY', 'PYTHONPATH', 'BIOPACK_CODEX_RELAY_ROOT')}
         child = process.Popen([sys.executable, '-m', 'biopack.desktop_service',
                                '--data-dir', str(root), '--workspace-only'],
                               cwd=Path(__file__).resolve().parents[2], env=env,
@@ -289,11 +290,55 @@ class Targets:
                     service.close()
             return {'connected': False}
 
+        @app.get('/api/targets/{key}/codex-desktop')
+        def desktop(key: str):
+            from biopack.packaging.codex_desktop import probe
+            service = self.services.get(key)
+            relay = getattr(service, 'relay', None)
+            return {**probe(), 'connected': bool(relay and not relay.stop.is_set() and service.alive())}
+
         @app.api_route('/api/targets/{key}/{path:path}', methods=['GET', 'POST', 'PUT', 'DELETE', 'HEAD'])
         async def forward(key: str, path: str, request: Request):
             service = self.services.get(key)
             if service is None or not service.alive():
                 raise HTTPException(503, '工作区已断开，请重新连接。请求未转到默认工作区。')
+            from biopack.web.remote import Remote
+            if isinstance(service, Remote) and (path, request.method) in (
+                    ('model-settings', 'PUT'), ('model-settings/test', 'POST')):
+                from biopack.web.model_settings import SettingsInput
+                from biopack.packaging.codex_desktop import probe, validate_model
+                from biopack.web.codex_relay import DesktopRelay
+                try:
+                    settings = SettingsInput.model_validate_json(await request.body())
+                except ValueError:
+                    raise HTTPException(422, '请检查模型设置。') from None
+                enabled = settings.provider == 'codex_desktop'
+                if enabled:
+                    validate_model(settings.model.strip())
+                    require(not settings.api_key and not settings.base_url, 'E_MODEL_CONFIG', '请移除密钥和 Base URL。')
+                    status = await run_in_threadpool(probe)
+                    if request.method == 'POST':
+                        return status
+                    require(status['available'], 'E_CODEX_DESKTOP', status['message'])
+                if request.method == 'PUT':
+                    response = await proxy(request, service, path)
+                    if response.status_code == 200:
+                        def switch():
+                            with self.lock:
+                                require(self.services.get(key) is service and service.alive(),
+                                        'E_CODEX_RELAY', '请重新连接工作区。')
+                                if service.relay:
+                                    service.relay.close()
+                                    service.relay = None
+                                if enabled:
+                                    service.relay = DesktopRelay(service, settings.model.strip())
+                                    service.relay.start()
+                        try:
+                            await run_in_threadpool(switch)
+                        except BaseException:
+                            await response.background()
+                            raise
+                    return response
             return await proxy(request, service, path)
 
 

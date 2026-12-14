@@ -149,11 +149,14 @@ class Remote:
     root: str
     token: str = field(repr=False)
     _ssh: process.Popen = field(repr=False)
+    relay: object = field(default=None, repr=False)
 
     def alive(self):
         return self._ssh.poll() is None
 
     def close(self):
+        if self.relay:
+            self.relay.close()
         # Only close this client. The remote queue and workers remain independent.
         if self.alive():
             self._ssh.terminate()

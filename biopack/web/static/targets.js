@@ -57,8 +57,8 @@ const workspace = (() => {
     }
     $('#model-scope').hidden = !selectedRemote();
     if (selectedRemote()) $('#model-scope').textContent = current.host + ' · ' + text(
-      'Model requests and any key you save here stay on this server. CLI login is required there.',
-      '模型从这台服务器调用。在此填写的密钥会发送到服务器，使用 CLI 需在服务器登录。');
+      'Containers run on this server. Codex Desktop uses this computer. Other providers and saved API keys use the server.',
+      '容器在服务器运行。Codex Desktop 使用本机登录，其他模型和填写的 API 密钥由服务器使用。');
   }
 
   function fields() {

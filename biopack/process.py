@@ -130,6 +130,8 @@ def docker_activity(image):
         except (OSError, _subprocess.TimeoutExpired) as exc:
             raise BioPackError('E_RUNTIME_HOST', 'Docker did not answer the base-image check. Check Docker Desktop before retrying; BioPack has not restarted the runtime or removed images.') from exc
         if inspected.returncode:
+            if any(s in inspected.stderr.lower() for s in ('no such image', 'no such object')):
+                raise BioPackError('E_RUNTIME_HOST', f'Docker 已连接，但缺少基础镜像 {image}。请检查运行位置，使用完整安装包恢复离线镜像后重新提交。')
             raise BioPackError('E_RUNTIME_HOST', 'Docker or the configured base image is unavailable; open Docker and prepare the base environment before packaging. ' + inspected.stderr[-1000:])
         image_id = inspected.stdout.strip()
         if not re.fullmatch(r'sha256:[0-9a-f]{64}', image_id):

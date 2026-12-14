@@ -1,10 +1,10 @@
-# 在远程 Linux 服务器部署 BioPack Web R10.6
+# 在远程 Linux 服务器部署 BioPack Web R10.7
 
-适用版本为 `0.8.5.dev27`。工作台供单个用户使用，只需让自己的电脑通过 SSH 访问服务器。无需将 Web 端口或 Docker 端口开放到公网。
+适用版本为 `0.8.5.dev28`。工作台供单个用户使用，只需让自己的电脑通过 SSH 访问服务器。无需将 Web 端口或 Docker 端口开放到公网。
 
 | 使用场景 | 选择 | 浏览器连接到哪里 |
 | --- | --- | --- |
-| 电脑上已有 R10.6，希望在侧栏切换本机和服务器 | [A　工作台自动配置](#auto) | 本机工作台 |
+| 电脑上已有 R10.7，希望在侧栏切换本机和服务器 | [A　工作台自动配置](#auto) | 本机工作台 |
 | 只有 GitHub 源码，或希望工作台本身也装在服务器上 | [B　直接在 Linux 安装](#manual) | 自己电脑上的 SSH 转发端口 |
 
 两种方式选一种即可。请为每位用户和每种部署方式使用独立目录。下文的 `lin@server.example.org`、端口 `22` 和目录均为示例，请换成自己的值。
@@ -42,14 +42,14 @@ df -h "$HOME"
 <a id="auto"></a>
 ## A　工作台自动配置
 
-1. 在自己的电脑上打开 **Web R10.6**。Windows 便携包需完整解压后运行 `Start-BioPack.cmd`。从 wheel 启动时，按[启动说明](studio-r10-guide.zh-CN.md#从旧版打开)把本机的 `BIOPACK_DEPLOY_WHEEL` 指向同版原始 wheel。旧版 dev20 桌面程序没有此入口。
+1. 在自己的电脑上打开 **Web R10.7**。Windows 便携包需完整解压后运行 `Start-BioPack.cmd`。从 wheel 启动时，按[启动说明](studio-r10-guide.zh-CN.md#从旧版打开)把本机的 `BIOPACK_DEPLOY_WHEEL` 指向同版原始 wheel。旧版 dev20 桌面程序没有此入口。
 2. 点击「运行位置 → 远程服务器」，填写主机 `lin@server.example.org` 或 SSH 别名，单独填写端口。使用可非交互登录的密钥时密码留空。直连也能填写一次性 SSH 账号密码，需要客户端支持 `SSH_ASKPASS_REQUIRE=force`。密码仅用于本次连接，不支持在此输入私钥口令、跳板机密码或多因素验证码。
 3. 输入新目录，例如 `/home/lin/biopack-ssh-r106`。程序可自动创建它。若目录已存在，首次连接时应为空、归当前用户所有且权限为 `0700`。填写绝对路径，路径中不能有软链接、`~` 或 `..`。不要填家目录、源码目录或方式 B 的工作区。
 4. 点击「连接并配置」。程序通过 SSH 传送并校验 wheel，创建独立 Python 环境，安装依赖，检查 Docker，在服务器回环地址启动服务，并建立 SSH 隧道。侧栏显示服务器名后，进入[部署检查](#verify)。
 
 ### 原先提示「远程需要 Linux 和 Python 3.11 或更高版本」怎么办
 
-完整解压 R10.6，保留与 wheel 同目录的 `cpython-*.tar.gz`，无需手动解压该文件。停止空闲的旧版工作台后启动新版，再点「连接并配置」。如果之前在检查 Python 时就失败，且目标目录仍为空或不存在，可继续使用该路径。
+完整解压 R10.7，保留与 wheel 同目录的 `cpython-*.tar.gz`，无需手动解压该文件。停止空闲的旧版工作台后启动新版，再点「连接并配置」。如果之前在检查 Python 时就失败，且目标目录仍为空或不存在，可继续使用该路径。
 
 完整包优先复用经过检查的私有解释器，避免系统 Python 与离线依赖版本不匹配。精简包先检查 SSH 环境中的 Python 和 venv，再尝试安装私有解释器。
 
@@ -64,7 +64,7 @@ df -h "$HOME"
 
 ### 1. 在服务器安装固定版本
 
-在服务器的 Bash 中运行以下命令。示例使用预发布标签 `v0.8.5-dev.27`。首次安装用新目录，已有同名目录时会停止，避免覆盖原安装。
+在服务器的 Bash 中运行以下命令。示例使用预发布标签 `v0.8.5-dev.28`。首次安装用新目录，已有同名目录时会停止，避免覆盖原安装。
 
 ```bash
 (
@@ -73,10 +73,10 @@ df -h "$HOME"
   mkdir -m 700 "$base"
   cd "$base"
   git clone --no-checkout https://github.com/ChenGrogu/BioPack.git src
-  git -C src checkout --detach v0.8.5-dev.27
+  git -C src checkout --detach v0.8.5-dev.28
   python3 -m venv env
   env/bin/python -m pip wheel --no-deps --wheel-dir wheels ./src
-  wheel="$base/wheels/biopack_rna_atac-0.8.5.dev27-py3-none-any.whl"
+  wheel="$base/wheels/biopack_rna_atac-0.8.5.dev28-py3-none-any.whl"
   env/bin/python -m pip install "${wheel}[web,agent]"
   env/bin/biopack catalog check
   mkdir -m 700 workspace workspace/.biopack-remote
@@ -94,7 +94,7 @@ cd "$HOME/biopack-r106" &&
   env/bin/python -I -m biopack.desktop_service --prepare-core --data-dir "$PWD/workspace"
 ```
 
-此命令在前台运行。保持会话打开，或在服务器允许的持久终端中运行。等待出现 `BioPack desktop service 0.8.5.dev27`。手动部署保留完整工作台，页面内「本机」指这台 Linux 服务器，无需再连接它一次。
+此命令在前台运行。保持会话打开，或在服务器允许的持久终端中运行。等待出现 `BioPack desktop service 0.8.5.dev28`。手动部署保留完整工作台，页面内「本机」指这台 Linux 服务器，无需再连接它一次。
 
 ### 3. 在自己的电脑打开网页
 
@@ -128,7 +128,7 @@ print(json.load(open("workspace/connection.json"))["token"])'
 1. **确认运行位置。** 方式 A 应显示目标服务器名，方式 B 保持默认「本机」。检查 Docker 状态。完整包优先导入或复用经校验的独立核心镜像，不覆盖其他同名镜像。精简包可使用已有的 `biopack/core:0.1.0` 或联网构建。它用于标准接口封装，与工具超市的 92 个镜像分开管理。
 2. **验证下载位置。** 进入「镜像库 → 基础镜像 → 下载设置」。留空时归档放在工作区的 `images/` 下，也可填写服务器上有写权限的绝对目录。可以直连 Docker Hub，或使用可信的 HTTPS 中转前缀。此设置只用于工具超市下载，不改变 Docker 引擎的数据目录和构建网络。
 3. **验证一次导入。** 选择需要的 CPU 镜像，例如 Cutadapt，点击「拉取」。在服务器下载目录确认生成 `.oci.tar` 后点「导入 Docker → 查看方法」。刷新后应仍能在「我的方法」中找到它。只下载不会登记方法，导入成功也不表示已经完成科学分析验证。
-4. **核对数据位置。** 上传文件在工作区的 `state/uploads/`，结果通常在 `state/jobs/<任务编号>/output/`。模型请求也在服务器上执行。需要使用 Codex 或 [WorkBuddy](workbuddy.zh-CN.md) 时，在服务器上完成相应 CLI 登录。本机的模型账号、密钥和历史方法不会自动复制。
+4. **核对数据位置。** 上传文件在工作区的 `state/uploads/`，结果通常在 `state/jobs/<任务编号>/output/`。方式 A 可在「模型设置」选择 Codex Desktop 并保存，允许当前服务器经 SSH 向本机发起模型请求。保持本机工作台在线，重连后重新保存。使用 Codex CLI 或 [WorkBuddy](workbuddy.zh-CN.md) 时，在服务器上完成相应 CLI 登录。本机的模型账号、密钥和历史方法不会自动复制。
 
 ## 常见问题
 

@@ -82,9 +82,15 @@ def serve(root, *, enable_targets=True, prepare_core=False):
     root = root.resolve()
     with service_lock(root):
         configure_paths(root)
+        os.environ.pop('BIOPACK_CODEX_RELAY_ROOT', None)
+        if prepare_core and not enable_targets:
+            os.environ['BIOPACK_CODEX_RELAY_ROOT'] = str(root)
         with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as sock:
             sock.bind(('127.0.0.1', 0))
             app = create_app(root / 'state', enable_targets=enable_targets, workspace_root=root)
+            if prepare_core and not enable_targets:
+                from biopack.web.codex_relay import install
+                install(app)
             if prepare_core:
                 from biopack.web.core_setup import prepare
                 prepare(app, root)

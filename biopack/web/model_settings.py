@@ -35,7 +35,7 @@ class WorkBuddyTest(BaseModel):
 
 class SettingsInput(BaseModel):
     model_config = ConfigDict(extra='forbid')
-    provider: Literal['codex','workbuddy','openai_compatible'] = 'codex'
+    provider: Literal['codex','codex_desktop','workbuddy','openai_compatible'] = 'codex'
     preset: str = Field(default='custom', max_length=40)
     base_url: str = Field(default='', max_length=500)
     model: str = Field(default='', max_length=160)
@@ -92,6 +92,10 @@ class ModelSettings:
         require(payload.preset in {p['id'] for p in PRESETS},'E_MODEL_CONFIG','未知服务商预设')
         previous=self.current();identity=None;key=None
         model['max_prompt_chars']=self.default.get('max_prompt_chars')
+        if model['provider']=='codex_desktop':
+            from biopack.packaging.codex_desktop import validate_model
+            validate_model(model['model'])
+            require(not payload.api_key and not payload.base_url,'E_MODEL_CONFIG','Codex 桌面客户端不使用 API Key 或 Base URL。')
         if model['provider']=='workbuddy':
             from biopack.packaging.workbuddy import validate_config
             require(not (payload.api_key and payload.api_key.get_secret_value()),'E_MODEL_CONFIG',
@@ -145,6 +149,9 @@ class ModelSettings:
     def test(self,payload):
         with self.lock:
             model,key,_=self.resolve(payload);before=self.current()
+        if model['provider']=='codex_desktop':
+            from biopack.packaging.codex_desktop import probe
+            return probe()
         if model['provider']=='codex':
             import shutil
             if not shutil.which('codex'):

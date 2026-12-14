@@ -186,7 +186,7 @@ class Consultations:
                     'limits':{'max_calls':config.get('max_calls'),'timeout_seconds_per_call':config.get('timeout_seconds',180),
                               'max_prompt_chars':config.get('max_prompt_chars',100000),
                               'output_tokens_api_limit':config.get('max_output_tokens') if config.get('provider')=='openai_compatible' else None,
-                              'codex_output_limit':'response schema string/list bounds; no CLI token cap asserted' if config.get('provider')=='codex' else None}}
+                              'codex_output_limit':'response schema string/list bounds; no CLI token cap asserted' if config.get('provider') in ('codex','codex_desktop') else None}}
             write_json(folder/'result.json',result)
             with self.store.connect() as db:db.execute('UPDATE consultations SET profile=?,updated=? WHERE id=?',(json.dumps(profile,ensure_ascii=False),time.time(),key))
             self._update(tid,'completed',result)

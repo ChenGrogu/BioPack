@@ -21,7 +21,7 @@ import uuid
 import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
-RELEASE = "BioPack-Web-r10.6"
+RELEASE = "BioPack-Web-r10.7"
 R9 = ROOT / "dist/BioPack-Web-r9.zip"
 R9_SHA = "03d9965e97e97fd46d1b68e6a79c5e71ea3d40e660090196d07c552d95aad1a4"
 SITE = "python/Lib/site-packages/"
@@ -198,9 +198,30 @@ def offline_files(dest, source, wheel, wheels, base, version):
         meta = json.loads(config)
         if record['RepoTags'] != [tag] or (meta['os'], meta['architecture']) != ('linux', 'amd64'):
             raise ValueError('Unexpected Docker archive')
+        index_id = None
+        if 'index.json' in tar.getnames():
+            descriptor, = json.load(tar.extractfile('index.json'))['manifests']
+            index_id = descriptor['digest']
+            # Bind the descriptor chain to the exact linux/amd64 configuration.
+            for _ in range(3):
+                digest = descriptor['digest']
+                if not re.fullmatch('sha256:[0-9a-f]{64}', digest):
+                    raise ValueError('Invalid OCI digest')
+                raw = tar.extractfile('blobs/sha256/' + digest[7:]).read()
+                if 'sha256:' + hashlib.sha256(raw).hexdigest() != digest:
+                    raise ValueError('Incorrect OCI digest')
+                node = json.loads(raw)
+                if 'config' in node:
+                    if node['config']['digest'] != 'sha256:' + hashlib.sha256(config).hexdigest():
+                        raise ValueError('OCI and Docker configurations differ')
+                    break
+                descriptor, = [d for d in node['manifests'] if d.get('platform', {}).get('os') == 'linux'
+                               and d['platform'].get('architecture') == 'amd64']
+            else:
+                raise ValueError('Unexpected nested OCI descriptors')
     manifest = dest / 'offline.json'
     manifest.write_text(json.dumps(dict(version=version, wheel=sha(wheel), deps=sha(linux), core=sha(core),
-                        tag=tag, image_id='sha256:' + hashlib.sha256(config).hexdigest()), indent=2), encoding='utf8')
+                        tag=tag, index_id=index_id, image_id='sha256:' + hashlib.sha256(config).hexdigest()), indent=2), encoding='utf8')
     return manifest, linux, core
 
 
@@ -234,13 +255,15 @@ def build(out, python_dir=None, wheels=None, base=None):
         extras = offline_files(dest, source, wheel, wheels, base, version) if wheels else ()
         if extras:
             receipt['offline_sha256'] = sha(extras[0])
-        guide = f"""BioPack Web R10.6 · {version} · Windows x64
+        guide = f"""BioPack Web R10.7 · {version} · Windows x64
 
 完整解压 {RELEASE}.zip，双击 Start-BioPack.cmd。保留 Web.dat、.whl 和 cpython-*.tar.gz 文件。
 若旧版工作台正在运行，请等任务完成后用旧包的 Stop-BioPack.cmd 停止空闲服务。请保留原数据目录。
 侧栏可选择本机目录或已信任的 Linux SSH 服务器。首次连接前请核对服务器主机密钥。
 服务器需要 Git 和 Docker Linux 引擎。完整包请保留 offline.json、linux-wheels.zip 和 linux-core.tar。
 完整包在 x86_64 Linux（glibc）使用独立 Python 和离线依赖。精简包需要软件源和镜像仓库网络。
+本机封装前会校验并按需导入 linux-core.tar。请先启动 Docker Linux 引擎。
+在远程工作区选择 Codex Desktop 并保存，可用本机桌面客户端自带引擎处理模型请求。保持本机服务和 SSH 在线，重新连接后请再次保存。
 详见 linux-deployment-r10.zh-CN.md。
 附带的 CPython 来自 {runtime["URL"]}，许可证见其归档内的 LICENSE.txt 及相关授权文件。
 在镜像库的「基础镜像」中打开「下载设置」，选择目录和源。按需下载后可单独导入 Docker。

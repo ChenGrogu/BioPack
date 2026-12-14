@@ -265,6 +265,11 @@ def create_app(state_dir=None, token=None, config_file=None, start_worker=True, 
         selected=model_settings.public();provider=selected['provider']
         return {'version': __version__, 'deployment': 'local-single-operator', 'core': getattr(app.state, 'core_setup', None), 'queue': {'enabled':start_worker,'alive':bool(getattr(queue,'thread',None) and queue.thread.is_alive()),'active_job':queue.active,'last_error':queue.last_error}, 'docker': docker, 'model': {'provider': provider,'model':selected['model'],'base_url':selected['base_url'],'has_api_key':selected['has_api_key'], 'availability': 'command_found_login_not_checked' if provider in ('codex', 'workbuddy') and shutil.which('codex' if provider == 'codex' else 'codebuddy') else 'configured_not_probed'}, 'target': {'os': 'linux', 'architecture': 'amd64', 'device': 'cpu', 'offline_execution': True}, 'max_upload_bytes': 512 * 1024 * 1024}
 
+    @app.get('/api/codex-desktop')
+    def desktop_probe():
+        from biopack.packaging.codex_desktop import probe
+        return probe()
+
     @app.get('/api/model-settings')
     def get_model_settings():
         return model_settings.public()
@@ -555,6 +560,11 @@ def create_app(state_dir=None, token=None, config_file=None, start_worker=True, 
             raise HTTPException(422, 'This workflow action runs its registered small-data example; use standard per-node requests for other inputs')
         if submission.validation == 'builtin' and (submission.data_ids or submission.request_ids):
             raise HTTPException(422, 'Select uploaded validation to use uploaded data')
+        base = cfg.get('base_image', 'biopack/core:0.1.0')
+        if submission.mode == 'package' and os.environ.get('BIOPACK_OFFLINE_SHA256') and base == 'biopack/core:0.1.0':
+            from biopack.web.core_setup import local_core
+            app.state.core_setup = local_core(store.root)
+            base = app.state.core_setup['tag']
         job = store.get(reserved_job_id) if reserved_job_id else store.create(data)
         if reserved_job_id:
             require(job['status']=='preparing','E_CANCELLED','Preparation is no longer active')
@@ -602,6 +612,8 @@ def create_app(state_dir=None, token=None, config_file=None, start_worker=True, 
                 manifest = {'goal': submission.goal, 'target': {'os': 'linux', 'architecture': 'amd64', 'device': 'cpu', 'offline': True}, 'sources': sources, 'validation_requests': requests}
                 (folder / 'sources.yaml').write_text(yaml.safe_dump(manifest, allow_unicode=True), encoding='utf-8')
                 job_config=copy.deepcopy(cfg);job_config['model']=selected['model'];job_config['interfaces']=submission.interfaces;job_config['environment_reuse']=submission.environment_reuse
+                if submission.mode == 'package':
+                    job_config['base_image'] = base
                 job_config['knowledge_index_root']=str(store.root/'knowledge')
                 if data.get('benchmark_study_id'):
                     job_config['benchmark_cross_source']=bool(data.get('benchmark_cross_source'))

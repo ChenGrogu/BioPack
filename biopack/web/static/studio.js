@@ -107,31 +107,43 @@ action('#new-conversation',async()=>{state.conversation=null;state.lastConversat
 async function pollConversation(){if(!state.conversation)return;const c=await api('/api/advisor/conversations/'+state.conversation);state.lastConversation=c;renderConversation(c)}
 function renderConversation(c){const area=clear($('#suggestion-results'));for(const turn of c.turns){const card=node('article',undefined,'card answer');card.append(node('p',turn.payload.message,'user-question'));const result=turn.result;card.append(node('p',result.summary||result.error||t(['queued','running'].includes(turn.status)?'working':turn.status),'answer-text'));if(result.model_status&&result.model_status!=='passed')card.append(node('p',t('localFallback'),'hint'));for(const m of result.recommendations||[]){const row=node('div',undefined,'recommendation');row.append(node('h3',m.method_name),node('p',m.reason||m.main_use));const actions=node('div',undefined,'actions');for(const installed of m.availability?.methods||[])actions.append(link(t('openImage')+' · '+installed.name,'#library/'+installed.method_id));if(!m.availability?.methods?.length){const b=node('button',t('packageMethod'),'secondary');b.addEventListener('click',async()=>{try{const h=await api(`/api/advisor/conversations/${c.id}/handoff/${m.method_id}`,{});await newProject();$('#package-goal').value=h.goal;workspace.storage.setItem('biopack.studio.goal.'+state.project,h.goal);for(const repo of h.repositories)await material({kind:'repository',title:m.method_name,...repo});location.hash='#packaging'}catch(e){fail(e)}});actions.append(b)}if(m.official_docs_url)actions.append(safeLink(t('docs'),m.official_docs_url));if(m.paper_url)actions.append(safeLink(t('paper'),m.paper_url));row.append(actions);card.append(row)}area.append(card)}}
 function modelFields(){
-  const p=$('#model-provider').value, cli=['codex','workbuddy'].includes(p);
+  const p=$('#model-provider').value, cli=['codex','codex_desktop','workbuddy'].includes(p);
   for(const id of ['#model-url','#model-key']){
     $(id).disabled=cli;
     $(id).parentElement.hidden=cli;
   }
   const zh=state.locale==='zh-CN';
-  $('#model-name').placeholder=cli?(zh?'留空使用 CLI 默认模型':'Optional · use CLI default'):'';
+  $('#model-name').placeholder=p==='codex_desktop'?(zh?'留空使用默认模型':'Optional · use default model'):cli?(zh?'留空使用 CLI 默认模型':'Optional · use CLI default'):'';
   const saved=state.settings?.has_api_key && $('#model-url').value===state.settings.base_url;
   $('#key-status').textContent=p==='workbuddy'?(zh?
     '先在运行机器上用同一账号登录 codebuddy。实际请求会使用账号积分，检查 CLI 不消耗积分。':
     'Sign in to codebuddy on the run host with your WorkBuddy account. Model requests use credits. The CLI check is offline.'):
+    p==='codex_desktop'?(workspace.selectedRemote()?(zh?
+      '保存后，当前服务器可通过 SSH 将提示词和所需材料发到本机 Codex 桌面客户端内置引擎，使用本机账号额度。请保持本机服务在线，重连后再次保存。':
+      'Saving lets this server send prompts and evidence over SSH to your local Codex Desktop engine using your account. Keep this service running and save again after reconnecting.'):
+      (zh?'使用本机 Codex 桌面客户端内置引擎，无需另装 CLI。':'Uses the engine bundled with the local Codex desktop app.')):
     p==='codex'?(zh?'使用运行机器上已登录的 Codex CLI。':'Uses the Codex CLI login on the run host.'):
     t(saved?'keySaved':'keyMissing');
-  $('#test-model').textContent=cli?(zh?'检查 CLI':'Check CLI'):t('testConnection');
+  $('#test-model').textContent=p==='codex_desktop'?(zh?'检测本机客户端':'Check local app'):cli?(zh?'检查 CLI':'Check CLI'):t('testConnection');
   $('#workbuddy-turn').hidden=p!=='workbuddy';
   $('#workbuddy-turn').textContent=zh?'试用一次（消耗积分）':'Test once (uses credits)';
 }
 async function loadSettings(){
   const s=await api('/api/model-settings');
   state.settings=s;
-  $('#model-provider').value=['codex','workbuddy'].includes(s.provider)?s.provider:
+  $('#model-provider').value=['codex','codex_desktop','workbuddy'].includes(s.provider)?s.provider:
     ['openai','deepseek'].includes(s.preset)?s.preset:'custom';
   $('#model-url').value=s.base_url;
   $('#model-name').value=s.model;
   modelFields();
+  const d=await api('/api/codex-desktop');
+  const zh=state.locale==='zh-CN';
+  $('#model-provider option[value="codex_desktop"]').textContent='Codex Desktop · '+(d.available?
+    (zh?'本机已检测到':'Detected locally'):(zh?'本机不可用':'Unavailable locally'));
+  if(s.provider==='codex_desktop' && workspace.selectedRemote()){
+    $('#model-result').textContent=d.connected?(zh?'已连接本机客户端回传':'Desktop relay connected'):
+      (zh?'回传未连接，请再次保存以启用。':'Relay disconnected. Save again to enable.');
+  }
 }
 $('#model-provider').addEventListener('change',()=>{
   const p=$('#model-provider').value;
@@ -144,7 +156,7 @@ $('#model-provider').addEventListener('change',()=>{
 });
 $('#model-url').addEventListener('input',modelFields);
 function modelPayload(){
-  const p=$('#model-provider').value,s=state.settings||{},cli=['codex','workbuddy'].includes(p);
+  const p=$('#model-provider').value,s=state.settings||{},cli=['codex','codex_desktop','workbuddy'].includes(p);
   return {provider:cli?p:'openai_compatible',preset:cli?'custom':p,base_url:cli?'':$('#model-url').value,
     model:$('#model-name').value,response_mode:s.response_mode||'json_object',max_calls:s.max_calls??null,
     timeout_seconds:s.timeout_seconds??420,max_output_tokens:s.max_output_tokens??8192,
@@ -155,7 +167,7 @@ form('#settings-form',async()=>{
   await api('/api/model-settings',modelPayload(),'PUT');
   $('#model-key').value='';
   await loadSettings();
-  $('#model-result').textContent=t('saved');
+  if(state.settings.provider!=='codex_desktop'||!workspace.selectedRemote())$('#model-result').textContent=t('saved');
 });
 action('#workbuddy-turn',async()=>{
   if($('#model-provider').value!=='workbuddy')return;

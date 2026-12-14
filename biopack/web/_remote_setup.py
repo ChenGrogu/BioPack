@@ -223,8 +223,8 @@ raise SystemExit(0 if system.strip() == b'linux' else 1)
     if options.get('offline'):
         info = options['offline']
         args = [str(python), '-I', '-c',
-                'import sys; from biopack.web.core_setup import import_core; import_core(*sys.argv[1:])',
-                str(control), info['tag'], info['image_id'], info['core']]
+                'import sys; from biopack.web.core_setup import import_core; import_core(*sys.argv[2:], index_id=sys.argv[1] or None)',
+                info.get('index_id') or '', str(control), info['tag'], info['image_id'], info['core']]
         with (control / f'import-{time.time_ns()}.log').open('xb') as log:
             if options.get('transfer') == 'core':
                 with receive(control, options, 'core') as archive:

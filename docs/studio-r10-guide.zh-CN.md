@@ -1,19 +1,19 @@
-# BioPack Web R10.6 使用说明
+# BioPack Web R10.7 使用说明
 
-2026 年 12 月 14 日 · 0.8.5.dev27 · 预发布版
+2026 年 12 月 14 日 · 0.8.5.dev28 · 预发布版
 
 R10 沿用镜像封装、方案建议、镜像库、数据转换四个入口。在左栏点「运行位置」选择工作区，在「模型设置」选择账号。英文界面可点左下角「中文」。
 
 ## 从旧版打开
 
-完整解压 `BioPack-Web-r10.6.zip`，保留同目录的 `Web.dat`、`.whl`、`cpython-*.tar.gz` 和脚本。若旧版占用同一工作区，等待任务结束后用旧版的 `Stop-BioPack.cmd` 停止空闲服务，再双击新版 `Start-BioPack.cmd`。保留原数据目录。R10 没有自动迁移旧任务，也没有改写原镜像。
+完整解压 `BioPack-Web-r10.7.zip`，保留同目录的 `Web.dat`、`.whl`、`cpython-*.tar.gz` 和脚本。若旧版占用同一工作区，等待任务结束后用旧版的 `Stop-BioPack.cmd` 停止空闲服务，再双击新版 `Start-BioPack.cmd`。保留原数据目录。R10 没有自动迁移旧任务，也没有改写原镜像。
 
 Windows 包内含 Python 与 Git。源码或独立 wheel 用户安装时需要 Python 3.11+ 和 Web、Agent 依赖。下面的 PowerShell 示例在交付目录运行，使用独立环境和独立工作区。
 
 ```powershell
 python -m venv .venv-r10
-.\.venv-r10\Scripts\python.exe -m pip install ".\biopack_rna_atac-0.8.5.dev27-py3-none-any.whl[web,agent]"
-$env:BIOPACK_DEPLOY_WHEEL = (Resolve-Path .\biopack_rna_atac-0.8.5.dev27-py3-none-any.whl).Path
+.\.venv-r10\Scripts\python.exe -m pip install ".\biopack_rna_atac-0.8.5.dev28-py3-none-any.whl[web,agent]"
+$env:BIOPACK_DEPLOY_WHEEL = (Resolve-Path .\biopack_rna_atac-0.8.5.dev28-py3-none-any.whl).Path
 .\.venv-r10\Scripts\biopack.exe catalog check
 .\.venv-r10\Scripts\python.exe -m biopack.desktop_service --data-dir "$env:LOCALAPPDATA\BioPack-R10"
 ```
@@ -41,12 +41,23 @@ $env:BIOPACK_DEPLOY_WHEEL = (Resolve-Path .\biopack_rna_atac-0.8.5.dev27-py3-non
 1. 先在本机 OpenSSH 中核实服务器主机指纹，确认它已在 `known_hosts` 中。填写 `用户名@主机名` 或 SSH 别名，端口单独填写，默认 22。密码留空时沿用密钥登录。也可以填当前服务器账号的 SSH 密码，支持直连和标准密码认证，需新版 OpenSSH 支持 `SSH_ASKPASS_REQUIRE=force`。不支持用此框输入私钥口令、跳板机密码或交互式多因素验证码。服务器需允许使用命令和本地端口转发。BioPack 会分别为初始化和隧道认证，不保存密码。断开后需重新填写。密码只应输入可信设备上的本机工作台，若浏览器询问是否保存，建议选择不保存。
 2. 服务器需有 Git、当前用户可用的本机 Linux Docker 引擎、足够磁盘空间。完整版请保留 offline.json、linux-wheels.zip 和 linux-core.tar。工作台会在 x86_64 Linux（glibc）上自动准备独立 Python，存放在远程用户的 `~/.biopack-python`。建议用普通用户。请在「远程服务器」填写新的绝对目录，例如 `/home/lin/biopack-a`。已有空目录需要当前用户所有且权限为 0700。路径不经过符号链接。
 3. 点击「连接并配置」。首次连接会通过 SSH 传送本版程序 wheel、建立独立 Python 环境并安装依赖，检查 Docker，启动仅监听远端回环地址的 BioPack 服务。完整版按摘要复用或导入本版离线核心镜像。精简部署在缺少基础镜像时需要联网构建。无需 sudo，不更改系统服务或防火墙。基础镜像就绪前，标准接口封装暂不可用。
-4. 左栏显示服务器名后，页面的项目、模型调用、文件、镜像库、测试、转换和结果均由该服务器处理。页面上传会把选中的文件发到该服务器。点击下载会从服务器工作区经 SSH 传回浏览器。不会把本机历史镜像、数据、密钥或 CLI 登录复制到服务器。
+4. 左栏显示服务器名后，页面的项目、文件、镜像库、测试、转换和结果均由该服务器处理。页面上传会把选中的文件发到该服务器。点击下载会从服务器工作区经 SSH 传回浏览器。不会把本机历史镜像、数据、密钥或 CLI 登录复制到服务器。
 5. 断线后点击「运行位置」，用相同服务器、端口、目录和同一版 wheel 重连。SSH 隧道关闭后，远端服务与队列独立运行，能否持续运行取决于服务器会话策略。重连后先查原任务，避免重复提交。切回本机会关闭当前远程隧道，其他使用同一隧道的页面也需重连。服务重启后需要手动确认远程连接。
 
 安装记录保存在远端工作区的 `.biopack-remote` 下。基础镜像失败时，可查看其中的 `core-*.log`，修好环境后点「重试当前服务器的基础镜像」。不同 wheel 不会覆盖已有远端安装。更换版本时请另选目录。此版不自动安装 Docker、系统软件、GPU 驱动、SIF 工具或调度器。数据转换需另备相符的组件，远端应在启动前放到工作区的 `conversion-component` 目录。
 
+## 本机基础镜像
+
+使用完整包在本机封装时，请确保 Docker 的 Linux 引擎已运行。保留安装包中的 `linux-core.tar` 和 `offline.json`。提交封装时，工作台会检查随包镜像的标识，缺失时先核对文件摘要、标签及镜像标识再导入。无需手动创建 `biopack/core:0.1.0`。若同名标签指向其他镜像，工作台会停止此次提交。使用原版完整安装包排查，不要覆盖其他任务的镜像。原失败任务保留，请新建一次封装。
+
 ## 模型与用量
+
+Windows 用户可以选择 **Codex Desktop**。工作台会通过当前用户安装的 OpenAI.Codex 包查找桌面客户端内置引擎。无需单独安装 CLI。检测不调用模型，不确认登录或额度。执行时使用本机登录和内置引擎的默认模型，或填写指定模型。不会在已打开的对话中发送消息。
+
+要在服务器跑容器、在本机调用模型，请先在「运行位置」连接可信的 SSH 工作区，再选择 Codex Desktop 并保存。保存意味着允许该工作区使用本机模型额度。提示词、所需来源材料和输出格式会经现有 SSH 隧道发到本机并交给模型服务，JSON 结果和用量返回服务器。不要发送未经授权的数据。服务器保留任务记录，本机登录凭据不转发。
+
+请保持本机服务和 SSH 在线。重连后需要再次保存以启用回传。选择其他服务并保存，或断开该连接，可停用后续回传。中断时已开始的调用仍可能消耗额度，工作台不会自动重发。每次只处理一个模型请求，请求和返回各限 16 MiB，排队计入超时时间。
+
 
 API Key、Codex CLI 和 WorkBuddy Code CLI 均在选定的运行机器上使用。WorkBuddy 先在对应机器上执行 `codebuddy` 并登录与订阅相同的账号，再从「模型设置」选择 WorkBuddy Code CLI，点击「检查 CLI」后保存。「检查 CLI」只核对命令和功能参数，不发送模型请求。另点「试用一次（消耗积分）」才会用当前选定的模型发送固定测试内容，核对响应及当次积分。实际扣减由腾讯按账号权限和资源包规则处理。[WorkBuddy 安装和用量说明](workbuddy.zh-CN.md)
 

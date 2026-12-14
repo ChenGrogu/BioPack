@@ -6,6 +6,7 @@ import shutil
 import sys
 import time
 from biopack import __version__, process
+from biopack.packaging.codex_desktop import probe as desktop_probe
 
 
 def _probe(name, args):
@@ -40,6 +41,6 @@ def diagnose():
             'biopack':__version__,'python':sys.version.split()[0], 'platform':platform.platform(),
             'backend':{'type':'wsl' if process.wsl_distribution() else 'native','distribution':process.wsl_distribution()},
             'definitions':definitions,'runtimes':checks,'dependencies':dependencies,
-            'model':{'codex_command_available':bool(shutil.which('codex')),'authentication':'not_tested',
+            'model':{'codex_desktop':desktop_probe(),'codex_command_available':bool(shutil.which('codex')),'authentication':'not_tested',
                      'alternative':'Configure an OpenAI-compatible API in the web console.'},
             'scope':'Availability check only. Image builds, analyses, offline operation and method fidelity require separate tests.'}

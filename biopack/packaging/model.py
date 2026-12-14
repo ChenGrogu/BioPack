@@ -53,17 +53,35 @@ class Model:
             limit=self.config.get('max_prompt_chars')
             require(limit is None or len(prompt)<=limit,'E_MODEL_CONTEXT',f'Prompt has {len(prompt)} characters; the explicitly configured context limit is {limit}. Retrieve specific evidence instead of replaying full manifests.')
             provider=record['provider']
-            if provider=='codex':
-                executable=shutil.which(self.config.get('command','codex'))
+            if provider=='codex_desktop' and os.environ.get('BIOPACK_CODEX_RELAY_ROOT'):
+                from biopack.web.codex_relay import request_model
+                record['transport']='ssh_desktop'
+                result,record['usage']=request_model(self.system_prompt,payload,schema,self.config)
+                write_json(folder/'response.json',result)
+            elif provider in ('codex','codex_desktop'):
+                if provider=='codex_desktop':
+                    from biopack.packaging.codex_desktop import installation,validate_model
+                    validate_model(self.config.get('model') or '')
+                    executable=installation()
+                    require(executable and executable.is_file(),'E_CODEX_DESKTOP','请在本机安装 Codex 桌面客户端。')
+                    executable=str(executable)
+                    record['transport']='desktop_engine'
+                else:
+                    executable=shutil.which(self.config.get('command','codex'))
                 require(executable,'E_MODEL_UNAVAILABLE','Codex CLI not available; use an HTTPS API provider or install/authenticate Codex')
                 output=folder/'response.json'
                 cmd=[executable,'exec','--ignore-user-config','--ephemeral','--skip-git-repo-check','-s','read-only','-c','features.shell_tool=false','--json','--color','never','--output-schema',str((folder/'schema.json').resolve()),'-o',str(output.resolve()),'-']
+                if provider=='codex_desktop':
+                    for option in ('features.apps=false','features.plugins=false','features.multi_agent=false',
+                                   'features.multi_agent_v2=false','web_search="disabled"','project_doc_max_bytes=0','mcp_servers={}'):
+                        cmd[2:2]=['-c',option]
                 if self.config.get('model'): cmd[2:2]=['--model',self.config['model']]
                 require(self.config.get('codex_transport','auto') in ('auto','https'),'E_MODEL_CONFIG','codex_transport must be auto or https')
                 if self.config.get('codex_transport')=='https':
                     cmd[2:2]=['-c','model_provider="biopack_https"','-c','model_providers.biopack_https.name="OpenAI HTTPS"','-c','model_providers.biopack_https.requires_openai_auth=true','-c','model_providers.biopack_https.supports_websockets=false']
                 with (folder/'events.jsonl').open('w',encoding='utf-8') as log,(folder/'stderr.log').open('w',encoding='utf-8') as err:
-                    p=subprocess.Popen(cmd,stdin=subprocess.PIPE,stdout=log,stderr=err,cwd=folder,text=True,encoding='utf-8')
+                    p=subprocess.Popen(cmd,stdin=subprocess.PIPE,stdout=log,stderr=err,cwd=folder,text=True,encoding='utf-8',
+                                       creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0) if provider=='codex_desktop' else 0)
                     try: p.communicate(prompt,timeout=timeout)
                     except subprocess.TimeoutExpired as exc:
                         p.kill(); p.wait()
