@@ -137,7 +137,7 @@ def inventory(store):
                  'task_id':spec.get('task_id',bundle['contract_id'].split('/')[0]),'task_name':task_name or spec.get('task_id'),
                  'domains':spec.get('domains',[]),'profile_id':spec.get('profile_id'),'lifecycle':spec.get('lifecycle','draft'),
                  'default_title':method_name,'image_id':bundle['image_id'],'source_commit':repository.get('commit') if repository else None,
-                 'validation':validation,'validation_scope':scope,'has_sif':sif.get('status')=='passed' and (path.parent/sif.get('path','image.sif')).is_file(),
+                 'validation':validation,'validation_scope':scope,'image_format':bundle.get('image_format','both'),'has_sif':sif.get('status')=='passed' and (path.parent/sif.get('path','image.sif')).is_file(),
                  'data_kind':bundle['validation'].get('data_kind','see_provenance'),'generation':bundle.get('generation',{}),
                  'example_available':bool(sample),'example_source':sample[0]['source'] if sample else None,
                  'created':path.stat().st_mtime,'job_id':job_id,'organization':metadata.get(key,Organization().model_dump()),

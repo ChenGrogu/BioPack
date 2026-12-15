@@ -167,7 +167,7 @@ class Workbench:
             else:
                 sources=[self.records.record(project,r) for r in args['source_refs']]
                 require(all(r['kind'] in ('paper','repository') for r in sources),'E_SOURCE','来源必须是论文或仓库记录')
-                submission.update(mode='classify' if tool=='source_discover' else 'environment' if tool=='environment_build' else 'package',goal=args['goal'],environment_reuse=args['environment_reuse'],
+                submission.update(mode='classify' if tool=='source_discover' else 'environment' if tool=='environment_build' else 'package',goal=args['goal'],image_format=args.get('image_format','both'),environment_reuse=args['environment_reuse'],
                                   repositories=[{'url':r['body']['url'],'revision':r['body']['revision']} for r in sources if r['kind']=='repository'],
                                   pdf_ids=self.upload_refs(project,[ref(r) for r in sources if r['kind']=='paper'],'paper'))
             self.submit(self.Submission(**submission),reserved_job_id=key)

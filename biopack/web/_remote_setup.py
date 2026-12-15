@@ -134,11 +134,12 @@ def connection(root, version, command):
         return None
 
 
-def run_service(root, control, python, version):
+def run_service(root, control, python, version, sif_only=False):
     import fcntl
 
     command = [str(python), '-I', '-m', 'biopack.desktop_service', '--workspace-only',
                '--prepare-core', '--data-dir', str(root)]
+    if sif_only:command.append('--sif-only')
     with (root / 'service.lock').open('a+b') as lock:
         try:
             fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
@@ -200,7 +201,10 @@ def main():
 
     if not shutil.which('git'):
         finish(error='git')
-    if not shutil.which('docker'):
+    sif_only = options.get('sif_only',False)
+    if sif_only and not (shutil.which('apptainer') or shutil.which('singularity')):
+        finish(error='sif')
+    if not sif_only and not shutil.which('docker'):
         finish(error='docker')
     for key in list(os.environ):
         if key.startswith(('BIOPACK_', 'PYTHON')) or key in ('DOCKER_CONTEXT', 'DOCKER_HOST'):
@@ -210,6 +214,8 @@ def main():
     if (root / 'conversion-component/runtime.json').is_file():
         os.environ['BIOPACK_CONVERSION_COMPONENT'] = str(root / 'conversion-component')
     python = prepare(control, data, options)
+    if sif_only:
+        return run_service(root, control, python, options['version'], sif_only=True)
     # All runtime commands use the installed BioPack transport. A configured
     # Docker context pointing off the server would break remote bind mounts.
     check_command([str(python), '-I', '-c', '''

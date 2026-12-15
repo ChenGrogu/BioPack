@@ -9,3 +9,17 @@
 !extensions/**
 !interfaces/**
 !agent/**
+!examples/fixtures/**
+!examples/irena/**
+!examples/atac-insertions/**
+!examples/interfaces/custom-annotation.yaml
+!docs/core-interfaces.md
+!docs/output-semantics.md
+**/__pycache__
+**/*.pyc
+**/.env
+**/.env.*
+**/connection.json
+**/auth.json
+**/*.sqlite*
+**/*.log

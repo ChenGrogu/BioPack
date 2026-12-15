@@ -61,6 +61,7 @@ def main(argv=None):
     if output.exists() and any(output.iterdir()): raise ValueError('Output must be empty')
     output.mkdir(parents=True,exist_ok=True); ensure_mode(output,0o777)
     if args.runtime=='docker':
+        if bundle.get('image_format')=='sif': raise ValueError('Use --runtime apptainer or singularity for this SIF-only delivery')
         image=bundle['image_id']
         if subprocess.run(['docker','image','inspect',image],capture_output=True).returncode:
             info=bundle['artifacts']['docker_archive']; archive=within(root,info['path'])
@@ -68,6 +69,7 @@ def main(argv=None):
             subprocess.run(['docker','load','-i',str(archive)],check=True)
             subprocess.run(['docker','image','inspect',image],check=True,stdout=subprocess.DEVNULL)
     else:
+        if bundle['artifacts']['sif'].get('status')!='passed': raise ValueError('No verified SIF for this delivery')
         info=bundle['artifacts']['sif']; image=within(root,info['path'])
         if info['status']!='passed' or digest(image)!=info['sha256']: raise ValueError('Native SIF absent or checksum mismatch')
     with tempfile.TemporaryDirectory(prefix='biopack-') as temporary:

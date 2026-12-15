@@ -167,9 +167,13 @@ def guide(method):
         if usage.get('example_request'):
             text+='可参照的请求（请将输入路径、校验值和语义字段改成你自己的真实数据；不要只修改文件名）：\n\n```json\n'+__import__('json').dumps(usage['example_request'],ensure_ascii=False,indent=2)+'\n```\n\n'
         text+='在镜像库选择用法，点击“使用代码”查看命令。将标准请求和引用的数据放到目标机器后执行。交付内容以该版本的文件清单为准。\n\n'
+        section_start=len(text)
         text+='解压交付目录，在 Linux 中使用原样请求（路径相对请求文件）：\n\n```bash\npython3 run.py --request /data/job.json --output /results/run1 --runtime docker\npython3 run.py --request /data/job.json --output /results/run2 --runtime apptainer\npython3 run.py --request /data/job.json --output /results/run3 --runtime singularity\n```\n\n'
         text+='使用其他原生 API 前，先核对该镜像是否包含所需依赖与资产；不能仅凭函数可导入判断可以运行。依赖满足后按原文档编写 `analysis.py`，这属于原生 API 使用，不自动获得公共接口验收状态：\n\n'
         text+=f"```bash\ndocker run --rm --network none --read-only --tmpfs /tmp -v /absolute/data:/inputs:ro -v /absolute/results:/outputs --entrypoint python {cap['image_id']} /inputs/analysis.py\napptainer exec --containall --bind /absolute/data:/inputs:ro --bind /absolute/results:/outputs image.sif python /inputs/analysis.py\n```\n\n"
+        if cap.get('image_format') in ('docker','sif'):
+            omit=('docker run ','python3 run.py --request /data/job.json --output /results/run1 ') if cap['image_format']=='sif' else ('apptainer exec ','python3 run.py --request /data/job.json --output /results/run2 ','python3 run.py --request /data/job.json --output /results/run3 ')
+            text=text[:section_start]+''.join(l for l in text[section_start:].splitlines(True) if not l.startswith(omit))
     text+='\n## 数据转换\n\n从“数据转换”上传 h5ad、CSV/TSV、RDS 或 QS，声明矩阵方向、观测模态与数值尺度。转换保留对象 ID，不执行隐式归一化、预测、配对或 ID 合并。缺少空间坐标、注释、重复或另一模态时补充真实输入，不能从文件格式推断。\n'
     from biopack.usage_docs import SLURM
     text+='\n## Slurm submission template / Slurm 提交模板\n\nSave as run-slurm.sh; choose site partition/account and resources matching your unchanged request. This is a template, not an HPC validation result.\n\n```bash\n'+SLURM+'```\n'

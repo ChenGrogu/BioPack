@@ -291,7 +291,7 @@ def select_base(cap, generated, target, report, output, enabled=True):
     return receipt
 
 
-def reuse_capability(cap, report, target, frozen, requests, folder, enabled=True):
+def reuse_capability(cap, report, target, frozen, requests, folder, enabled=True, *, require_recipes=False):
     """Re-run a compatible existing adapter; do not clone or overwrite its bundle."""
     folder = Path(folder); folder.mkdir(parents=True, exist_ok=True)
     receipt = {'status': 'not_reused', 'attempts': [], 'scientific_fidelity': 'not_run', 'apptainer': 'not_run', 'singularity': 'not_run'}
@@ -317,6 +317,13 @@ def reuse_capability(cap, report, target, frozen, requests, folder, enabled=True
             try:
                 path = Path(binding['bundle'])
                 require(sha256(path) == binding['bundle_sha256'], 'E_CHECKSUM', 'Cached bundle metadata changed; re-index before reuse')
+                if require_recipes:
+                    artifacts=read_json(path).get('artifacts',{})
+                    for filename in ('Dockerfile','Apptainer.def','build-context.zip','image.sif','image.docker.tar'):
+                        item=artifacts.get({'image.sif':'sif','image.docker.tar':'docker_archive'}.get(filename,filename),{})
+                        require(item.get('path')==filename and item.get('status')=='passed' and
+                                (path.parent/filename).is_file() and sha256(path.parent/filename)==item.get('sha256'),
+                                'E_ASSET','Rebuild needed to deliver verified build files and both image formats')
                 inv = verified_probe(row,folder)
                 require(compare({**row, 'inventory': inv}, requested)['status'] == 'compatible_environment', 'E_ENVIRONMENT', 'Live software inventory no longer matches')
                 register_inventory({**row, 'inventory': inv})

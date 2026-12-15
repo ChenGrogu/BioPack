@@ -71,7 +71,7 @@ def verify_recipe(recipe, report):
     require(recipe['environments'] or recipe['unresolved'], 'E_NATIVE_PLAN', 'Empty environment assessment')
 
 
-def make_context(env, report, folder):
+def make_context(env, report, folder, *, sif=False):
     folder = Path(folder); folder.mkdir(parents=True, exist_ok=False)
     for source in report['sources']:
         if source['source_id'] not in env['source_ids']: continue
@@ -93,7 +93,11 @@ def make_context(env, report, folder):
     lines += ['RUN mkdir -p /work /outputs && chmod 1777 /work /outputs',
               'ENV HOME=/work WANDB_MODE=disabled', 'WORKDIR /work', 'USER 65532:65532',
               'ENTRYPOINT ["python", "/opt/native/native_entry.py"]']
-    (folder/'Dockerfile').write_text('\n'.join(lines)+'\n', encoding='utf-8')
+    if sif:
+        from .image_build import definition
+        definition(folder,env['base_image'],lines,native=True)
+    else:
+        (folder/'Dockerfile').write_text('\n'.join(lines)+'\n', encoding='utf-8')
     write_json(folder/'context-manifest.json', {p.relative_to(folder).as_posix(): sha256(p) for p in sorted(folder.rglob('*')) if p.is_file()})
     return folder
 
@@ -111,29 +115,46 @@ def build_environment(env, report, folder, config):
                'cache': 'Docker layer/download caches may be reused; not a cold build', 'human_changes': []}
     try:
         check_build_storage(folder, config)
-        context = make_context(env, report, folder/'context')
-        # Resolve and record the real parent identity before construction.
-        try: parent = json.loads(subprocess.check_output(['docker','image','inspect',env['base_image']],text=True))[0]
-        except subprocess.CalledProcessError:
-            pull = process(['docker','pull',env['base_image']], folder/'pull.log', config.get('build_timeout_seconds',1800))
-            require(pull['returncode']==0,'E_BUILD','Base image pull failed; see pull.log')
-            parent = json.loads(subprocess.check_output(['docker','image','inspect',env['base_image']],text=True))[0]
-        # BuildKit interprets bare sha256:... as a repository tag in FROM.
-        # A unique local tag pins the inspected image without inventing a digest.
-        parent_ref='biopack-native-parent:'+parent['Id'].split(':')[-1][:16]+'-'+uuid.uuid4().hex[:8]
-        subprocess.run(['docker','tag',parent['Id'],parent_ref],check=True,timeout=30)
-        receipt['base_image'] = {'requested':env['base_image'],'id':parent['Id'],'repo_digests':parent.get('RepoDigests',[]),'build_reference':parent_ref}
-        dockerfile = context/'Dockerfile'; dockerfile.write_text(dockerfile.read_text(encoding='utf-8').replace('FROM '+env['base_image']+'\n','FROM '+parent_ref+'\n',1),encoding='utf-8')
-        write_json(context/'context-manifest.json',{p.relative_to(context).as_posix():sha256(p) for p in sorted(context.rglob('*')) if p.is_file() and p.name!='context-manifest.json'})
-        tag = 'biopack-native:'+env['id']+'-'+uuid.uuid4().hex[:12]
-        command = ['docker','build','--label','biopack.kind=native-environment','-t',tag,str(context)]
-        event(folder.parent,'native_environment_build',environment=env['id'])
-        if os.environ.get('BIOPACK_CONSOLE_JOB_ID'): command[2:2]=['--label','biopack.console.job='+os.environ['BIOPACK_CONSOLE_JOB_ID']]
-        result = process(command, folder/'build.log', config.get('build_timeout_seconds',1800))
-        receipt['build'] = {**result,'status':'passed' if result['returncode']==0 else 'failed'}
-        require(result['returncode']==0,'E_BUILD','Native environment build failed; source and installation log retained')
-        identity = json.loads(subprocess.check_output(['docker','image','inspect',tag],text=True))[0]
-        require(json.loads(subprocess.check_output(['docker','image','inspect',parent_ref],text=True))[0]['Id']==parent['Id'],'E_FROZEN','Parent image changed during construction')
+        from . import image_build as images
+        mode=images.output_format(config)
+        direct=mode=='sif'
+        runtime=images.native_runtime() if direct else 'docker'
+        receipt['image_format']=mode
+        if direct:
+            receipt['cache']='Native SIF build from registry base'
+            context=make_context(env,report,folder/'context',sif=True)
+            event(folder.parent,'native_environment_build',environment=env['id'],runtime=runtime)
+            result=images.build_sif(runtime,folder,config.get('build_timeout_seconds',1800))
+            receipt['build']={**result,'status':'passed' if result['returncode']==0 else 'failed'}
+            require(result['returncode']==0,'E_BUILD','SIF build failed; see build.log')
+            built=folder/'image.sif'
+            digest=sha256(built)
+            identity={'Id':'sif:'+digest,'Size':built.stat().st_size}
+            tag='image.sif'
+        else:
+            context = make_context(env, report, folder/'context')
+            # Resolve and record the real parent identity before construction.
+            try: parent = json.loads(subprocess.check_output(['docker','image','inspect',env['base_image']],text=True))[0]
+            except subprocess.CalledProcessError:
+                pull = process(['docker','pull',env['base_image']], folder/'pull.log', config.get('build_timeout_seconds',1800))
+                require(pull['returncode']==0,'E_BUILD','Base image pull failed; see pull.log')
+                parent = json.loads(subprocess.check_output(['docker','image','inspect',env['base_image']],text=True))[0]
+            # BuildKit interprets bare sha256:... as a repository tag in FROM.
+            # A unique local tag pins the inspected image without inventing a digest.
+            parent_ref='biopack-native-parent:'+parent['Id'].split(':')[-1][:16]+'-'+uuid.uuid4().hex[:8]
+            subprocess.run(['docker','tag',parent['Id'],parent_ref],check=True,timeout=30)
+            receipt['base_image'] = {'requested':env['base_image'],'id':parent['Id'],'repo_digests':parent.get('RepoDigests',[]),'build_reference':parent_ref}
+            dockerfile = context/'Dockerfile'; dockerfile.write_text(dockerfile.read_text(encoding='utf-8').replace('FROM '+env['base_image']+'\n','FROM '+parent_ref+'\n',1),encoding='utf-8')
+            write_json(context/'context-manifest.json',{p.relative_to(context).as_posix():sha256(p) for p in sorted(context.rglob('*')) if p.is_file() and p.name!='context-manifest.json'})
+            tag = 'biopack-native:'+env['id']+'-'+uuid.uuid4().hex[:12]
+            command = ['docker','build','--label','biopack.kind=native-environment','-t',tag,str(context)]
+            event(folder.parent,'native_environment_build',environment=env['id'])
+            if os.environ.get('BIOPACK_CONSOLE_JOB_ID'): command[2:2]=['--label','biopack.console.job='+os.environ['BIOPACK_CONSOLE_JOB_ID']]
+            result = process(command, folder/'build.log', config.get('build_timeout_seconds',1800))
+            receipt['build'] = {**result,'status':'passed' if result['returncode']==0 else 'failed'}
+            require(result['returncode']==0,'E_BUILD','Native environment build failed; source and installation log retained')
+            identity = json.loads(subprocess.check_output(['docker','image','inspect',tag],text=True))[0]
+            require(json.loads(subprocess.check_output(['docker','image','inspect',parent_ref],text=True))[0]['Id']==parent['Id'],'E_FROZEN','Parent image changed during construction')
         receipt.update(image=tag,image_id=identity['Id'],image_size_bytes=identity['Size'])
         probes=[]
         event(folder.parent,'native_installation_checks',environment=env['id'])
@@ -142,16 +163,19 @@ def build_environment(env, report, folder, config):
         source_hashes={str(Path('/opt/sources')/s['source_id']/f['path']).replace('\\','/'):f['sha256'] for s in report['sources'] if s['source_id'] in env['source_ids'] for f in s['files']}
         integrity_code='import hashlib,json,pathlib; expected='+repr(source_hashes)+'; changed=[p for p,h in expected.items() if not pathlib.Path(p).is_file() or hashlib.sha256(pathlib.Path(p).read_bytes()).hexdigest()!=h]; assert not changed, changed; print(json.dumps({"original_source_files_verified":len(expected)}))'
         for i, argv in enumerate([['python','-c',version_code],['python','-c',integrity_code],*env['probe_commands']]):
-            cmd=['docker','run','--rm','--network','none','--read-only','--cap-drop','ALL','--security-opt','no-new-privileges','--tmpfs','/work:rw,exec,size=512m','--tmpfs','/tmp:rw,exec,size=512m','--entrypoint',argv[0],identity['Id'],*argv[1:]]
-            if os.environ.get('BIOPACK_CONSOLE_JOB_ID'):cmd[2:2]=['--label','biopack.console.job='+os.environ['BIOPACK_CONSOLE_JOB_ID']]
+            if direct:
+                cmd=images.exec_sif(runtime,built,argv)
+            else:
+                cmd=['docker','run','--rm','--network','none','--read-only','--cap-drop','ALL','--security-opt','no-new-privileges','--tmpfs','/work:rw,exec,size=512m','--tmpfs','/tmp:rw,exec,size=512m','--entrypoint',argv[0],identity['Id'],*argv[1:]]
+                if os.environ.get('BIOPACK_CONSOLE_JOB_ID'):cmd[2:2]=['--label','biopack.console.job='+os.environ['BIOPACK_CONSOLE_JOB_ID']]
             result=process(cmd,folder/f'probe-{i}.log',config.get('probe_timeout_seconds',300));probes.append({**result,'argv':argv})
-        receipt['installation']={'status':'passed' if all(p['returncode']==0 for p in probes) else 'failed','runtime':'docker','network':'none','probes':probes}
+        receipt['installation']={'status':'passed' if all(p['returncode']==0 for p in probes) else 'failed','runtime':runtime,'network':'none','probes':probes}
         require(receipt['installation']['status']=='passed','E_INSTALL_PROBE','Offline installation probes failed; this is not a scientific analysis failure')
         from .environments import probe, register_inventory
         try:
-            inventory=probe(identity['Id']);receipt['software_inventory']=inventory
+            inventory=images.inventory(runtime,built,folder) if direct else probe(identity['Id']);receipt['software_inventory']=inventory
             write_json(folder/'software-inventory.json',inventory)
-            if config.get('register',True):
+            if not direct and config.get('register',True):
                 register_inventory({'image_id':identity['Id'],'inventory':inventory,
                     'target':{'os':'linux','architecture':'amd64','device':'cpu'},'bindings':[],
                     'native_environment_receipt':str(folder/'environment-receipt.json'),
@@ -159,10 +183,19 @@ def build_environment(env, report, folder, config):
         except Exception as exc:
             receipt['software_inventory']={'status':'failed','reason':str(exc),'registration':'not_run'}
         event(folder.parent,'native_environment_export',environment=env['id'])
-        receipt['artifacts']=convert_sif(identity['Id'],folder,config)
-        receipt['status']='passed' if receipt['artifacts'].get('sif',{}).get('status')=='passed' else 'partial'
+        artifacts=images.publish_sif(runtime,folder,folder,digest) if direct else convert_sif(identity['Id'],folder,config)
+        artifacts.update(images.recipes(context,folder,mode,env['base_image'],None if direct else parent['Id']))
+        write_json(folder/'image-artifacts.json',artifacts)
+        receipt['artifacts']=artifacts
+        receipt['status']='passed' if images.delivered(artifacts,mode) else 'partial'
         write_json(folder/'native-request.example.json', {'workflow_id':env['workflows'][0]['id'],'inputs':{k:'/inputs/REPLACE_'+k for k in env['workflows'][0]['inputs']},'parameters':{p['name']:p['default'] for p in env['workflows'][0]['parameters']}} if env['workflows'] else {'note':'No executable workflow identified; inspect upstream entrypoints'})
-        (folder/'USAGE.md').write_text(usage(env,identity['Id']),encoding='utf-8')
+        manual=usage(env,identity['Id'])
+        if mode!='both':
+            omit='docker ' if direct else 'singularity '
+            manual='\n'.join(l for l in manual.splitlines() if not l.startswith(omit))
+            if direct:manual=manual.replace('singularity exec',runtime+' exec')
+            else:manual=manual.split('SIF construction')[0]+manual[manual.index('\n## '):]
+        (folder/'USAGE.md').write_text(manual,encoding='utf-8')
     except Exception as exc:
         receipt.update(status='blocked' if getattr(exc,'code','') in ('E_RUNTIME_HOST','E_ASSET') else 'failed', error={'code':getattr(exc,'code','E_NATIVE_BUILD'),'message':str(exc)})
     finally:
@@ -184,6 +217,8 @@ def package_native(manifest, output, goal, config_file):
     from .evidence import source_context
     folder=Path(output).resolve();require(not folder.exists() or not any(folder.iterdir()),'E_OUTPUT_EXISTS','Native environment attempt needs a new output directory');folder.mkdir(parents=True,exist_ok=True)
     config=yaml.safe_load(Path(config_file).read_text(encoding='utf-8')) or {}
+    from .image_build import output_format,native_runtime
+    if output_format(config)=='sif':native_runtime()
     report, source_manifest=resolve_sources(manifest,folder/'sources',config)
     model=Model(config.get('model',{'provider':'codex','max_calls':None}),folder/'model')
     report=select_evidence(model,report,goal);write_json(folder/'selected-sources.json',report)

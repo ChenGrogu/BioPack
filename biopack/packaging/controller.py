@@ -91,13 +91,13 @@ def event(folder,stage,**data):
     item={'time':time.time(),'stage':stage,**data}
     with (folder/'events.jsonl').open('a',encoding='utf-8') as log: log.write(json.dumps(item,ensure_ascii=False)+'\n')
 
-def process(command,log,timeout):
+def process(command,log,timeout,*,cwd=None):
     start=time.monotonic()
     with ExitStack() as stack:
         stream=stack.enter_context(Path(log).open('w',encoding='utf-8'))
         # Runtime warnings must not corrupt machine-readable version receipts.
         error=stack.enter_context(Path(str(log)+'.stderr.log').open('w',encoding='utf-8')) if Path(log).suffix=='.json' else subprocess.STDOUT
-        p=subprocess.Popen(command,stdout=stream,stderr=error)
+        p=subprocess.Popen(command,stdout=stream,stderr=error,**({"cwd":cwd} if cwd else {}))
         try: code=p.wait(timeout=timeout)
         except (subprocess.TimeoutExpired,KeyboardInterrupt) as exc:
             p.kill(); p.wait(); raise BioPackError('E_TIMEOUT' if isinstance(exc,subprocess.TimeoutExpired) else 'E_CANCELLED',str(exc))
@@ -147,6 +147,9 @@ def convert_sif(image_id,folder,config):
         if prior.get('sif',{}).get('status')=='passed':
             require(prior['docker_archive']['sha256']==exported['sha256'] and sha256(folder/'image.sif')==prior['sif']['sha256'],'E_CHECKSUM','Existing SIF changed')
             return prior
+    if config.get('image_format')=='docker':
+        write_json(saved,record)
+        return record
     converter=subprocess.runtime_available('apptainer') or subprocess.runtime_available('singularity')
     sif=folder/'image.sif'
     if sif.exists():sif.rename(folder/('incomplete-'+uuid.uuid4().hex[:8]+'.sif'))
@@ -185,9 +188,11 @@ def package(manifest,output,goal=None,config_file=None,resume=False):
         config=read_json(Path(output)/'interface-configuration.json')
     destination=Path(output)
     require(not destination.exists() or resume or not any(destination.iterdir()),'E_OUTPUT_EXISTS','Agent output must be new, or use --resume')
+    from .image_build import output_format
+    direct=output_format(cfg or {})=='sif'
     runtime=None
     try:
-        with subprocess.runtime_session(docker_image=(cfg or {}).get('base_image','biopack/core:0.1.0')) as runtime, interface_scope(config):
+        with subprocess.runtime_session(docker_image=None if direct else (cfg or {}).get('base_image','biopack/core:0.1.0')) as runtime, interface_scope(config):
             return _package(manifest,output,goal,config_file,resume)
     finally:
         if runtime and (destination/'state.json').is_file():
@@ -199,12 +204,19 @@ def _package(manifest,output,goal=None,config_file=None,resume=False):
     folder.mkdir(parents=True,exist_ok=True)
     cfg=yaml.safe_load(Path(config_file).read_text(encoding='utf-8')) if config_file else {}
     cfg=cfg or {}; model_config=cfg.get('model',{'provider':'codex','max_calls':None,'timeout_seconds':360})
+    from . import image_build as images
+    mode=images.output_format(cfg)
+    direct=mode=='sif'
+    runtime=images.native_runtime() if direct else 'docker'
+    if direct:
+        require(not cfg.get('native_python_executable'),'E_PARAMETER','Docker-bound interpreters cannot be used for native SIF builds')
+        cfg={**cfg,'environment_reuse':'off','shared_images':'off'}
     state_path=folder/'state.json'
     state=read_json(state_path) if resume and state_path.exists() else {'version':'0.2.0','status':'running','manifest_sha256':sha256(manifest),'frozen_contracts_sha256':frozen_hash(),'capabilities':{},'human_interventions':[]}
     require(state['manifest_sha256']==sha256(manifest) and state['frozen_contracts_sha256']==frozen_hash(),'E_RESUME','Sources manifest or frozen validators changed; start a new job')
     config_hash=hashlib.sha256(json.dumps(cfg,sort_keys=True).encode()).hexdigest()
     require(state.get('agent_sha256',agent_hash())==agent_hash() and state.get('config_sha256',config_hash)==config_hash,'E_RESUME','Agent or configuration changed; start a new job')
-    state.update(agent_sha256=agent_hash(),config_sha256=config_hash)
+    state.update(agent_sha256=agent_hash(),config_sha256=config_hash,image_format=mode)
     write_json(state_path,state); event(folder,'start',resume=resume)
     try:
         cached_classification=None
@@ -258,7 +270,7 @@ def _package(manifest,output,goal=None,config_file=None,resume=False):
         from biopack.packaging import environments
         reuse_policy=cfg.get('environment_reuse','compatible')
         require(reuse_policy in ('compatible','off'),'E_PARAMETER','environment_reuse must be compatible or off')
-        write_json(folder/'environment-index.json',environments.index_registered())
+        write_json(folder/'environment-index.json',{'status':'not_run'} if direct else environments.index_registered())
         require(cfg.get('shared_images','compatible') in ('compatible','off'),'E_PARAMETER','shared_images must be compatible or off')
         handled=set()
         if cfg.get('shared_images','compatible')=='compatible':
@@ -309,7 +321,7 @@ def _package(manifest,output,goal=None,config_file=None,resume=False):
                     item['contract_plan']={'status':'passed','plan_sha256':cap['execution_plan']['plan_sha256']}
                     item['input_preflight']={'status':input_receipt['status'],'report':(method_dir/'input-preflight.json').relative_to(folder).as_posix()}
                     verify_preflight(input_receipt)
-                reuse=environments.reuse_capability(cap,source_report,target,state['frozen_contracts_sha256'],requests,method_dir,reuse_policy!='off')
+                reuse=environments.reuse_capability(cap,source_report,target,state['frozen_contracts_sha256'],requests,method_dir,reuse_policy!='off' and mode=='both',require_recipes='image_format' in cfg)
                 if reuse['status']=='reused_capability':
                     if input_receipt:verify_preflight(input_receipt)
                     old=read_json(reuse['bundle'])
@@ -319,8 +331,9 @@ def _package(manifest,output,goal=None,config_file=None,resume=False):
                     event(folder,'reused_capability',capability=key,image_id=reuse['image_id'],bundle=reuse['bundle'])
                     write_json(state_path,state);continue
                 prepare_assets(cap,method_dir/'assets')
-                base_inventory=measured_base(cfg.get('base_image','biopack/core:0.1.0'))
-                write_json(method_dir/'base-environment-inventory.json',base_inventory)
+                if not direct:
+                    base_inventory=measured_base(cfg.get('base_image','biopack/core:0.1.0'))
+                    write_json(method_dir/'base-environment-inventory.json',base_inventory)
                 cap['packaging_context']=public_context(goal,target,native_inventory,base_inventory)
                 interface_sha=hashlib.sha256(json.dumps(spec,sort_keys=True).encode()).hexdigest()
                 feedback=None; generated=None
@@ -349,14 +362,19 @@ def _package(manifest,output,goal=None,config_file=None,resume=False):
                         (attempt_folder/'repair.patch').write_text(patch,encoding='utf-8')
                     base_reuse=environments.select_base(cap,generated,target,source_report,attempt_folder/'environment-reuse.json',reuse_policy!='off')
                     base=base_reuse.get('image_id') if base_reuse['status']=='reuse_environment' else cfg.get('base_image','biopack/core:0.1.0')
-                    base_info=json.loads(subprocess.check_output(['docker','image','inspect',base],text=True))[0]
-                    base_tag='biopack/frozen-base:'+base_info['Id'].split(':')[-1][:16]
-                    subprocess.run(['docker','tag',base_info['Id'],base_tag],check=True)
+                    if direct:
+                        base_tag=cfg.get('sif_base_image','python:3.11-slim')
+                        base_info={'Id':None}
+                    else:
+                        base_info=json.loads(subprocess.check_output(['docker','image','inspect',base],text=True))[0]
+                        base_tag='biopack/frozen-base:'+base_info['Id'].split(':')[-1][:16]
+                        subprocess.run(['docker','tag',base_info['Id'],base_tag],check=True)
                     context=attempt_folder/'context'
-                    if base_reuse['status']=='reuse_environment':tool=make_context(context,cap,generated,source_report,base_tag,target,environment_reuse=base_reuse)
+                    if direct:tool=make_context(context,cap,generated,source_report,base_tag,target,sif=True)
+                    elif base_reuse['status']=='reuse_environment':tool=make_context(context,cap,generated,source_report,base_tag,target,environment_reuse=base_reuse)
                     else:tool=make_context(context,cap,generated,source_report,base_tag,target)
                     tag=f'biopack/generated-{key}:{uuid.uuid4().hex[:12]}'
-                    build=process(['docker','build','--network','default','-t',tag,str(context)],attempt_folder/'build.log',cfg.get('build_timeout_seconds',900))
+                    build=images.build_sif(runtime,attempt_folder,cfg.get('build_timeout_seconds',1800)) if direct else process(['docker','build','--network','default','-t',tag,str(context)],attempt_folder/'build.log',cfg.get('build_timeout_seconds',900))
                     result={'attempt':attempt,'context':context.relative_to(folder).as_posix(),'base_image_id':base_info['Id'],'environment_reuse':base_reuse['status'],'build':build,'tests':[],'generated_sha256':sha256(context/'generated_adapter.py')}
                     item['attempts'].append(result); event(folder,'build',capability=key,attempt=attempt,returncode=build['returncode'])
                     if build['returncode']!=0:
@@ -370,7 +388,15 @@ def _package(manifest,output,goal=None,config_file=None,resume=False):
                         if any(s in build_log.lower() for s in ('no space left on device','input/output error','error reading from server: eof','cannot connect to the docker daemon')):
                             raise BioPackError('E_RUNTIME_HOST','Container host/storage failure; restore runtime before starting a new recorded attempt. See '+str(attempt_folder/'build.log'))
                         feedback={'stage':'build','log':build_log};continue
-                    image_info=json.loads(subprocess.check_output(['docker','image','inspect',tag],text=True))[0]; tool['image']=image_info['Id']
+                    if direct:
+                        built=attempt_folder/'image.sif'
+                        digest=sha256(built)
+                        image_info={'Id':'sif:'+digest,'Size':built.stat().st_size}
+                        tag=None
+                        test_image=str(built)
+                    else:
+                        image_info=json.loads(subprocess.check_output(['docker','image','inspect',tag],text=True))[0]
+                        tool['image']=test_image=image_info['Id']
                     result['image_id']=image_info['Id']; result['image_size_bytes']=image_info['Size']
                     from biopack.packaging.dependencies import version_receipt_code,isolated_requirements
                     requirements=isolated_requirements(generated['pip_requirements']) if target.get('python_environment')=='isolated' else generated['pip_requirements']
@@ -381,14 +407,20 @@ def _package(manifest,output,goal=None,config_file=None,resume=False):
                         measured=native_probe(image_info['Id'],cap['native_python_binding']['executable'])
                         checked_requirements(native_requirements,measured)
                         write_json(attempt_folder/'native-installed-versions.json',measured)
-                    receipt_command=['docker','run','--rm','--network','none','--read-only','--cap-drop','ALL','--security-opt','no-new-privileges','--entrypoint','python',image_info['Id'],'-c',version_receipt_code(requirements)]
+                    version_code = version_receipt_code(requirements)
+                    if direct:
+                        receipt_command = images.exec_sif(runtime, built, ['python', '-c', version_code])
+                    else:
+                        receipt_command = ['docker', 'run', '--rm', '--network', 'none', '--read-only',
+                                           '--cap-drop', 'ALL', '--security-opt', 'no-new-privileges',
+                                           '--entrypoint', 'python', image_info['Id'], '-c', version_code]
                     version_process=process(receipt_command,attempt_folder/'installed-versions.json',60)
                     require(version_process['returncode']==0,'E_PAPER_VERSION','Installed distributions do not satisfy declared exact pins')
                     result['installed_versions']=read_json(attempt_folder/'installed-versions.json')
                     for number,request in enumerate(requests):
                         test_folder=attempt_folder/f'test-{number}'
                         try:
-                            test=run(key,request,test_folder,'docker',image_info['Id'],tool_record=tool,asset_root=method_dir/'assets')
+                            test=run(key,request,test_folder,runtime,test_image,tool_record=tool,asset_root=method_dir/'assets')
                             result['tests'].append({'request_sha256':sha256(request),'request':str(request),'status':test['status'],'errors':test.get('errors',[]),'output':test_folder.relative_to(folder).as_posix()})
                         except Exception as exc: result['tests'].append({'status':'failed','errors':[{'code':getattr(exc,'code','E_TEST'),'message':str(exc)}]})
                     if not requests:
@@ -402,12 +434,24 @@ def _package(manifest,output,goal=None,config_file=None,resume=False):
                         feedback={'stage':'execution_or_output_validation','failures':failed,'logs':logs[-22000:],'input_descriptors':input_descriptors(requests)}; result['status']='failed'; write_json(state_path,state); continue
                     if input_receipt:verify_preflight(input_receipt)
                     result['status']='passed'; item['status']='passed'
-                    inventory=environments.probe(image_info['Id'])
+                    if direct:
+                        inventory=images.inventory(runtime,built,attempt_folder)
+                    else:
+                        inventory=environments.probe(image_info['Id'])
                     write_json(method_dir/'software-inventory.json',inventory)
-                    receipt=convert_sif(image_info['Id'],method_dir,cfg) if cfg.get('export',True) else {'docker_archive':{'status':'not_run'},'sif':{'status':'not_run'}}
+                    if direct:
+                        receipt=images.publish_sif(runtime,attempt_folder,method_dir,digest)
+                        receipt['sif']['execution']={runtime:'passed'}
+                    else:
+                        receipt=convert_sif(image_info['Id'],method_dir,cfg) if cfg.get('export',True) else {'docker_archive':{'status':'not_run'},'sif':{'status':'not_run'}}
+                    receipt.update(images.recipes(context,method_dir,mode,base,base_info['Id']))
+                    write_json(method_dir/'image-artifacts.json',receipt)
                     tool['sif']='image.sif' if receipt['sif']['status']=='passed' else None
-                    item['delivery_status']='passed' if receipt['sif']['status']=='passed' else 'not_run' if not cfg.get('export',True) else 'blocked'
+                    item['delivery_status']='passed' if images.delivered(receipt,mode) else 'not_run' if not cfg.get('export',True) else 'blocked'
                     bundle={'bundle_version':'1.0.0','tool':tool,'image_id':image_info['Id'],'image_tag':tag,'contract_id':cap['contract_id'],'contract_lifecycle':spec['lifecycle'],'source_evidence':cap['evidence'],'assets':cap['required_assets'],'artifacts':receipt,'validation':{'interface_and_execution':'passed','request_count':len(requests),'request_hashes':[sha256(p) for p in requests],'scientific_fidelity':'not_run','docker':'passed','apptainer':'not_run','singularity':'not_run'},'generation':{'provider':model_config.get('provider','codex'),'adapter_sha256':result['generated_sha256'],'human_modifications':[]},'frozen_contracts_sha256':state['frozen_contracts_sha256']}
+                    bundle['image_format']=mode
+                    bundle['validation']['docker']='not_run' if direct else 'passed'
+                    bundle['validation'][runtime]='passed'
                     bundle['interface_configuration']=active_config()
                     if cap.get('execution_plan'):
                         bundle['execution_plan']=cap['execution_plan']
@@ -463,6 +507,7 @@ def run_bundle(bundle_path,request,output,runtime='docker',runtime_helper=None):
 def _run_bundle(bundle_path,request,output,runtime='docker',runtime_helper=None):
     path=Path(bundle_path).resolve(); bundle=read_json(path); tool=copy.deepcopy(bundle['tool'])
     if runtime=='docker':
+        require(bundle.get('image_format')!='sif','E_RUNTIME','SIF-only bundle requires Apptainer or Singularity')
         image=bundle['image_id']; probe=subprocess.run(['docker','image','inspect',image],capture_output=True,text=True,timeout=30)
         if probe.returncode:
             if any(s in probe.stderr.lower() for s in ('cannot connect','error during connect','pipe/docker','pipe\\docker','is the docker daemon running','read-only file system','input/output error')):

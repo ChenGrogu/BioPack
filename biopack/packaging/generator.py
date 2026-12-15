@@ -96,7 +96,7 @@ Use baseline schema output types exactly; do not edit protocol or validator code
     if feedback: payload.update(repair_feedback=feedback,previous=previous,repair_policy='Fix packaging/API/format issues only; never change the scientific objective or claim unexecuted success.')
     result=model.ask('repair' if feedback else 'generate',payload,GENERATION); verify_generation(result,capability); return result
 
-def make_context(folder,capability,generated,source_report,base_image,target=None,environment_reuse=None):
+def make_context(folder,capability,generated,source_report,base_image,target=None,environment_reuse=None,*,sif=False):
     folder=Path(folder); folder.mkdir(parents=True,exist_ok=False)
     for directory in ('biopack','task_specs','data_types','taxonomy','interfaces'):
         shutil.copytree(ROOT/directory,folder/directory,ignore=shutil.ignore_patterns('__pycache__','*.pyc'))
@@ -112,7 +112,10 @@ def make_context(folder,capability,generated,source_report,base_image,target=Non
             for entry in source.get('files',[]):
                 original=(source_root/entry['path']).resolve()
                 require(original.is_relative_to(source_root) and original.is_file() and sha256(original)==entry['sha256'],'E_FROZEN','Captured source file changed: '+entry['path'])
-            shutil.copytree(source['source_dir'],folder/'sources'/source['source_id'])
+                dest=folder/'sources'/source['source_id']/entry['path']
+                require(dest.resolve().is_relative_to((folder/'sources').resolve()),'E_FROZEN','Captured source escapes build context')
+                dest.parent.mkdir(parents=True,exist_ok=True)
+                shutil.copyfile(original,dest)
     packages=generated['pip_requirements']; version='source-snapshot'
     native=capability.get('native_python_binding');native_packages=[]
     if native:
@@ -173,7 +176,11 @@ def make_context(folder,capability,generated,source_report,base_image,target=Non
             'Path("native-dependency-diagnostic.json").write_text(json.dumps(r,indent=2)); print(json.dumps(r))')
         docker+=['RUN '+json.dumps(['python','-c',diagnostic])]
     docker+=['RUN ["python", "-m", "pip", "check"]',f'RUN python -m pip freeze --all > {runtime_root}/installed-requirements.txt','USER 65532:65532','WORKDIR /work',f'ENV BIOPACK_TOOL={capability["capability_id"]}','ENTRYPOINT ["biotool"]']
-    (folder/'Dockerfile').write_text('\n'.join(docker)+'\n',encoding='utf-8')
+    if sif:
+        from .image_build import definition
+        definition(folder,base_image,docker)
+    else:
+        (folder/'Dockerfile').write_text('\n'.join(docker)+'\n',encoding='utf-8')
     write_json(folder/'context-manifest.json',{'files':[{'path':p.relative_to(folder).as_posix(),'sha256':sha256(p)} for p in sorted(folder.rglob('*')) if p.is_file()]})
     return record
 

@@ -37,6 +37,7 @@ _ERRORS = {
     'python_runtime': '独立 Python 无法启动，请检查服务器的 glibc 兼容性和家目录执行权限，或准备 Python 3.11+ 和 venv。',
     'python_integrity': '独立 Python 校验失败，已停止安装。请重新解压完整启动包后重试。',
     'git': '远程未找到 Git，请在服务器安装 Git。',
+    'sif': '仅 SIF 工作区需要服务器安装 Apptainer 或 SingularityCE。',
     'docker': '远程 Docker Linux 引擎不可用，请检查服务器的 Docker 服务及当前用户权限。',
     'directory': '请使用新的绝对路径或原 BioPack 远程目录。已有目录应仅当前用户可访问（0700），不可含软链接。',
     'busy': '远程工作区正在初始化，或已有不同版本的服务在运行。请稍后重试或选择新目录。',
@@ -81,13 +82,14 @@ def offline_manifest(wheel):
         raise BioPackError('E_REMOTE_OFFLINE', _ERRORS['offline']) from None
 
 
-def _payload(root, wheel, offline=None, transfer=None):
+def _payload(root, wheel, offline=None, transfer=None, *, sif_only=False):
     require(wheel.is_file() and re.fullmatch(r'biopack_rna_atac-[a-zA-Z0-9.+]+-py3-none-any\.whl', wheel.name),
             'E_REMOTE_WHEEL', '请使用含本版本 wheel 的 BioPack 安装包。')
     code = Path(__file__).with_name('_remote_setup.py').read_bytes()
     data = wheel.read_bytes()
     config = {'root': root, 'name': wheel.name, 'sha256': hashlib.sha256(data).hexdigest(),
               'version': __version__}
+    if sif_only:config['sif_only']=True
     if offline:
         config.update(offline=offline, transfer=transfer, length=len(data))
     options = json.dumps(config).encode('ascii')
@@ -213,7 +215,7 @@ def _ssh_args(port, password):
             '-o', 'PasswordAuthentication=yes', '-o', 'NumberOfPasswordPrompts=1', '-p', str(port)]
 
 
-def connect_remote(host: str, port: int, root: str, wheel: Path, password: str | None = None) -> Remote:
+def connect_remote(host: str, port: int, root: str, wheel: Path, password: str | None = None, *, sif_only=False) -> Remote:
     root = validate_remote(host, port, root)
     ssh = _ssh_args(port, password)
     env = {k: v for k, v in os.environ.items() if k.upper() in {
@@ -221,7 +223,7 @@ def connect_remote(host: str, port: int, root: str, wheel: Path, password: str |
     flags = getattr(process, 'CREATE_NO_WINDOW', 0)
     offline = offline_manifest(wheel)
     boot = runtime.BOOT_OFFLINE if offline else _BOOT
-    payload = _payload(root, wheel, offline)
+    payload = _payload(root, wheel, offline, sif_only=sif_only)
     pending = {'deps', 'core'} if offline else set()
     def setup(command, data):
         with askpass(env, password) as login:
@@ -239,7 +241,7 @@ def connect_remote(host: str, port: int, root: str, wheel: Path, password: str |
         while isinstance(ready, str):
             pending.remove(ready)
             with tempfile.TemporaryFile() as stream:
-                stage_upload(stream, wheel, offline, ready, _payload(root, wheel, offline, ready))
+                stage_upload(stream, wheel, offline, ready, _payload(root, wheel, offline, ready, sif_only=sif_only))
                 ready = setup(boot, stream)
             require(ready is not None, 'E_REMOTE_PROTOCOL', '远程 Python 环境在安装时发生变化。')
         remote_port, token = ready

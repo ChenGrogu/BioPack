@@ -72,7 +72,7 @@ def auxiliary_pending(store):
     return False
 
 
-def serve(root, *, enable_targets=True, prepare_core=False):
+def serve(root, *, enable_targets=True, prepare_core=False, sif_only=False):
     import psutil
     import uvicorn
     from fastapi.responses import JSONResponse
@@ -91,7 +91,8 @@ def serve(root, *, enable_targets=True, prepare_core=False):
             if prepare_core and not enable_targets:
                 from biopack.web.codex_relay import install
                 install(app)
-            if prepare_core:
+            app.state.sif_only=sif_only
+            if prepare_core and not sif_only:
                 from biopack.web.core_setup import prepare
                 prepare(app, root)
 
@@ -153,10 +154,11 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--data-dir', required=True)
     parser.add_argument('--workspace-only', action='store_true')
+    parser.add_argument('--sif-only', action='store_true')
     parser.add_argument('--prepare-core', action='store_true')
     args = parser.parse_args()
     try:
-        serve(Path(args.data_dir), enable_targets=not args.workspace_only, prepare_core=args.prepare_core)
+        serve(Path(args.data_dir), enable_targets=not args.workspace_only, prepare_core=args.prepare_core, sif_only=args.sif_only)
     except OSError as exc:
         print(f'Local service could not start: {exc}', file=sys.stderr, flush=True)
         return 1

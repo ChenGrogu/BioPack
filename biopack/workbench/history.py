@@ -71,7 +71,7 @@ def deliveries(store, key, paths):
     folders = {p.parent:r for p,r in registered.items()}
     groups = {}
     for name, path in paths.items():
-        if path.name not in ('image.docker.tar', 'image.sif', 'README.md', 'INPUT_OUTPUT.md', 'USAGE.md',
+        if path.name not in ('image.docker.tar', 'image.sif', 'Dockerfile', 'Apptainer.def', 'build-context.zip', 'README.md', 'INPUT_OUTPUT.md', 'USAGE.md',
                              'bundle.json', 'interface.json', 'run.py', 'run-slurm.sh', 'environment-receipt.json'):
             continue
         row = folders.get(path.parent)

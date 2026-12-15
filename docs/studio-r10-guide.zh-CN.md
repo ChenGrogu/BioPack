@@ -1,24 +1,40 @@
-# BioPack Web R10.8 使用说明
+# BioPack Web R10.9 使用说明
 
-0.8.5.dev29 · 预发布版
+0.8.5.dev30 · 预发布版
 
-R10.8 的左栏包括镜像封装、封装记录、方案建议、镜像库和数据转换。在左栏点「运行位置」选择工作区，在「模型设置」选择账号。英文界面可点左下角「中文」。
+R10.9 的左栏包括镜像封装、封装记录、方案建议、镜像库和数据转换。在左栏点「运行位置」选择工作区，在「模型设置」选择账号。英文界面可点左下角「中文」。
 
 ## 启动工作台
 
-完整解压 `BioPack-Web-r10.8.zip`，保留同目录的 `Web.dat`、`.whl`、`cpython-*.tar.gz` 和脚本。若旧版占用同一工作区，等待任务结束后用旧版的 `Stop-BioPack.cmd` 停止空闲服务，再双击新版 `Start-BioPack.cmd`。保留原数据目录。
+完整解压 `BioPack-Web-r10.9.zip`，保留同目录的 `Web.dat`、`.whl`、`cpython-*.tar.gz` 和脚本。若旧版占用同一工作区，等待任务结束后用旧版的 `Stop-BioPack.cmd` 停止空闲服务，再双击新版 `Start-BioPack.cmd`。保留原数据目录。
 
 Windows 包内含 Python 与 Git。源码或独立 wheel 用户安装时需要 Python 3.11+ 和 Web、Agent 依赖。下面的 PowerShell 示例在交付目录运行，使用独立环境和独立工作区。
 
 ```powershell
 python -m venv .venv-r10
-.\.venv-r10\Scripts\python.exe -m pip install ".\biopack_rna_atac-0.8.5.dev29-py3-none-any.whl[web,agent]"
-$env:BIOPACK_DEPLOY_WHEEL = (Resolve-Path .\biopack_rna_atac-0.8.5.dev29-py3-none-any.whl).Path
+.\.venv-r10\Scripts\python.exe -m pip install ".\biopack_rna_atac-0.8.5.dev30-py3-none-any.whl[web,agent]"
+$env:BIOPACK_DEPLOY_WHEEL = (Resolve-Path .\biopack_rna_atac-0.8.5.dev30-py3-none-any.whl).Path
 .\.venv-r10\Scripts\biopack.exe catalog check
 .\.venv-r10\Scripts\python.exe -m biopack.desktop_service --data-dir "$env:LOCALAPPDATA\BioPack-R10"
 ```
 
 独立服务的地址和令牌在该目录的 `connection.json`，仅供本人连接。Windows 便携包用启动器自动连接。
+
+## 选择镜像格式
+
+打开「镜像封装」，添加源码仓库或论文，选定「封装方式」和「镜像格式」，再点击「构建并验证」。标准接口模式按请求执行数据检查，原软件环境模式只检查安装和入口。
+
+| 镜像格式 | 构建流程 | 交付文件 |
+| --- | --- | --- |
+| 仅 SIF · 直接构建 | 由 Apptainer 或 SingularityCE 从基础镜像和源码构建，跳过 Docker 引擎和 Docker 归档 | `image.sif`、`Apptainer.def` |
+| 仅 Docker | 构建并导出 Docker 镜像，跳过 SIF 转换 | `image.docker.tar`、`Dockerfile` |
+| Docker + SIF | 先构建 Docker，再将归档转换为 SIF | 两种构建文件及成功生成的镜像 |
+
+**仅 SIF** 需要 Linux 环境、Apptainer 或 SingularityCE、无特权构建权限和可访问的镜像仓库及依赖源。定义文件中的 `Bootstrap: docker` 表示直接读取 OCI 仓库，无需 Docker 服务。使用远程服务器时，在「运行位置」勾选「仅使用 SIF（无需 Docker）」，选择新工作区再连接。Windows 本机需事先配置有可用运行时的 WSL；也可直接使用 Linux 服务器。仅 SIF 工作区不支持依赖 Docker 的操作。原生执行还需要运行环境支持隔离网络和请求的资源限制。
+
+**重新构建**　在「封装记录」打开对应任务，或从「镜像库」打开对应版本。下载 `build-context.zip`，解压至新文件夹并查看 `BUILD.txt`。构建文件需要配套的 `context/` 目录。仅 SIF 模式可在解压目录运行 `apptainer build --fakeroot image.sif Apptainer.def`。双格式模式需要先将对应的 `image.docker.tar` 放在定义文件旁。Dockerfile 引用原始基础镜像的固定本地标签，需按说明恢复同一镜像并核对 ID。构建上下文包含所用源码，分享前请核对授权和数据范围。
+
+命令行可在 agent.yaml 顶层设置 `image_format: sif`、`image_format: docker` 或 `image_format: both`。默认使用双格式。
 
 ## 本机路径
 
@@ -39,8 +55,8 @@ $env:BIOPACK_DEPLOY_WHEEL = (Resolve-Path .\biopack_rna_atac-0.8.5.dev29-py3-non
 首次部署请先看[远程 Linux 服务器部署指南](linux-deployment-r10.zh-CN.md)，内含服务器环境检查、工作台自动配置、Linux 独立安装和 SSH 端口转发步骤。
 
 1. 先在本机 OpenSSH 中核实服务器主机指纹，确认它已在 `known_hosts` 中。填写 `用户名@主机名` 或 SSH 别名，端口单独填写，默认 22。密码留空时沿用密钥登录。也可以填当前服务器账号的 SSH 密码，支持直连和标准密码认证，需新版 OpenSSH 支持 `SSH_ASKPASS_REQUIRE=force`。不支持用此框输入私钥口令、跳板机密码或交互式多因素验证码。服务器需允许使用命令和本地端口转发。BioPack 会分别为初始化和隧道认证，不保存密码。断开后需重新填写。密码只应输入可信设备上的本机工作台，若浏览器询问是否保存，建议选择不保存。
-2. 服务器需有 Git、当前用户可用的本机 Linux Docker 引擎、足够磁盘空间。完整版请保留 offline.json、linux-wheels.zip 和 linux-core.tar。工作台会在 x86_64 Linux（glibc）上自动准备独立 Python，存放在远程用户的 `~/.biopack-python`。建议用普通用户。请在「远程服务器」填写新的绝对目录，例如 `/home/lin/biopack-a`。已有空目录需要当前用户所有且权限为 0700。路径不经过符号链接。
-3. 点击「连接并配置」。首次连接会通过 SSH 传送本版程序 wheel、建立独立 Python 环境并安装依赖，检查 Docker，启动仅监听远端回环地址的 BioPack 服务。完整版按摘要复用或导入本版离线核心镜像。精简部署在缺少基础镜像时需要联网构建。无需 sudo，不更改系统服务或防火墙。基础镜像就绪前，标准接口封装暂不可用。
+2. Docker 模式下，服务器需有 Git、当前用户可用的本机 Linux Docker 引擎、足够磁盘空间。完整版请保留 offline.json、linux-wheels.zip 和 linux-core.tar。工作台会在 x86_64 Linux（glibc）上自动准备独立 Python，存放在远程用户的 `~/.biopack-python`。建议用普通用户。请在「远程服务器」填写新的绝对目录，例如 `/home/lin/biopack-a`。已有空目录需要当前用户所有且权限为 0700。路径不经过符号链接。
+3. 点击「连接并配置」。首次连接会通过 SSH 传送本版程序 wheel、建立独立 Python 环境并安装依赖，按所选模式检测运行时，启动仅监听远端回环地址的 BioPack 服务。完整版按摘要复用或导入本版离线核心镜像。精简部署在缺少基础镜像时需要联网构建。无需 sudo，不更改系统服务或防火墙。基础镜像就绪前，标准接口封装暂不可用。
 4. 左栏显示服务器名后，页面的项目、文件、镜像库、测试、转换和结果均由该服务器处理。页面上传会把选中的文件发到该服务器。点击下载会从服务器工作区经 SSH 传回浏览器。不会把本机历史镜像、数据、密钥或 CLI 登录复制到服务器。
 5. 断线后点击「运行位置」，用相同服务器、端口、目录和同一版 wheel 重连。SSH 隧道关闭后，远端服务与队列独立运行，能否持续运行取决于服务器会话策略。重连后先查原任务，避免重复提交。切回本机会关闭当前远程隧道，其他使用同一隧道的页面也需重连。服务重启后需要手动确认远程连接。
 
@@ -57,7 +73,7 @@ $env:BIOPACK_DEPLOY_WHEEL = (Resolve-Path .\biopack_rna_atac-0.8.5.dev29-py3-non
 
 ## 本机基础镜像
 
-使用完整包在本机封装时，请确保 Docker 的 Linux 引擎已运行。保留安装包中的 `linux-core.tar` 和 `offline.json`。提交封装时，工作台会检查随包镜像的标识，缺失时先核对文件摘要、标签及镜像标识再导入。无需手动创建 `biopack/core:0.1.0`。若同名标签指向其他镜像，工作台会停止此次提交。使用原版完整安装包排查，不要覆盖其他任务的镜像。原失败任务保留，请新建一次封装。
+使用完整包在本机构建 Docker 镜像时，请确保 Docker 的 Linux 引擎已运行。保留安装包中的 `linux-core.tar` 和 `offline.json`。提交封装时，工作台会检查随包镜像的标识，缺失时先核对文件摘要、标签及镜像标识再导入。无需手动创建 `biopack/core:0.1.0`。若同名标签指向其他镜像，工作台会停止此次提交。使用原版完整安装包排查，不要覆盖其他任务的镜像。原失败任务保留，请新建一次封装。
 
 ## 模型与用量
 
@@ -92,7 +108,7 @@ API Key、Codex CLI 和 WorkBuddy Code CLI 均在选定的运行机器上使用�
 
 ## 实际运行与下载
 
-在「镜像库」展开方法，选择具体版本和工作流。带已登记示例的版本可点「运行示例」，使用当前机器的 Docker 队列。可以取消，完成后可下载结果、运行记录及有关数据。若引擎缺少相应镜像，已有交付包会先检查 Docker 归档校验值，再在该机器加载。切换到其他服务器后，界面只展示该服务器工作区已登记的内容。
+在「镜像库」展开方法，选择具体版本和工作流。带已登记示例的版本可点「运行示例」，使用该版本对应的运行时。可以取消，完成后可下载结果、运行记录及有关数据。若引擎缺少相应镜像，已有交付包会先检查 Docker 归档校验值，再在该机器加载。切换到其他服务器后，界面只展示该服务器工作区已登记的内容。
 
 有完整方法包时，可在远端终端将它登记到指定工作区。以创建远程工作区的用户运行，替换下方两处实际路径。请保留完整方法包及其归档，不要移动已登记的目录。
 

@@ -1,5 +1,7 @@
 # Example only. Set BIOPACK_MODEL_API_KEY in the controller environment.
 # Never put the actual API key into this file or a build context.
+# both = Docker + converted SIF, docker = Docker only, sif = native SIF without Docker
+image_format: both
 model:
   provider: openai_compatible
   base_url: https://your-provider.example/v1

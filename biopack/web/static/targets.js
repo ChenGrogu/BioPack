@@ -31,6 +31,7 @@ const workspace = (() => {
 
   const select = value => control({method:'POST', headers:{'Content-Type':'application/json'},
     body:JSON.stringify({mode:value.mode, root:value.root, host:value.host, port:value.port,
+      ...(value.mode==='ssh' && value.sif_only ? {sif_only:true} : {}),
       ...(value.mode==='ssh' && value.password ? {password:value.password} : {})})});
 
   function label() {
@@ -46,7 +47,7 @@ const workspace = (() => {
     $('#retry-core').textContent = text('Retry base image','重试当前服务器的基础镜像');
     if (health && current?.mode === $('#target-form').elements['target-mode'].value) {
       const docker = health.docker;
-      summary.textContent = 'Docker · ' + (docker.status === 'ready' ? docker.version : text('Unavailable','不可用'));
+      summary.textContent = health.sif_only ? text('Native SIF','原生 SIF') : 'Docker · ' + (docker.status === 'ready' ? docker.version : text('Unavailable','不可用'));
       if (health.core) summary.textContent += '   /   ' + ({
         building:text('Preparing base image…','正在准备基础镜像…'),
         ready:text('Base image ready','基础镜像已就绪'),
@@ -65,6 +66,8 @@ const workspace = (() => {
     const ssh = remote();
     const remembered = choices.recent[ssh ? 'ssh' : 'local'];
     $('#remote-fields').hidden = !ssh;
+    $('#ssh-sif-row').hidden = !ssh;
+    $('#ssh-sif').checked = ssh && (remembered?.sif_only || $('#image-format').value==='sif');
     $('#target-host').disabled = $('#target-port').disabled = $('#target-password').disabled = !ssh;
     $('#target-password').value = '';
     $('#target-host').value = remembered?.host || '';
@@ -73,8 +76,8 @@ const workspace = (() => {
     $('#target-root').value = current?.mode === (ssh ? 'ssh' : 'local') ? current.root : remembered?.root || '';
     $('#target-root').placeholder = ssh ? '/home/user/biopack' : choices.default;
     $('#target-hint').textContent = ssh ? text(
-      'Verify the SSH host key first. Passwords are not saved. Linux needs Git and Docker. The full package transfers Python, dependencies and the core image on first use (x86_64 Linux, glibc).',
-      '请先核实 SSH 主机指纹。密码不保存。服务器需有 Git 和 Docker。完整包首次连接时按需传输独立 Python、依赖和核心镜像（x86_64 Linux，glibc），请保持连接。')
+      'Verify the SSH host key first. Passwords are not saved. Linux needs Git and Docker, or Apptainer/SingularityCE for SIF only. The full package transfers Python, dependencies and the core image on first use (x86_64 Linux, glibc).',
+      '请先核实 SSH 主机指纹。密码不保存。服务器需有 Git 和 Docker，仅 SIF 可使用 Apptainer 或 SingularityCE。完整包首次连接时按需传输独立 Python、依赖和核心镜像（x86_64 Linux，glibc），请保持连接。')
       : text('Choose an empty folder for uploads, image archives and results. Existing work stays in its original folder. Docker manages its own storage.',
              '选择空目录存放上传文件、镜像归档和结果。原有内容留在原目录。Docker 自身的存储位置保持不变。');
     $('#target-apply').textContent = ssh ? text('Connect & set up','连接并配置') : text('Use this folder','使用此目录');
@@ -116,6 +119,9 @@ const workspace = (() => {
       throw Error(text('Confirm the run location to reconnect.','请确认运行位置后重新连接。'));
     }
     health = await api('/api/health');
+    const format=$('#image-format');
+    if(health.sif_only){format.value='sif';format.dispatchEvent(new Event('change'))}
+    format.disabled=!!health.sif_only;
     label();
     state.conversation = storage.getItem('biopack.studio.conversation');
     if (health.core?.status === 'building') pollCore();
@@ -162,7 +168,7 @@ const workspace = (() => {
       try {
         const connecting = select({mode:ssh ? 'ssh' : 'local',root:$('#target-root').value.trim(),
                                    host:ssh ? $('#target-host').value.trim() : '',port:ssh ? Number($('#target-port').value) : 22,
-                                   password:ssh ? $('#target-password').value : ''});
+                                   sif_only:ssh && $('#ssh-sif').checked,password:ssh ? $('#target-password').value : ''});
         clearPassword();
         const next = await connecting;
         if (selectedRemote() && current.id !== next.id) {

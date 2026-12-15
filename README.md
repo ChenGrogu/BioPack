@@ -3,7 +3,7 @@
 </p>
 <p align="center"><strong>Package RNA and ATAC analysis tools and run them locally or over SSH.</strong></p>
 <p align="center">
-  <a href="https://github.com/ChenGrogu/BioPack/releases/download/v0.8.5-dev.29-clean/BioPack-Web-r10.8.zip"><strong>Download for Windows x64</strong></a> ·
+  <a href="https://github.com/ChenGrogu/BioPack/releases/download/v0.8.5-dev.30/BioPack-Web-r10.9.zip"><strong>Download for Windows x64</strong></a> ·
   <a href="https://hub.docker.com/u/chengrogu">Docker Hub</a> ·
   <a href="#quick-start">Quick start</a> ·
   <a href="#remote-linux">Linux &amp; SSH</a> ·
@@ -13,7 +13,9 @@
 
 **Build history** groups previous attempts by project. Review progress, inspect errors and download the same versioned files used by the image library.
 
-**BioPack Web R10.8** · [0.8.5.dev29 pre-release](https://github.com/ChenGrogu/BioPack/releases/tag/v0.8.5-dev.29-clean) · [SHA-256 checksums](https://github.com/ChenGrogu/BioPack/releases/download/v0.8.5-dev.29-clean/SHA256SUMS.txt)
+**BioPack Web R10.9** · [0.8.5.dev30 pre-release](https://github.com/ChenGrogu/BioPack/releases/tag/v0.8.5-dev.30) · [SHA-256 checksums](https://github.com/ChenGrogu/BioPack/releases/download/v0.8.5-dev.30/SHA256SUMS.txt)
+
+**Choose an image format.** Build Docker, SIF or both. SIF-only builds use Apptainer or SingularityCE directly and require unprivileged builds, registry access and access to dependency sources. Download the matching `Dockerfile` or `Apptainer.def` and `build-context.zip` from the packaging history or image library. Follow `BUILD.txt` to rebuild.
 
 Choose from **92 published base images** or bring a paper or GitHub repository to package a method. BioPack records the source, software versions, input and output specifications, and validation results for each packaged workflow. BioPack covers single-cell and single-nucleus RNA, scATAC, RNA+ATAC multiome, spatial RNA/ATAC, bulk RNA and bulk ATAC.
 
@@ -21,9 +23,9 @@ Choose from **92 published base images** or bring a paper or GitHub repository t
 
 ## Quick start
 
-1. **Start the workbench.** Extract the entire [Windows ZIP](https://github.com/ChenGrogu/BioPack/releases/download/v0.8.5-dev.29-clean/BioPack-Web-r10.8.zip) into a new folder. Keep `Web.dat`, the wheel and `cpython-*.tar.gz` together. Double-click `Start-BioPack.cmd` to open the app in your browser. Python and Git are included.
+1. **Start the workbench.** Extract the entire [Windows ZIP](https://github.com/ChenGrogu/BioPack/releases/download/v0.8.5-dev.30/BioPack-Web-r10.9.zip) into a new folder. Keep `Web.dat`, the wheel and `cpython-*.tar.gz` together. Double-click `Start-BioPack.cmd` to open the app in your browser. Python and Git are included.
 2. **Choose where to work.** Under **Run location → Local**, keep the default workspace or select an empty folder for uploads, jobs and results. For a server, follow the [SSH steps](#remote-linux).
-3. **Find a tool.** Open **Image library → Base images** and search for `Cutadapt`. You can browse and download images without a model account. Importing or running images requires a [Docker Linux engine](docs/studio-r10-guide.zh-CN.md#docker-与-sif) on the selected machine.
+3. **Find a tool.** Open **Image library → Base images** and search for `Cutadapt`. You can browse and download images without a model account. Importing or running these Docker images requires a [Docker Linux engine](docs/studio-r10-guide.zh-CN.md#docker-与-sif) on the selected machine.
 
 Upgrading from an earlier Web package? Wait for jobs to finish, then run the old folder’s `Stop-BioPack.cmd` before opening the new one. Keep the old workspace and installation.
 
@@ -49,7 +51,7 @@ The [catalogue](biopack/market/published.json) lists **79 CPU and 13 GPU** varia
 
 ![Remote server form with an illustrative SSH host, port 22, empty password and a Linux workspace path](docs/assets/screenshots/web-r10.5/ssh-en.png)
 
-For initial setup, the full Windows ZIP supplies a private CPython 3.11, Linux wheels and a version-specific Docker image. Keep `offline.json`, `linux-wheels.zip` and `linux-core.tar` next to the wheel. The remote host needs x86_64 Linux with glibc 2.17+, Git and a usable local Docker engine. Downloads of additional methods and model calls still require network access. See [Linux deployment](docs/linux-deployment-r10.zh-CN.md).
+For initial setup, the full Windows ZIP supplies a private CPython 3.11, Linux wheels and a version-specific Docker image. Keep `offline.json`, `linux-wheels.zip` and `linux-core.tar` next to the wheel. Use an x86_64 Linux host with glibc 2.17+ and Git. Docker builds require a local Docker engine. For SIF-only builds, select the SIF option before connecting to a new workspace. Downloads of additional methods and model calls still require network access. See [Linux deployment](docs/linux-deployment-r10.zh-CN.md).
 
 ## Package a method
 
@@ -73,7 +75,7 @@ Use **Suggestions** to explore methods for your data. **Data conversion** suppor
 Use Git and Python 3.11+ with `venv`. Run the commands from a clean checkout.
 
 ```bash
-git clone --branch v0.8.5-dev.29-clean --depth 1 https://github.com/ChenGrogu/BioPack.git
+git clone --branch v0.8.5-dev.30 --depth 1 https://github.com/ChenGrogu/BioPack.git
 cd BioPack
 ```
 
@@ -91,7 +93,7 @@ bash scripts/start-console.sh
 .\Start-BioPack.cmd
 ```
 
-For SSH provisioning from source, download the [matching wheel](https://github.com/ChenGrogu/BioPack/releases/download/v0.8.5-dev.29-clean/biopack_rna_atac-0.8.5.dev29-py3-none-any.whl) and set `BIOPACK_DEPLOY_WHEEL` to its absolute path **before** starting the console. Keep that file for reconnects. The Windows ZIP configures this automatically.
+For SSH provisioning from source, download the [matching wheel](https://github.com/ChenGrogu/BioPack/releases/download/v0.8.5-dev.30/biopack_rna_atac-0.8.5.dev30-py3-none-any.whl) and set `BIOPACK_DEPLOY_WHEEL` to its absolute path **before** starting the console. Keep that file for reconnects. The Windows ZIP configures this automatically.
 
 <details>
 <summary>Command line and standalone packages</summary>
@@ -117,7 +119,7 @@ For an available SIF image, use `--runtime apptainer` or `--runtime singularity`
 
 ## Documentation
 
-- [R10.8 workbench guide](docs/studio-r10-guide.zh-CN.md) · [Linux deployment](docs/linux-deployment-r10.zh-CN.md) · [WorkBuddy accounts](docs/workbuddy.zh-CN.md) (Chinese)
+- [R10.9 workbench guide](docs/studio-r10-guide.zh-CN.md) · [Linux deployment](docs/linux-deployment-r10.zh-CN.md) · [WorkBuddy accounts](docs/workbuddy.zh-CN.md) (Chinese)
 - [Docker and SIF](runtimes/README.md) · [Packaging agent](docs/agent.md)
 - [Standard interfaces](docs/core-interfaces.md) · [Output specifications](docs/output-semantics.md)
 - [Report an issue](https://github.com/ChenGrogu/BioPack/issues) with the version, OS, steps and sanitized logs. Remove passwords, tokens and private data.

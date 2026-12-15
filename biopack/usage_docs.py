@@ -59,6 +59,12 @@ def prepare_usage(root,bundle):
         '```','', 'SIF commands require an actually exported SIF and a compatible runtime. Adjust scheduler options to your site and to the request resources. GPU requests require a GPU allocation.',
         'run-slurm.sh is an operator-editable submission template, not evidence of validation on Slurm/HPC. Runtime flags and validation rules are not weakened.',
         'For conversion, use BioPack My data (h5ad/CSV/TSV). For multi-method preparation, select methods sharing this exact interface and validate the same request against each.','']
+    if bundle.get('image_format')=='sif':
+        lines=[l for l in lines if '--runtime docker' not in l]
+    elif bundle.get('image_format')=='docker':
+        lines=[l for l in lines if not l.startswith(('sbatch ','SIF commands','run-slurm.sh')) and not any(s in l for s in ('--runtime singularity','--runtime apptainer'))]
     (root/'INPUT_OUTPUT.md').write_text('\n'.join(lines),encoding='utf-8')
+    if bundle.get('image_format')=='docker':
+        return ['INPUT_OUTPUT.md','input-output-specification.json']
     (root/'run-slurm.sh').write_text(SLURM,encoding='utf-8',newline='\n')
     return ['INPUT_OUTPUT.md','input-output-specification.json','run-slurm.sh']

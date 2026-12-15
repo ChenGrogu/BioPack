@@ -68,6 +68,7 @@ class Submission(BaseModel):
     bundle_id: str | None = Field(default=None, pattern=r'^[0-9a-f]{24}$')
     workflow_id: str | None = Field(default=None, max_length=150)
     runtime: Literal['docker', 'apptainer', 'singularity'] = 'docker'
+    image_format: Literal['both','docker','sif'] = 'both'
     environment_reuse: Literal['compatible','off'] = 'compatible'
     interfaces: dict = Field(default_factory=lambda: {'version':'1.0.0','mode':'auto','contracts':[]})
 
@@ -107,7 +108,7 @@ def read_tail(path, limit=18000):
 def bundle_files(path):
     root = path.parent
     files = []
-    for name in ('bundle.json', 'interface.json', 'README.md', 'INPUT_OUTPUT.md', 'input-output-specification.json', 'run-slurm.sh', 'run.py', 'convert.py', 'run-formats.py', 'conversion.json', 'CONVERSION.md', 'conversion/runtime.json', 'conversion/engine.py', 'conversion/bridge.R', 'environment.lock', 'software-inventory.json', 'execution-plan.json', 'input-preflight.json', 'delivery.json', 'image.docker.tar', 'image.sif'):
+    for name in ('bundle.json', 'interface.json', 'README.md', 'INPUT_OUTPUT.md', 'input-output-specification.json', 'run-slurm.sh', 'run.py', 'convert.py', 'run-formats.py', 'conversion.json', 'CONVERSION.md', 'conversion/runtime.json', 'conversion/engine.py', 'conversion/bridge.R', 'environment.lock', 'software-inventory.json', 'execution-plan.json', 'input-preflight.json', 'delivery.json', 'Dockerfile', 'Apptainer.def', 'build-context.zip', 'image.docker.tar', 'image.sif'):
         if (root / name).is_file():
             files.append(root / name)
     if (root / 'assets').is_dir():
@@ -257,13 +258,15 @@ def create_app(state_dir=None, token=None, config_file=None, start_worker=True, 
 
     @app.get('/api/health')
     def health():
-        try:
-            result = subprocess.run(['docker', 'version', '--format', '{{.Server.Version}}'], capture_output=True, text=True, timeout=5)
-            docker = {'status': 'ready' if result.returncode == 0 else 'unavailable', 'version': result.stdout.strip()}
-        except (OSError, subprocess.TimeoutExpired):
-            docker = {'status': 'unavailable', 'version': None}
+        docker = {'status': 'not_requested', 'version': None}
+        if not getattr(app.state,'sif_only',False):
+            try:
+                result = subprocess.run(['docker', 'version', '--format', '{{.Server.Version}}'], capture_output=True, text=True, timeout=5)
+                docker = {'status': 'ready' if result.returncode == 0 else 'unavailable', 'version': result.stdout.strip()}
+            except (OSError, subprocess.TimeoutExpired):
+                docker = {'status': 'unavailable', 'version': None}
         selected=model_settings.public();provider=selected['provider']
-        return {'version': __version__, 'deployment': 'local-single-operator', 'core': getattr(app.state, 'core_setup', None), 'queue': {'enabled':start_worker,'alive':bool(getattr(queue,'thread',None) and queue.thread.is_alive()),'active_job':queue.active,'last_error':queue.last_error}, 'docker': docker, 'model': {'provider': provider,'model':selected['model'],'base_url':selected['base_url'],'has_api_key':selected['has_api_key'], 'availability': 'command_found_login_not_checked' if provider in ('codex', 'workbuddy') and shutil.which('codex' if provider == 'codex' else 'codebuddy') else 'configured_not_probed'}, 'target': {'os': 'linux', 'architecture': 'amd64', 'device': 'cpu', 'offline_execution': True}, 'max_upload_bytes': 512 * 1024 * 1024}
+        return {'version': __version__, 'sif_only':getattr(app.state,'sif_only',False), 'deployment': 'local-single-operator', 'core': getattr(app.state, 'core_setup', None), 'queue': {'enabled':start_worker,'alive':bool(getattr(queue,'thread',None) and queue.thread.is_alive()),'active_job':queue.active,'last_error':queue.last_error}, 'docker': docker, 'model': {'provider': provider,'model':selected['model'],'base_url':selected['base_url'],'has_api_key':selected['has_api_key'], 'availability': 'command_found_login_not_checked' if provider in ('codex', 'workbuddy') and shutil.which('codex' if provider == 'codex' else 'codebuddy') else 'configured_not_probed'}, 'target': {'os': 'linux', 'architecture': 'amd64', 'device': 'cpu', 'offline_execution': True}, 'max_upload_bytes': 512 * 1024 * 1024}
 
     @app.get('/api/codex-desktop')
     def desktop_probe():
@@ -539,7 +542,12 @@ def create_app(state_dir=None, token=None, config_file=None, start_worker=True, 
         return submit_internal(submission)
 
     def submit_internal(submission, reserved_job_id=None):
-        if submission.mode == 'package' and getattr(app.state, 'core_setup', {}).get('status', 'ready') != 'ready':
+        if getattr(app.state,'sif_only',False):
+            if submission.mode in ('package','environment') and submission.image_format!='sif':
+                raise HTTPException(422, '此工作区仅支持 SIF 构建')
+            if submission.mode in ('run','workflow') and submission.runtime=='docker':
+                raise HTTPException(422, '此工作区仅支持 Apptainer 或 Singularity')
+        if submission.mode == 'package' and submission.image_format!='sif' and getattr(app.state, 'core_setup', {}).get('status', 'ready') != 'ready':
             raise HTTPException(409, '服务器基础镜像尚未就绪，请在运行位置查看状态')
         config=validate_config(submission.interfaces)
         if submission.mode=='run':
@@ -561,7 +569,7 @@ def create_app(state_dir=None, token=None, config_file=None, start_worker=True, 
         if submission.validation == 'builtin' and (submission.data_ids or submission.request_ids):
             raise HTTPException(422, 'Select uploaded validation to use uploaded data')
         base = cfg.get('base_image', 'biopack/core:0.1.0')
-        if submission.mode == 'package' and os.environ.get('BIOPACK_OFFLINE_SHA256') and base == 'biopack/core:0.1.0':
+        if submission.mode == 'package' and submission.image_format!='sif' and os.environ.get('BIOPACK_OFFLINE_SHA256') and base == 'biopack/core:0.1.0':
             from biopack.web.core_setup import local_core
             app.state.core_setup = local_core(store.root)
             base = app.state.core_setup['tag']
@@ -592,6 +600,8 @@ def create_app(state_dir=None, token=None, config_file=None, start_worker=True, 
                 data.update(tool_id=tool['tool_id'],bundle_id=tool['entry_id'],bundle=str(bundle_path),bundle_sha256=sha256(bundle_path))
                 store.update_payload(job['id'],{**job['payload'],'mode':data['mode'],'tool_id':tool['tool_id'],'bundle_id':tool['entry_id'],
                     'tool_title':tool['organization'].get('title') or tool['default_title'],'contract_id':tool['contract_id']})
+                if submission.runtime=='docker' and tool.get('image_format')=='sif':
+                    raise HTTPException(422,'SIF-only delivery requires Apptainer or Singularity')
                 if submission.runtime!='docker' and not tool['has_sif']:raise HTTPException(422,'This delivery has no native SIF')
                 if requests:
                     matching = requests.get(tool['contract_id'], [])
@@ -612,6 +622,9 @@ def create_app(state_dir=None, token=None, config_file=None, start_worker=True, 
                 manifest = {'goal': submission.goal, 'target': {'os': 'linux', 'architecture': 'amd64', 'device': 'cpu', 'offline': True}, 'sources': sources, 'validation_requests': requests}
                 (folder / 'sources.yaml').write_text(yaml.safe_dump(manifest, allow_unicode=True), encoding='utf-8')
                 job_config=copy.deepcopy(cfg);job_config['model']=selected['model'];job_config['interfaces']=submission.interfaces;job_config['environment_reuse']=submission.environment_reuse
+                job_config['image_format']=submission.image_format
+                if submission.image_format=='sif':
+                    job_config.update(shared_images='off',environment_reuse='off')
                 if submission.mode == 'package':
                     job_config['base_image'] = base
                 job_config['knowledge_index_root']=str(store.root/'knowledge')
@@ -620,7 +633,7 @@ def create_app(state_dir=None, token=None, config_file=None, start_worker=True, 
                     job_config['shared_images']='compatible' if data.get('benchmark_cross_source') else 'off'
                 (folder / 'agent.yaml').write_text(yaml.safe_dump(job_config, sort_keys=False), encoding='utf-8')
             if submission.mode in ('run', 'workflow'):
-                helper = _runtime_helper(submission.runtime)
+                helper = None if submission.mode=='run' and tool.get('image_format')=='sif' else _runtime_helper(submission.runtime)
                 if helper:
                     data['runtime_helper'] = helper
             write_json(folder / 'job.json', data)
@@ -767,7 +780,7 @@ def create_app(state_dir=None, token=None, config_file=None, start_worker=True, 
             plan=output/'native-environment-plan.json'
             if plan.is_file():result[plan.relative_to(folder).as_posix()]=within(folder,plan)
             for receipt in output.glob('*/environment-receipt.json'):
-                for name in ('environment-receipt.json','software-inventory.json','image-artifacts.json','export.json','image.docker.tar','image.sif','USAGE.md','native-request.example.json','build.log','sif.log'):
+                for name in ('environment-receipt.json','software-inventory.json','image-artifacts.json','export.json','Dockerfile','Apptainer.def','build-context.zip','image.docker.tar','image.sif','USAGE.md','native-request.example.json','build.log','sif.log'):
                     p=receipt.parent/name
                     if p.is_file():result[p.relative_to(folder).as_posix()]=within(folder,p)
                 for p in receipt.parent.glob('probe-*.log'):result[p.relative_to(folder).as_posix()]=within(folder,p)

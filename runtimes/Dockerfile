@@ -14,6 +14,8 @@ COPY tools ./tools
 COPY extensions ./extensions
 COPY interfaces ./interfaces
 COPY agent ./agent
+COPY examples ./examples
+COPY docs/core-interfaces.md docs/output-semantics.md ./docs/
 RUN pip install --no-deps . && mkdir -p /work /cache /outputs && chmod 777 /work /cache /outputs
 USER 65532:65532
 WORKDIR /work

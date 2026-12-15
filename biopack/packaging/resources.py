@@ -15,7 +15,7 @@ def check_build_storage(folder,config):
     local=os.environ.get('LOCALAPPDATA')
     desktop=Path(local)/'Docker/wsl/disk' if local else None
     from biopack.process import wsl_distribution,settings
-    if os.name=='nt' and not wsl_distribution() and desktop and desktop.is_dir():candidates.append(('docker_desktop_data',desktop.resolve()))
+    if config.get('image_format')!='sif' and os.name=='nt' and not wsl_distribution() and desktop and desktop.is_dir():candidates.append(('docker_desktop_data',desktop.resolve()))
     if wsl_distribution() and settings().get('storage_path'):
         candidates.append(('wsl_storage',Path(settings()['storage_path']).resolve()))
     extra=config.get('storage_probe_paths',[])

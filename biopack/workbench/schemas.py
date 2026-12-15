@@ -54,6 +54,7 @@ class Package(Inputs):
     source_refs:list[Ref]=Field(min_length=1,max_length=12)
     goal:str=Field(min_length=1,max_length=12000)
     interfaces:dict=Field(default_factory=lambda:{'version':'1.0.0','mode':'auto','contracts':[]})
+    image_format:Literal['both','docker','sif']='both'
     environment_reuse:Literal['compatible','off']='compatible'
     previous_job_id:str|None=None
 

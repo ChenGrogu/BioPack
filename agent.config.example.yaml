@@ -1,3 +1,5 @@
+# both = Docker + converted SIF, docker = Docker only, sif = native SIF without Docker
+image_format: both
 model:
   provider: codex
   # Uses your existing Codex login; generated containers never receive credentials.

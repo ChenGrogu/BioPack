@@ -230,7 +230,8 @@ def build_group(group_id, caps, model, sources, manifest, manifest_path, folder,
                 'build_target':target,'paper_version_alignment':cap.get('paper_version_alignment',[]),
                 'environment_recipe_sha256':environments.recipe_identity(merged,environments.capability_sources(cap,sources))}
         checkpoint={'version':'1.0.0','group_id':group_id,'image_id':image['Id'],
-                    'build_attempts':attempt+1,'bundles':drafts}
+                    'build_attempts':attempt+1,'bundles':drafts,
+                    'context':where.name+'/context','base':base,'base_id':base_info['Id']}
         path=group/'delivery-checkpoint.json';write_json(path,checkpoint)
         state.setdefault('shared_delivery_checkpoints',{})[group_id]={'path':path.relative_to(folder).as_posix(),'sha256':sha256(path)}
         write_json(Path(folder)/'state.json',state)
@@ -257,6 +258,12 @@ def deliver_checkpoint(group_id,folder,state,cfg):
         require(bundle['image_id']==image_id,'E_IMAGE','Checkpoint mixes different images')
         verify_preflight(read_json(folder/'methods'/key/'input-preflight.json'))
     artifacts=convert_sif(image_id,group,cfg) if cfg.get('export',True) else {'docker_archive':{'status':'not_run'},'sif':{'status':'not_run'}}
+    from . import image_build as images
+    mode=images.output_format(cfg)
+    if checkpoint.get('context'):
+        context=(group/checkpoint['context']).resolve()
+        require(context.is_relative_to(group.resolve()),'E_FROZEN','Unexpected context path')
+        artifacts.update(images.recipes(context,group,mode,checkpoint['base'],checkpoint['base_id']))
     links=[]
     for key,draft in checkpoint['bundles'].items():
         method=folder/'methods'/key;bundle=copy.deepcopy(draft);sharing={}
@@ -270,13 +277,13 @@ def deliver_checkpoint(group_id,folder,state,cfg):
                     try:os.link(src,dst);sharing[kind]='hard_link'
                     except OSError:shutil.copyfile(src,dst);sharing[kind]='copy'
         bundle['tool']['sif']='image.sif' if artifacts['sif']['status']=='passed' else None
-        bundle.update(artifacts=artifacts,shared_image={'group_id':group_id,'capabilities':list(checkpoint['bundles']),
+        bundle.update(artifacts=artifacts,image_format=mode,shared_image={'group_id':group_id,'capabilities':list(checkpoint['bundles']),
                       'artifact_storage':sharing,'build_count_this_attempt':1})
         write_json(method/'software-inventory.json',bundle['software_inventory']);write_json(method/'bundle.json',bundle)
         prepare_delivery(method/'bundle.json')
         item=state['capabilities'][key];item.pop('error',None)
         item.update(status='passed',bundle=(method/'bundle.json').relative_to(folder).as_posix(),artifacts=artifacts,
-                    delivery_status='passed' if artifacts['sif']['status']=='passed' else 'blocked')
+                    delivery_status='passed' if images.delivered(artifacts,mode) else 'blocked')
         if cfg.get('register',True):item['registration']=register_bundle(method/'bundle.json')
         links.append({'capability_id':key,'bundle':item['bundle'],'contract_id':bundle['contract_id']})
     receipt={'group_id':group_id,'status':'passed','image_id':image_id,'capabilities':links,

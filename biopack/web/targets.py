@@ -25,6 +25,7 @@ from biopack.common import ROOT, BioPackError, read_json, require, write_json
 class Selection(BaseModel):
     model_config = ConfigDict(extra='forbid', str_strip_whitespace=True)
     mode: Literal['local', 'ssh']
+    sif_only: bool = False
     root: str = Field(min_length=1, max_length=1024)
     host: str = Field(default='', max_length=255)
     port: int = Field(default=22, ge=1, le=65535, strict=True)
@@ -39,9 +40,14 @@ class ConnectionRequest(Selection):
 def deploy_wheel():
     name = f'biopack_rna_atac-{__version__}-py3-none-any.whl'
     configured = os.environ.get('BIOPACK_DEPLOY_WHEEL')
-    wheel = Path(configured) if configured else ROOT / 'dist' / 'BioPack-Web-r10.8' / name
+    if configured:
+        wheel = Path(configured)
+    else:
+        wheel = ROOT / 'dist' / 'BioPack-Web-r10.9-public' / name
+        if not wheel.is_file():
+            wheel = ROOT / 'dist' / 'BioPack-Web-r10.9' / name
     require(wheel.name == name and wheel.is_file(), 'E_DEPLOY_WHEEL',
-            f'请使用完整的 R10.8 启动包，或将 BIOPACK_DEPLOY_WHEEL 指向 {name}')
+            f'请使用完整的 R10.9 启动包，或将 BIOPACK_DEPLOY_WHEEL 指向 {name}')
     try:
         with ZipFile(wheel) as package:
             # Never substitute a local working tree or an earlier build with the same version.
@@ -49,6 +55,7 @@ def deploy_wheel():
                              'web/_remote_setup.py', 'web/_remote_python.py', 'web/_ssh_askpass.py',
                              'web/core_setup.py', 'web/targets.py', 'web/codex_relay.py',
                              'workbench/history.py', 'workbench/routes.py', 'workbench/store.py',
+                             'packaging/image_build.py', 'packaging/controller.py', 'packaging/native_environment.py',
                              'packaging/codex_desktop.py', 'packaging/model.py', 'web/model_settings.py',
                              'web/market.py', 'web/method_library.py', 'market/pull.py', 'market/published.json'):
                 require(package.read('biopack/' + relative) == (Path(__file__).parents[1] / relative).read_bytes(),
@@ -201,7 +208,8 @@ class Targets:
     def key(self, selection):
         if selection == self.initial:
             return 'default'
-        return hashlib.sha256(selection.model_dump_json().encode()).hexdigest()[:24]
+        key=selection.model_dump_json(exclude={'sif_only'} if not selection.sif_only else set())
+        return hashlib.sha256(key.encode()).hexdigest()[:24]
 
     def describe(self, selection):
         if selection is None:
@@ -240,7 +248,9 @@ class Targets:
                     if selection.mode == 'ssh':
                         from biopack.web.remote import connect_remote
                         args = (selection.host, selection.port, selection.root, deploy_wheel())
-                        service = connect_remote(*args, password=password.get_secret_value()) if password else connect_remote(*args)
+                        opts={'sif_only':True} if selection.sif_only else {}
+                        if password:opts['password']=password.get_secret_value()
+                        service = connect_remote(*args, **opts)
                     else:
                         service = start_local(root)
                     if not check(service):
