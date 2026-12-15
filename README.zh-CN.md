@@ -4,6 +4,7 @@
 <p align="center"><strong>封装 RNA 和 ATAC 分析工具，在本机或远程 Linux 服务器上运行。</strong></p>
 <p align="center">
   <a href="https://github.com/ChenGrogu/BioPack/releases/download/v0.8.5-dev.29/BioPack-Web-r10.8.zip"><strong>下载 Windows x64 版</strong></a> ·
+  <a href="https://hub.docker.com/u/chengrogu">Docker Hub</a> ·
   <a href="#快速上手">快速上手</a> ·
   <a href="#连接远程服务器">远程部署</a> ·
   <a href="#文档">文档</a> ·
@@ -29,6 +30,8 @@
 便携包内含 Python 和 Git。如果旧版工作台还在运行，请等待任务完成，用旧目录中的 `Stop-BioPack.cmd` 停止服务，再启动新版。保留原来的工作区和安装目录。[历史桌面版 dev20](https://github.com/ChenGrogu/BioPack/releases/tag/v0.8.5-dev.20) 使用 `BioPack.exe`，界面与下方截图不同。
 
 ## 从基础镜像到我的方法
+
+可以在 [Docker Hub](https://hub.docker.com/u/chengrogu) 浏览 BioPack 的镜像仓库，查看 [Cutadapt 镜像](https://hub.docker.com/r/chengrogu/biopack-cutadapt)，或查阅[完整的镜像标签和摘要清单](biopack/market/published.json)。
 
 | 操作 | 具体步骤 |
 | --- | --- |

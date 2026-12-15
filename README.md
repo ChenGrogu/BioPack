@@ -4,6 +4,7 @@
 <p align="center"><strong>Package RNA and ATAC analysis tools and run them locally or over SSH.</strong></p>
 <p align="center">
   <a href="https://github.com/ChenGrogu/BioPack/releases/download/v0.8.5-dev.29/BioPack-Web-r10.8.zip"><strong>Download for Windows x64</strong></a> ·
+  <a href="https://hub.docker.com/u/chengrogu">Docker Hub</a> ·
   <a href="#quick-start">Quick start</a> ·
   <a href="#remote-linux">Linux &amp; SSH</a> ·
   <a href="#documentation">Documentation</a> ·
@@ -27,6 +28,8 @@ Choose from **92 published base images** or bring a paper or GitHub repository t
 Upgrading from an earlier Web package? Wait for jobs to finish, then run the old folder’s `Stop-BioPack.cmd` before opening the new one. Keep the old workspace and installation. [Desktop dev20](https://github.com/ChenGrogu/BioPack/releases/tag/v0.8.5-dev.20) uses `BioPack.exe` and has a different interface.
 
 ## Pull an image and find it in My methods
+
+Browse [BioPack repositories on Docker Hub](https://hub.docker.com/u/chengrogu), open the [Cutadapt image](https://hub.docker.com/r/chengrogu/biopack-cutadapt), or check the [full list of image tags and digests](biopack/market/published.json).
 
 | Step | What to do |
 | --- | --- |
