@@ -36,11 +36,11 @@
 
 **2026-12-02，0.8.5.dev10增量：** 已有功能保留，补充本地方法向量索引、转换后推荐、同请求benchmark准备与独立导出、接口说明和Slurm模板。1,025项工程检查通过，2项跳过；真实浏览器和两个已有方法镜像的Docker导出实跑通过。检索不等于方法已验证，Slurm未实测，原论文实验分母不变。[使用和准确验收](release-0.8.5.dev10.md)。下方保留历史记录。
 
-**2026-12-01，0.8.5.dev9界面与图件修订：** 新旧网页默认英文，提供中英文切换并保留输入和任务状态。1,016项工程检查、独立wheel和17项真实浏览器检查通过；493个受保护科学文件与dev8一致。三图已放大字体，图2为dev9英文界面对同一dev8已完成任务的展示，不新增科学成功次数。[安装、验证与限制](release-0.8.5.dev9.md)。下方为历史状态。
+**2026-12-01，0.8.5.dev9界面与图件修订：** 新旧网页默认英文，提供中英文切换并保留输入和任务状态。1,016项工程检查、独立wheel和17项真实浏览器检查通过；493个受保护科学文件与dev8一致。dev9英文界面展示同一dev8已完成任务，不新增科学成功次数。[安装、验证与限制](release-0.8.5.dev9.md)。下方为历史状态。
 
 # Delivery status — 2026-11-27
 
-**2026-12-01，0.8.5.dev8最终工作台验证：** 两条既有论文路线已完成新适配器/OCI构建、完整双输入×Docker/SingularityCE helper及独立启动器原方法比较；历史SIF交付恢复单列，原partial和全部失败保留。1,016项工程检查通过、2项跳过，独立安装通过。图3已改为实际结果与原程序一致性图；图1仍有原始清晰度限制。[实际终态与交付](gpb-workbench-final-20261201.md)。不是未见方法自动成功率。
+**2026-12-01，0.8.5.dev8最终工作台验证：** 两条既有论文路线已完成新适配器/OCI构建、完整双输入×Docker/SingularityCE helper及独立启动器原方法比较；历史SIF交付恢复单列，原partial和全部失败保留。1,016项工程检查通过、2项跳过，独立安装通过。[实际终态与交付](gpb-workbench-final-20261201.md)。不是未见方法自动成功率。
 
 
 **2026-12-01，0.8.5.dev7 开发增量：** 已将最新合并代码整理到项目根目录。新任务默认不设模型调用次数预算；工作台实验只记录累计token而不据此取消。1011项检查、独立wheel和真实网页设置保存/重连通过。旧尝试与运行服务不追改，科学封装尚待新尝试。[准确记录](release-0.8.5.dev7.md)。
@@ -49,7 +49,7 @@
 
 **2026-11-30 workbench development:** Current checkout 0.8.5.dev1 adds persistent projects, versioned context, idempotent tools and a thin Electron client. 831 software checks, independent wheel installation, real MCP, desktop reconnect/background survival, and existing edgeR Docker/SIF execution passed. No new source-to-image or original-method-fidelity success is claimed. Production service and frozen GPB candidates remain separate. [Delivery and limitations](workbench-delivery-20261130.md). Earlier checkpoints below are retained.
 
-**2026-11-30 最终交付：** 六类14/14选定工作流、2/2篇论文选定路线已完成；最终镜像文件校验和分层验收通过。隔离工程候选0.8.4rc16通过949项软件检查及独立安装，生产0.8.3未替换。这里是开发后可运行比例，不是全自动成功率；失败记录、HPC/Apptainer未验证和目录draft状态均保留。[完整交付入口](gpb-capability-final-20261130.md)。
+**2026-11-30 最终交付：** 六类14/14选定工作流、2/2篇论文选定路线已完成；最终镜像文件校验和分层验收通过。隔离工程候选0.8.4rc16通过949项软件检查及独立安装，生产0.8.3未替换。这里是开发后可运行比例，不是全自动成功率；失败记录、HPC/Apptainer未验证和目录draft状态均保留。[完整交付入口](capability-delivery-20261130.md)。
 
 **2026-11-30 工程收尾检查点：** 隔离候选0.8.4rc16通过949项软件检查、独立wheel安装和真实方法包的隔离登记检查；无效软件清单被拒绝时，默认方法列表保持不变。源码/wheel及1,274文件校验索引已交付，生产0.8.3未替换。两篇选定论文路线均完成，WNN最后一份SIF输出核验继续；尚不提前记为14/14。见[候选交付](release-0.8.4rc16.md)及[科学记录](capability-completion-20261130.md)。
 
@@ -65,7 +65,7 @@
 
 **历史执行检查点（2026-11-29，已被上方范围调整取代）：** 当时固定七组17方法及两篇论文案例，正在补齐Scanpy完整常用流程。当前恢复六组14方法，Scanpy结果见上方新记录；旧17方法清单和原尝试保留，不再作为待执行清单。
 
-**2026-11-29 当前范围调整：** 按用户要求取消人工封装对照，不再安排操作者、计时或人工效率比较，也不作为论文验收条件。人工复现的操作负担仅作定性背景；独立原方法比较、开发介入记录和来源标签独立复核不受影响。详见 [范围调整](publication-scope-20261129.md)。下方旧日期记录保留当时状态，不构成新增人工实验待办。
+**2026-11-29 当前范围调整：** 按用户要求取消人工封装对照，不再安排操作者、计时或人工效率比较，也不作为论文验收条件。人工复现的操作负担仅作定性背景；独立原方法比较、开发介入记录和来源标签独立复核不受影响。详见 [范围调整](../evaluation/publication_scope_20261129.json)。下方旧日期记录保留当时状态，不构成新增人工实验待办。
 
 **2026-11-29 当前增量：** glmGamPoi 开发修复、候选 0.8.4rc4 及干净 Linux 人工操作材料见 [本轮交付](gpb-next-stage-20261129.md)。四项真实输入/运行时原方法比较通过，保留两次前置失败；字节相同的历史 bulk arena 请求也通过四项增量分析。不增加全自动成功数。人工封装实验已取消；外部直接 SIF/HPC 和修改后 LLM 重放仍未执行。下方为已有交付记录。
 
@@ -191,7 +191,7 @@ Added a small frozen arena runner for existing fixed adapters and a differential
 
 
 
-The installable web/CLI controller now includes compatible workflows sharing an image, per-workflow evidence, explicit dependency-conflict splitting, WSL transport, native SIF invocation, image-export integrity checks and frozen delivery checkpoints. Existing jobs and images are preserved. Clean source/wheel delivery and operating instructions are in `docs/engineering-release.md`; the manuscript outline and bilingual abstract are in `docs/manuscript-outline.md` and `docs/manuscript-abstract.md`.
+The installable web/CLI controller now includes compatible workflows sharing an image, per-workflow evidence, explicit dependency-conflict splitting, WSL transport, native SIF invocation, image-export integrity checks and frozen delivery checkpoints. Existing jobs and images are preserved. Clean source/wheel delivery and operating instructions are in `docs/engineering-release.md`.
 
 
 
@@ -211,7 +211,7 @@ The release includes an existing immutable Docker/SIF QC bundle that was actuall
 
 
 
-The architecture now has a versioned machine-readable module map, manuscript SVG/PDF/600-dpi PNG/TIFF figures in English and Chinese, editable text, captions and reproducible Python source. The figure separates implemented components from the planned general independent-reference runner. It contains no measured performance claims. The previous spatial-scope statement in the architecture document has been corrected to the user-approved six scenarios.
+The architecture now has a versioned machine-readable module map, architecture diagrams in SVG, PDF and 600-dpi PNG/TIFF formats in English and Chinese, editable text, captions and reproducible Python source. The figure separates implemented components from the planned general independent-reference runner. It contains no measured performance claims. The previous spatial-scope statement in the architecture document has been corrected to the user-approved six scenarios.
 
 
 

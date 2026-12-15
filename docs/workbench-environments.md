@@ -42,4 +42,4 @@ Table outputs declare typed fields, object order and units; model outputs declar
 - Native environment installation is an additional route; it does not automatically finish a missing scientific interface or independently validate every documented workflow.
 - CPU compatibility must be established by actual execution, not inferred solely from a CUDA installation example.
 - Existing R/Python/CLI standard adapters remain available. A native environment needs Python for the small standard-library launcher; original R algorithms still run in R.
-- Known-source development checks do not increase the manuscript's unseen-method success-rate denominator.
+- Known-source development checks do not increase the unseen-method success-rate denominator.

@@ -1,6 +1,6 @@
 # GPB 下一轮：来源匹配与两任务自动接入
 
-日期：2026-11-29。沿用 [已接受的精简计划](gpb-application-note-plan-20261129.md)，不修改原正式比较的 4 通过 / 5 失败 / 3 前提阻塞。本轮是另行冻结的后续评估；资格准备的人工工作与自动接入结果分别报告。
+日期：2026-11-29。不修改原正式比较的 4 通过 / 5 失败 / 3 前提阻塞。本轮是另行冻结的后续评估；资格准备的人工工作与自动接入结果分别报告。
 
 本轮已结束。[分层验收索引](../artifacts/gpb-prospective-20261129/terminal-summary-01/acceptance.json) 和 [全部六次尝试表](../artifacts/gpb-prospective-20261129/terminal-summary-01/attempts.tsv) 分开保留原始比较和开发重放。下文先介绍事前准备与冻结规则，再给实际终态、交付和诊断；不是把后续发现改写成事前条件。
 
@@ -93,7 +93,7 @@ Docker 原生启动已实跑；SIF 实跑证据为 SingularityCE helper，直接
 
 没有替换冻结参考、改变容差或把诊断输出充作新的正式验收。glmGamPoi 原始两条尝试仍失败、尚无被登记为通过的方法包。下一次开发应先明确并记录从输入到原方法的数值类型，在新的尝试中验证与原调用一致，同时保留整数计数和浮点表示计数的区别。证据：[第一轮](../artifacts/gpb-prospective-20261129/glmgampoi-numeric-diagnostic-01/report.json)、[类型与 contrast 补验](../artifacts/gpb-prospective-20261129/glmgampoi-numeric-diagnostic-02/report.json)。
 
-### 接下来按 GPB 小工具目标收尾
+### 后续工程任务
 
 1. 修正规划阶段对资源上限与算法线程数的表达，先检查计划与共同接口是否冲突，避免把生成器自行增加的限制冻结后反复误拒绝合法请求。
 2. 将协议 Python、原方法环境、源 commit、资产和数值执行条件组成同一份实测公开上下文。Full 与通用对照收到相同的运行前提，再记录各自的选择与修复。已有两个比较限制不消失。

@@ -39,7 +39,7 @@ python3 run.py --request examples/mammary_luminal_6/request.json --runtime singu
 
 ## 已取消的人工封装对照
 
-按用户最新要求，不再安排三个病例、计时、提交或协调者验收，也不等待人工结果。此前准备的公共包 `D:/BioPack/human-linux-20261129-02/` 和原冻结协调者环境仅作历史归档，文件及校验值不变；没有真实人工活动或结果。历史步骤不再是当前执行任务。范围和写作边界见 [调整说明](publication-scope-20261129.md)。
+按用户最新要求，不再安排三个病例、计时、提交或协调者验收，也不等待人工结果。此前准备的公共包 `D:/BioPack/human-linux-20261129-02/` 和原冻结协调者环境仅作历史归档，文件及校验值不变；没有真实人工活动或结果。历史步骤不再是当前执行任务。范围调整见 [调整说明](../evaluation/publication_scope_20261129.json)。
 
 ## 后续实施
 

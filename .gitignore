@@ -77,3 +77,23 @@ progress.md
 
 # Native screenshots include local browser chrome; retain privately
 docs/assets/screenshots/github-dev18/
+
+# Keep local writing and submission material out of the public docs.
+/docs/manuscript*
+/docs/history/manuscript*
+/docs/history/README-before-github-*
+/docs/paper-innovation-*
+/docs/paper-plan*.md
+/docs/paper-proposal-*
+/docs/publication-*
+/docs/submission-*
+/docs/figure2-evidence-design.md
+/docs/gpb-application-*
+/docs/gpb-capability-*
+/docs/gpb-figure*
+/docs/gpb-format-*
+/docs/gpb-nature-*
+/docs/gpb-selected-*
+/docs/gpb-submission-*
+/docs/gpb-readiness-*
+/docs/gpb-workbench-experiment-*

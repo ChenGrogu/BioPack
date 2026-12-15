@@ -47,13 +47,3 @@ the application labels. The standard launcher may reconnect to an older running
 service, so a new source checkout alone does not replace that process. Existing
 services and job databases were deliberately retained during this revision. Port
 8792 is an example; choose another if occupied. Keep connection.json private.
-
-## Manuscript figures
-
-At 183 mm width, Figure 1 uses vector text at least 9.5 pt, Figure 2 uses native English
-UI text at least 9.5 pt, and Figure 3 uses text at least 9 pt. Uppercase panels and Arial
-are retained. TIFF exports are 600 dpi; SVG and PDF remain available for editing and
-review. Figure 1 retains the approved framework, with a readable vector re-layout.
-Figure 3 plot data and comparisons are unchanged. Captions explicitly distinguish
-the dev9 presentation from the dev8 execution. No new methods or success-rate claims
-were added.

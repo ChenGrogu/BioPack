@@ -138,7 +138,7 @@ an independently run original method.
 
 See [the acceptance receipt](../results/research-preparation-20261202/acceptance.json)
 for installation, catalogue checks, source preservation, all attempts and file hashes.
-Screenshots are engineering evidence, not new manuscript main figures.
+Screenshots document the interface.
 
 ![Shared-input preparation](assets/screenshots/research-preparation-20261202/benchmark-preparation-english.png)
 

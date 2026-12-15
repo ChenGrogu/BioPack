@@ -115,7 +115,7 @@ selected interface. Background tasks are independent of the browser language.
 
 The detailed receipt is `results/benchmark-method-set-20261202/acceptance.json`.
 Real screenshots are in `docs/assets/screenshots/benchmark-method-set-20261202/`.
-The manuscript's 14 workflow results and selected paper routes are unchanged.
+The 14 workflow results and selected paper routes are unchanged.
 This increment does not add a scientific success-rate denominator.
 
 ## REST integration
