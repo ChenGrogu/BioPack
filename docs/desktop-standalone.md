@@ -1,6 +1,6 @@
 # BioPack Desktop
 
-[下载 Windows 便携版](https://github.com/ChenGrogu/BioPack/releases/tag/v0.8.5-dev.20) · [Docker / WSL / SIF / 模型配置](desktop-runtime-setup.zh-CN.md) · [English setup](desktop-runtime-setup.md)
+本文适用于从源码构建的 Windows Electron 客户端。Web 工作台用户请运行 Start-BioPack.cmd。
 
 ## Windows 本地使用
 
@@ -22,7 +22,7 @@
 
 ## 运行环境
 
-Docker（Linux containers）仍由用户安装和管理。普通 Windows Docker Desktop 使用 `runtime.json` 中的 `{"wsl_distribution":""}`；只有使用自己维护的 WSL 运行环境时才填写发行版名称，该配置会调用所选发行版。SIF 运行保持原有 Apptainer / SingularityCE / Docker helper 路径。程序包内置 MinGit，用于仓库源码解析。模型凭据仅保存在本机，不随程序包交付。首次基础镜像、SIF helper 和存储配置请按上方配置说明执行。
+Docker（Linux containers）仍由用户安装和管理。普通 Windows Docker Desktop 使用 `runtime.json` 中的 `{"wsl_distribution":""}`；只有使用自己维护的 WSL 运行环境时才填写发行版名称，该配置会调用所选发行版。SIF 运行保持原有 Apptainer / SingularityCE / Docker helper 路径。程序包内置 MinGit，用于仓库源码解析。模型凭据仅保存在本机，不随程序包交付。配置步骤见桌面包附带的 READ-ME.html。
 
 ## 存储与维护
 
@@ -34,7 +34,7 @@ Docker（Linux containers）仍由用户安装和管理。普通 Windows Docker 
 
 以后使用相同参数或创建指向该命令的快捷方式。大镜像和输入请放在空间充足的磁盘。不能在仍有任务运行时移动/删除数据目录或当前程序目录。菜单 **Open data folder** 可定位服务日志 `service.log`；`connection.json` 含私有令牌，不要分享。
 
-菜单 **Stop local service and exit** 只在没有活动任务和写入请求时停止后台。普通关闭窗口会保留后台。程序不设置开机自启，不自动更新，不需要管理员权限。当前提供 Windows x64 未签名便携包，macOS/Linux 桌面包和签名安装器尚未验证。
+菜单 **Stop local service and exit** 只在没有活动任务和写入请求时停止后台。普通关闭窗口会保留后台。程序不设置开机自启，不自动更新，不需要管理员权限。
 
 CLI 使用 `BioPack-CLI.cmd --help`，或 `resources\python\python.exe -m biopack --help`。CLI 不自动读取桌面数据目录，请按配置说明设置 `BIOPACK_RUNTIME_CONFIG` 等路径。MCP 使用 `resources\python\python.exe -m biopack.mcp_server`，并指向正确工作台的本机连接文件。网页、REST 与原 CLI 继续保留。
 

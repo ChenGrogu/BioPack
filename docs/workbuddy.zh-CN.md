@@ -4,13 +4,11 @@
 
 ## 只有桌面客户端登录时
 
-桌面客户端可以直接用账号积分。BioPack Web R10.2 的自动调用使用 WorkBuddy Code CLI，需要独立登录。请先看[腾讯的套餐对照表](https://www.workbuddy.cn/docs/workbuddy/Pricing)中的「CLI 访问支持」。体验版可以有可用积分，当前套餐表没有列出该版本的 CLI 权益。遇到要求登录的提示时，不能据此判断积分已耗尽。
+桌面客户端可以直接用账号积分。BioPack Web 的自动调用使用 WorkBuddy Code CLI，需要独立登录。请先看[腾讯的套餐对照表](https://www.workbuddy.cn/docs/workbuddy/Pricing)中的「CLI 访问支持」。体验版可以有可用积分，当前套餐表没有列出该版本的 CLI 权益。遇到要求登录的提示时，不能据此判断积分已耗尽。
 
 在客户端新建任务并选择 Hy4，可以用下方消息单独检查回复。每次发送都可能消耗积分，测试不需要上传文件。
 
 > BioPack 连接测试。不要调用工具、读写文件或联网。只回复一个 JSON 对象，唯一字段 status 的值为小写字符串 ok。不要代码块和其他说明。
-
-2026 年 12 月 13 日，Windows 客户端实测返回 `{"status":"ok"}`，回复通过 R10.2 单次测试的字段校验。账户余额变化与会话消耗一致。此检查只验证了客户端。R10.2 没有接入[腾讯的第三方应用授权流程](https://open.workbuddy.cn/docs/third-party-app)，请勿向工作台提供客户端的登录凭据。
 
 ## 设置自动调用
 
@@ -35,7 +33,3 @@ model:
 - 无需在 BioPack 输入 WorkBuddy 密码、Cookie、访问令牌或 API Key。请使用已登录的官方 CLI 和官方模型，避免使用自定义模型转发服务。已有任务保留原有的模型配置，实际调用使用执行时该主机上的 CLI 登录账号。
 - 每次调用在独立临时目录中使用[非交互模式](https://www.codebuddy.cn/docs/cli/headless)。通过 [CLI 选项](https://www.codebuddy.cn/docs/cli/cli-reference)禁用内置工具、隔离 MCP、关闭会话持久化并限制为一轮。仅接受通过 BioPack 字段校验的 JSON。调用失败不会自动换用其他付费模型。
 - 模型调用记录 `usage.json` 只采纳[官方最终用量快照](https://www.codebuddy.cn/docs/cli/stream-json-turn-usage)。`credit_status` 为 `known` 表示已报告当次积分，为 `partial` 表示只收到部分记录，`unknown` 表示没有可用的积分记录。`credits` 是该次报告的消耗量，余额请到腾讯账号查看。未上报的积分和货币成本均留空。
-
-## 早期 R10 检查范围
-
-2026 年 12 月 13 日，在 Windows 的独立临时安装中检查了官方 npm 包 `@tencent-ai/codebuddy-code` 2.191.0 的命令入口和所需选项。自动化测试使用本地模拟响应检查配置、任务快照、工具拒绝、积分解析和错误处理。未登录真实账号，未发出付费请求，未验证实际扣分或该账号在远程主机的可用性。

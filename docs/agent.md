@@ -28,8 +28,8 @@ biopack run --bundle artifacts/my-agent-job/methods/CAPABILITY/bundle.json --req
 
 将交付目录拷到 Linux 后，可使用 `python3 run.py --request job.json --output results --runtime docker`。这个脚本只依赖 Python 标准库；科学文件内容由镜像内冻结验证器检查。首次 Docker 调用会从本地归档载入精确镜像 ID，不联网拉取。SIF 文件直接使用 `--runtime apptainer` 或 `--runtime singularity`。
 
-本机 Windows 的原生 SIF 测试通过非特权 Docker helper 提供 Linux 内核环境。外层 Docker 强制断网、CPU、内存和只读挂载；内层实际调用 Apptainer/SingularityCE 读取 SIF。记录明确标注 `native_sif_inside_nonroot_docker_helper`，不等同于独立 HPC 节点验收。Apptainer 使用 `--unsquash`；SingularityCE 的 FUSE 不可用时自动解压。没有使用 privileged 容器。
+在 Windows 上使用 Docker helper 运行 SIF 时，外层 Docker 对网络、CPU、内存和挂载施加限制，内层由 Apptainer 或 SingularityCE 读取 SIF。请在实际使用的 Linux 或 HPC 节点上另行检查运行环境。
 
 工作流只执行用户明确列出的 DAG，见 `examples/workflow.yaml`。连接只替换文件路径与哈希，不能修改尺度或伪造配对；下游输入仍需完整验证。自动选择整条科研路线不属于当前版本的承诺。
 
-所有当前自动案例均为开发集验证。它们证明真实模型调用、生成代码、构建、执行和修复机制存在，尚不证明独立未见方法的论文成功率。生成器不能修改被冻结的接口、验证器或参考结果；参考一致性检验与接口通过分别记录。
+生成器不能修改被冻结的接口、验证器或参考结果。参考一致性检验与接口检查分别记录。

@@ -1,12 +1,12 @@
 # BioPack Web R10.8 使用说明
 
-2026 年 12 月 14 日 · 0.8.5.dev29 · 预发布版
+0.8.5.dev29 · 预发布版
 
 R10.8 的左栏包括镜像封装、封装记录、方案建议、镜像库和数据转换。在左栏点「运行位置」选择工作区，在「模型设置」选择账号。英文界面可点左下角「中文」。
 
-## 从旧版打开
+## 启动工作台
 
-完整解压 `BioPack-Web-r10.8.zip`，保留同目录的 `Web.dat`、`.whl`、`cpython-*.tar.gz` 和脚本。若旧版占用同一工作区，等待任务结束后用旧版的 `Stop-BioPack.cmd` 停止空闲服务，再双击新版 `Start-BioPack.cmd`。保留原数据目录。R10 没有自动迁移旧任务，也没有改写原镜像。
+完整解压 `BioPack-Web-r10.8.zip`，保留同目录的 `Web.dat`、`.whl`、`cpython-*.tar.gz` 和脚本。若旧版占用同一工作区，等待任务结束后用旧版的 `Stop-BioPack.cmd` 停止空闲服务，再双击新版 `Start-BioPack.cmd`。保留原数据目录。
 
 Windows 包内含 Python 与 Git。源码或独立 wheel 用户安装时需要 Python 3.11+ 和 Web、Agent 依赖。下面的 PowerShell 示例在交付目录运行，使用独立环境和独立工作区。
 
@@ -32,7 +32,7 @@ $env:BIOPACK_DEPLOY_WHEEL = (Resolve-Path .\biopack_rna_atac-0.8.5.dev29-py3-non
 | `bundles.json` 和 `environments.sqlite3` | 工作区的方法和环境登记 |
 | `runtime.json` | 该工作区的运行时配置 |
 
-表中路径相对于新建工作区目录。旧版默认目录沿用原布局。新工作区从空记录开始。旧工作区里正在执行的任务仍归原工作区。新目录不继承其他工作区的 WSL 发行版和模型密钥。已运行的 WSL Docker 可按 [R9 说明](studio-r9-guide.zh-CN.md)单独设置。Docker 镜像层由该机器的 Docker 引擎管理，浏览器另存文件的位置由浏览器管理。
+表中路径相对于新建工作区目录。旧版默认目录沿用原布局。新工作区从空记录开始。旧工作区里正在执行的任务仍归原工作区。新目录不继承其他工作区的 WSL 发行版和模型密钥。已运行的 WSL Docker 可按 [Docker 与 SIF 设置](#docker-与-sif)单独设置。Docker 镜像层由该机器的 Docker 引擎管理，浏览器另存文件的位置由浏览器管理。
 
 ## 远程 Linux
 
@@ -74,11 +74,11 @@ API Key、Codex CLI 和 WorkBuddy Code CLI 均在选定的运行机器上使用�
 
 ## 数据转换
 
-选中已上传的文件，点「检查选定文件」，确认矩阵方向、层和输出格式后点「转换数据」。文件通过检查后才开放下载。R10.1 将临时容器清理与文件校验分开。如果提示未能确认清理，请在当前运行机器检查 Docker，避免重复提交已完成的任务。旧版失败任务保留原状态，需要另行提交新任务。
+选中已上传的文件，点「检查选定文件」，确认矩阵方向、层和输出格式后点「转换数据」。文件通过检查后才开放下载。如果提示未能确认清理，请在当前运行机器检查 Docker，避免重复提交已完成的任务。旧版失败任务保留原状态，需要另行提交新任务。
 
 ## 工具超市与基础镜像
 
-1. 打开「镜像库」→「基础镜像」。空工作区会先显示这页。内置 83 个公开仓库的 92 个版本，其中 79 个 CPU 版和 13 个 GPU 版。清单来自 12 月 11 日这批工具的 Docker Hub 发布记录，8 个暂缓项没有列入。浏览、搜索、筛选时无需访问镜像站。点名称可查看标签、发布摘要和使用说明。
+1. 打开「镜像库」→「基础镜像」。空工作区会先显示这页。内置 83 个公开仓库的 92 个版本，其中 79 个 CPU 版和 13 个 GPU 版。浏览、搜索、筛选时无需访问镜像站。点名称可查看标签、发布摘要和使用说明。
 2. 打开「下载设置」，填写运行机器上的绝对目录，例如 Windows 的 `D:\BioPack\images` 或 Linux 的 `/data/lin/images`。留空使用当前工作区下的 `images`。保存后可创建目录，不会搬移已有文件。SSH 模式使用服务器上的路径、网络和 Docker，断线后请重连原工作区检查状态。
 3. 默认直连 Docker Hub。直连不畅时，可自行选择 [dockerproxy.net](https://dockerproxy.net/docs) 或 [docker.1panel.live](https://1panel-dev.github.io/docs/v2/user_manual/containers/setting/)，也可输入自有公共 HTTPS 仓库前缀，例如 `mirror.example.org/dockerhub`。只需填写域名、可选端口和命名空间，无需填写 `/v2/`、仓库名、用户名或令牌。站点会看到请求的镜像名，速度和可用性随网络变化。仅对本工作区的基础镜像下载生效，不修改 Docker 配置。
 4. 找到需要的版本并点「拉取」。列表大小按 Linux/amd64 配置和去重压缩层计算，实际归档略大。最多同时下载两个镜像。可取消或失败后重试，重试会重新下载。BioPack 会逐项核对发布索引、子清单、配置和镜像层的 SHA256，成功后才生成固定命名的 `.oci.tar` 文件。同名文件不会被覆盖。
@@ -88,7 +88,7 @@ API Key、Codex CLI 和 WorkBuddy Code CLI 均在选定的运行机器上使用�
 
 成功导入 Docker 后，可点「查看方法」打开对应条目，或切换到「我的方法」搜索软件名。条目显示设备、镜像标签和使用说明，点击「复制镜像名」可取用完整标签。同一上游的 CPU 和 GPU 版本合并展示，已有工作流和示例照常保留。只下载归档或导入失败不会新增方法。
 
-记录随工作区保存。继续使用原本机工作区时，R10.3 已成功导入的这批镜像也会显示。改下载目录不会移除以前的导入记录。此处显示的是 BioPack 的导入记录，不扫描 Docker 中手工导入的其他镜像。若在 Docker 中手动移除了镜像，记录仍会保留，可从原目录的归档重新导入。
+记录随工作区保存。改下载目录不会移除以前的导入记录。此处显示的是 BioPack 的导入记录，不扫描 Docker 中手工导入的其他镜像。若在 Docker 中手动移除了镜像，记录仍会保留，可从原目录的归档重新导入。
 
 ## 实际运行与下载
 
@@ -103,4 +103,41 @@ BIOPACK_BUNDLE_REGISTRY="$PWD/bundles.json" BIOPACK_ENVIRONMENT_REGISTRY="$PWD/e
   ".biopack-remote/$install_dir/env/bin/biopack" tools register --bundle /data/method/bundle.json
 ```
 
-只含 OCI 的安装记录、464 条方法目录、精选镜像和通过工作流验证的方法分别管理。R10 程序包没有附带百个镜像或模型权重，也没有新增整套科学验证结论。
+## 转换格式与组件安装
+
+1. 上传文件，或选择已经上传的数据。结构检查在独立容器中完成。
+2. 选择输出格式、矩阵层、方向、ID 列及数据语义。对混合表格或自定义 R 列表，可描述哪些字段是矩阵、样本信息和特征信息，再点击「智能识别字段映射」。
+3. 核对模型建议，确认 counts 的来源、目标层和元数据对应关系，再转换。模型只提出固定模板的字段映射；不会在控制端执行生成的 Python、R 或 shell 代码。
+4. 下载结果及转换说明。转换后可将数据摘要带入方案建议。
+
+| 格式 | 当前支持的对象与条件 |
+|---|---|
+| h5ad | 显式选择 X 或层，保留 ID、匹配层、观测/特征元数据及可支持的数值嵌入 |
+| CSV / TSV | 宽矩阵或明确指定列的长表；声明矩阵方向、ID 列及数值/元数据列 |
+| RDS / QS | 命名矩阵、标准矩阵与元数据列表、Seurat、SingleCellExperiment；自定义顶层列表需要字段映射 |
+
+QS 指原始 `qs` 格式，不包括 `qs2`。文件扩展名本身不能证明内部对象符合上述结构。未命名矩阵、重复身份、数值尺度冲突和不明确的缺失值会被拒绝。图、任意 `uns`、不同特征空间的 assay 等不能静默丢弃；不支持的组件需要明确处理。转换不做归一化、批次校正或生物学身份推断。BioPack 导出的 R 对象会记录原矩阵及各层的数值存储类型，回转时检查并恢复；没有这种元数据的外部 R 矩阵保留 R 的双精度存储，不根据整数外观猜测原类型。若对象修改后已不符合记录的存储类型，转换会拒绝静默舍入。
+
+CSV 不能单独保存完整的多层对象，因此导出附带元数据 JSON 和 `companion.h5ad`。需要无损恢复完整对象时保留这些配套文件。单独上传 CSV 只能恢复文件中实际包含的信息。
+
+## 共享转换组件与离线方法包
+
+将 `BioPack-Conversion-1.0.1rc2.zip` 解压到 `Start-BioPack.cmd` 同级目录，形成 `conversion-component/`，再启动空闲工作台。组件包含固定的 Python/R 转换程序、Docker 归档、原生 SIF 和 SHA256。也可以通过 `BIOPACK_CONVERSION_COMPONENT` 指向该目录。
+
+新生成的方法交付包附带 `convert.py`、`run-formats.py`、`conversion.json` 和 `CONVERSION.md`。转换在共享且固定版本的组件中执行，科学分析在方法镜像中执行。这样不需要在每个 Python 方法镜像中重复安装 R、Seurat 和 QS。已有镜像不会被后台改写。
+
+在 Linux 上可脱离工作台使用：
+
+```bash
+python3 convert.py inspect --input /data/counts.qs --output /results/structure.json --component /opt/biopack/conversion-component
+python3 convert.py convert --input /data/counts.qs --spec /data/mapping.json --output /results/converted --component /opt/biopack/conversion-component
+python3 run-formats.py --request /data/job.json --formats /data/formats.json --output /results/analysis-01 --component /opt/biopack/conversion-component
+```
+
+`formats.json` 明确指定每个接口输入的替代文件、SHA256 和转换规则。转换后的输入仍需通过原接口校验；输出转换保留原始结果。不同任务不因都使用 h5ad 就可以互换。
+
+## Docker 与 SIF
+
+使用已经运行的 Docker Linux 引擎；`Setup-Docker.cmd` 提供 Windows 引导，许可确认由用户完成。独立启动器为每个工作区使用自己的运行时配置，不继承控制端的环境变量。使用已有 WSL Docker 时，在该工作区的 `runtime.json` 写入 `{"wsl_distribution":"实际发行版名称"}`；工作区路径见 `connection.json` 的 `data_dir`。指定已经可用的发行版，不要重启无关发行版。原生 Docker Desktop 无需此字段。若尚未配置可用引擎，数据检查与镜像构建会失败，模型连接成功不能代替 Docker 配置。
+
+SIF 构建需要配置转换器或 Docker helper。在 Linux 目标机器使用 SingularityCE/Apptainer；若该机器限制网络 namespace 或用户 namespace，需按管理员允许的运行方式配置。当前 helper 执行、原生 SIF 文件存在、独立 Linux/HPC 执行分别记录，不能互相替代。

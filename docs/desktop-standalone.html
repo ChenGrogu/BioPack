@@ -5,8 +5,7 @@
 <p id="intro-en">Extract the full portable ZIP and open <strong>BioPack.exe</strong>. The workbench runs in its own window. Closing the window keeps submitted jobs running. Use <strong>BioPack → Stop local service and exit</strong> to stop an idle service.</p>
 <p id="intro-zh" hidden>完整解压 ZIP，双击 <strong>BioPack.exe</strong>。工作台在独立窗口中使用，关闭窗口后已提交的任务继续运行。停止空闲后台请使用 <strong>BioPack → Stop local service and exit</strong>。</p>
 <section id="en"><h1>BioPack Desktop: Docker, SIF and model setup</h1>
-<p><a href="https://github.com/ChenGrogu/BioPack/blob/v0.8.5-dev.20/docs/desktop-runtime-setup.zh-CN.md">中文配置说明</a> · <a href="https://github.com/ChenGrogu/BioPack/blob/v0.8.5-dev.20/docs/desktop-standalone.md">Desktop guide</a></p>
-<p>This guide applies to the Windows x64 portable release <strong>0.8.5.dev20</strong>. The ZIP includes the workbench, Python, Git and its controller dependencies. Install Docker separately. Scientific images, reference data, SIF helpers and model accounts are not included. The examples below use PowerShell unless marked Linux.</p>
+<p>This guide applies to the Windows x64 Electron desktop build. The ZIP includes the workbench, Python, Git and its controller dependencies. Install Docker separately. Scientific images, reference data, SIF helpers and model accounts are not included. The examples below use PowerShell unless marked Linux.</p>
 <h2>1. Install and start Docker Desktop</h2>
 <p>Install <a href="https://docs.docker.com/desktop/setup/install/windows-install/">Docker Desktop for Windows</a> using its supported Windows and WSL requirements. Start Docker Desktop, select <strong>Linux containers</strong>, and wait for the engine to be ready. The <a href="https://docs.docker.com/desktop/features/wsl/">WSL 2 backend</a> is the recommended starting point for this desktop package. You do not need a separate Ubuntu distribution when using Docker from Windows.</p>
 <p>Open a new PowerShell window:</p>
@@ -135,11 +134,9 @@ docker run --rm biopack/singularity-helper:4.6.0 --version
 </tr>
 </tbody>
 </table>
-<p>This release has actual Windows desktop/service checks and a Docker input/output transport check. Fresh scientific analyses, SIF revalidation, a clean Windows VM, Linux/macOS desktop builds and signed installers were not run for this desktop release. See the release acceptance file for the separate statuses.</p>
 </section>
 <section id="zh" hidden><h1>BioPack 桌面版：Docker、SIF 和模型配置</h1>
-<p><a href="https://github.com/ChenGrogu/BioPack/blob/v0.8.5-dev.20/docs/desktop-runtime-setup.md">English</a> · <a href="https://github.com/ChenGrogu/BioPack/blob/v0.8.5-dev.20/docs/desktop-standalone.md">桌面使用说明</a></p>
-<p>适用于 <strong>0.8.5.dev20 Windows x64 便携版</strong>。程序已包含 Python、Git 和工作台依赖；Docker、分析镜像、参考数据、SIF helper 和模型账号需要单独准备。以下命令在 PowerShell 执行。</p>
+<p>适用于 <strong>Windows x64 Electron 桌面客户端</strong>。程序已包含 Python、Git 和工作台依赖；Docker、分析镜像、参考数据、SIF helper 和模型账号需要单独准备。以下命令在 PowerShell 执行。</p>
 <h2>1. 安装并启动 Docker</h2>
 <p>按 <a href="https://docs.docker.com/desktop/setup/install/windows-install/">Docker 官方 Windows 安装说明</a>检查系统与 WSL 要求，安装并打开 Docker Desktop。使用 <strong>Linux containers</strong>，等待引擎启动。建议使用其 <a href="https://docs.docker.com/desktop/features/wsl/">WSL 2 后端</a>；从 Windows 调用 Docker 时，不必另外安装 Ubuntu。</p>
 <p>打开新的 PowerShell：</p>
@@ -268,6 +265,5 @@ docker run --rm biopack/singularity-helper:4.6.0 --version
 </tr>
 </tbody>
 </table>
-<p>本版完成的是 Windows 桌面、服务持久化及 Docker 输入输出传输检查。新的科学分析、SIF 重验、干净 Windows 虚拟机、Linux/macOS 桌面包和签名安装器未在本轮验证。各项状态见 Release 验收文件。</p>
 </section>
 <script>function language(lang){for(const key of ['en','zh']){document.getElementById(key).hidden=key!==lang;document.getElementById('intro-'+key).hidden=key!==lang;document.getElementById('btn-'+key).setAttribute('aria-pressed',String(key===lang))}document.documentElement.lang=lang==='zh'?'zh-CN':'en'}</script></html>

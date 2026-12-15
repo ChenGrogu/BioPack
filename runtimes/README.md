@@ -16,4 +16,4 @@ docker build -t biopack/sif-builder:1.5.5 runtimes/sif-builder
 docker build -t biopack/singularity-helper:4.6.0 runtimes/singularity-helper
 ```
 
-These helpers provide SIF tooling inside Docker. Passing a helper check is distinct from direct SIF execution on an HPC host. See [runtime configuration](../docs/engineering-release.md).
+These helpers provide SIF tooling inside Docker. Passing a helper check is distinct from direct SIF execution on an HPC host. See [runtime configuration](../docs/studio-r10-guide.zh-CN.md).

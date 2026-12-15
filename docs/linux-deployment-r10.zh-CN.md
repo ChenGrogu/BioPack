@@ -42,9 +42,9 @@ df -h "$HOME"
 <a id="auto"></a>
 ## A　工作台自动配置
 
-1. 在自己的电脑上打开 **Web R10.8**。Windows 便携包需完整解压后运行 `Start-BioPack.cmd`。从 wheel 启动时，按[启动说明](studio-r10-guide.zh-CN.md#从旧版打开)把本机的 `BIOPACK_DEPLOY_WHEEL` 指向同版原始 wheel。旧版 dev20 桌面程序没有此入口。
+1. 在自己的电脑上打开 **Web R10.8**。Windows 便携包需完整解压后运行 `Start-BioPack.cmd`。从 wheel 启动时，按[启动说明](studio-r10-guide.zh-CN.md#启动工作台)把本机的 `BIOPACK_DEPLOY_WHEEL` 指向同版原始 wheel。
 2. 点击「运行位置 → 远程服务器」，填写主机 `lin@server.example.org` 或 SSH 别名，单独填写端口。使用可非交互登录的密钥时密码留空。直连也能填写一次性 SSH 账号密码，需要客户端支持 `SSH_ASKPASS_REQUIRE=force`。密码仅用于本次连接，不支持在此输入私钥口令、跳板机密码或多因素验证码。
-3. 输入新目录，例如 `/home/lin/biopack-ssh-r106`。程序可自动创建它。若目录已存在，首次连接时应为空、归当前用户所有且权限为 `0700`。填写绝对路径，路径中不能有软链接、`~` 或 `..`。不要填家目录、源码目录或方式 B 的工作区。
+3. 输入新目录，例如 `/home/lin/biopack-ssh-web`。程序可自动创建它。若目录已存在，首次连接时应为空、归当前用户所有且权限为 `0700`。填写绝对路径，路径中不能有软链接、`~` 或 `..`。不要填家目录、源码目录或方式 B 的工作区。
 4. 点击「连接并配置」。程序通过 SSH 传送并校验 wheel，创建独立 Python 环境，安装依赖，检查 Docker，在服务器回环地址启动服务，并建立 SSH 隧道。侧栏显示服务器名后，进入[部署检查](#verify)。
 
 ### 原先提示「远程需要 Linux 和 Python 3.11 或更高版本」怎么办
@@ -64,16 +64,15 @@ df -h "$HOME"
 
 ### 1. 在服务器安装固定版本
 
-在服务器的 Bash 中运行以下命令。示例使用预发布标签 `v0.8.5-dev.29`。首次安装用新目录，已有同名目录时会停止，避免覆盖原安装。
+在服务器的 Bash 中运行以下命令。示例使用预发布标签 `v0.8.5-dev.29-clean`。首次安装用新目录，已有同名目录时会停止，避免覆盖原安装。
 
 ```bash
 (
   set -eu
-  base="$HOME/biopack-r106"
+  base="$HOME/biopack-web"
   mkdir -m 700 "$base"
   cd "$base"
-  git clone --no-checkout https://github.com/ChenGrogu/BioPack.git src
-  git -C src checkout --detach v0.8.5-dev.29
+  git clone --depth 1 --branch v0.8.5-dev.29-clean https://github.com/ChenGrogu/BioPack.git src
   python3 -m venv env
   env/bin/python -m pip wheel --no-deps --wheel-dir wheels ./src
   wheel="$base/wheels/biopack_rna_atac-0.8.5.dev29-py3-none-any.whl"
@@ -90,7 +89,7 @@ df -h "$HOME"
 在第一个 SSH 会话运行以下命令。再次启动时也用这组命令，无需重新安装。
 
 ```bash
-cd "$HOME/biopack-r106" &&
+cd "$HOME/biopack-web" &&
   env/bin/python -I -m biopack.desktop_service --prepare-core --data-dir "$PWD/workspace"
 ```
 
@@ -101,7 +100,7 @@ cd "$HOME/biopack-r106" &&
 再开一个终端登录同一服务器。执行以下命令，只显示远端监听端口。
 
 ```bash
-cd "$HOME/biopack-r106" &&
+cd "$HOME/biopack-web" &&
   env/bin/python -c 'import json, urllib.parse as u
 print(u.urlsplit(json.load(open("workspace/connection.json"))["url"]).port)'
 ```
@@ -115,7 +114,7 @@ ssh -N -o ExitOnForwardFailure=yes -L 127.0.0.1:18765:127.0.0.1:43127 -p 22 lin@
 用本人浏览器打开 [http://127.0.0.1:18765/workbench.html](http://127.0.0.1:18765/workbench.html)。若提示连接令牌，在上一步服务器的私人终端执行以下命令，将输出粘贴到网页令牌框。请勿在共享屏幕或录制日志时执行，也不要发送令牌或整个 `connection.json`。
 
 ```bash
-cd "$HOME/biopack-r106" &&
+cd "$HOME/biopack-web" &&
   env/bin/python -c 'import json
 print(json.load(open("workspace/connection.json"))["token"])'
 ```

@@ -27,5 +27,3 @@ biopack web --port 8800 --state-dir ./state --connection-file ./connection.json 
 Data conversion does not normalize, predict modalities, invent labels/replicates or
 change an algorithm. Preparation does not execute analyses. Use a new output directory
 for each exported runner invocation, and keep all outcomes including failures.
-
-Full release details: [dev10 guide](../../docs/release-0.8.5.dev10.md).

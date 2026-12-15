@@ -1,6 +1,6 @@
 # BioPack 桌面客户端
 
-当前 0.8.5.dev20 提供 Windows x64 独立便携包，内置 Python、Git 与完整工作台，双击 BioPack.exe 即可使用。参见 [使用说明](../../docs/desktop-standalone.md) 和 [Docker/SIF 配置](../../docs/desktop-runtime-setup.zh-CN.md)。下面的 `--connection` 方式继续用于连接既有服务。
+使用 Windows 便携包请参阅[工作台使用说明](../../docs/studio-r10-guide.zh-CN.md)。以下说明供从源码构建 Electron 桌面客户端时使用。
 
 构建需要 Python（带 pip）、Node.js ≥22.12 和联网环境：
 
@@ -31,8 +31,6 @@ npm start -- --connection /path/to/connection.json
 
 Windows 的磁盘路径可直接使用。也可设置 `BIOPACK_CONNECTION_FILE`；未提供外部连接时，客户端恢复上次选择，或启动自身本地服务。不得分享连接文件。Node.js/npm 只用于客户端开发安装；Electron 版本固定于 lockfile。首次安装需要联网下载依赖，分析任务仍按请求离线执行。
 
-本轮交付 Electron 源码与 Windows 便携包，未交付签名安装器或自动更新器。后端和桌面版本分别记录。Windows 之外的桌面平台必须另行验证。原网页、CLI、MCP 继续可用。
-
 凭据只由主进程读取。页面使用 HttpOnly cookie；Node 集成关闭，上下文隔离和 sandbox 开启，拒绝远程导航、新窗口、WebView 和权限申请。后台必须是受信任的本机单用户服务。这不是多用户访问控制或对宿主管理员的安全隔离。
 
-实现依据：[Electron security](https://www.electronjs.org/docs/latest/tutorial/security)。未引入 DeepSeek Harness，也未迁移科研执行代码。
+实现依据：[Electron security](https://www.electronjs.org/docs/latest/tutorial/security)。

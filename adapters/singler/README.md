@@ -20,8 +20,4 @@
 
 `annotations.tsv` 使用原方法的未剪枝标签，因此其覆盖率不能解释为所有分配都可靠。需要过滤低可信分配时，应查看独立保存的剪枝结果。剪枝输出没有伪装成当前共同接口的标签结果；若正式比较拒识能力，应先建立相应版本及公共评测规则。未验证预训练 celldex 资产、跨模态注释、训练状态复用或该包所有其他用法。
 
-独立对照脚本通过另一套 TSV 转换直接调用 SingleR，不导入本适配器。标识、标签、状态和剪枝结果严格相等；所有数值用预先固定的 rtol=1e-10、atol=1e-12 比较。比较使用同一软件环境，不代表独立重建了第二套依赖环境。
-
 来源：[Bioconductor 3.20 单细胞参考指南](https://bioconductor.org/books/3.20/SingleRBook/sc-mode.html)、[SingleR 源码](https://github.com/SingleR-inc/SingleR)、[Debian 固定发行包](https://packages.debian.org/trixie/r-bioc-singler)。采用明确的 2.8.0 发行版，不宣称复原 2019 年论文当时的软件环境。
-
-可运行交付及结果位于 [本轮目录](../../artifacts/arena-singler-20261125/)。Linux 离线入口为该目录下 `delivery/run.py`；Windows 当前项目入口使用 `biopack run --bundle`，通过已配置的专用 WSL 后端运行。

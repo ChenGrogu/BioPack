@@ -75,25 +75,35 @@ task_plan.md
 findings.md
 progress.md
 
-# Native screenshots include local browser chrome; retain privately
-docs/assets/screenshots/github-dev18/
-
-# Keep local writing and submission material out of the public docs.
-/docs/manuscript*
-/docs/history/manuscript*
-/docs/history/README-before-github-*
-/docs/paper-innovation-*
-/docs/paper-plan*.md
-/docs/paper-proposal-*
-/docs/publication-*
-/docs/submission-*
-/docs/figure2-evidence-design.md
-/docs/gpb-application-*
-/docs/gpb-capability-*
-/docs/gpb-figure*
-/docs/gpb-format-*
-/docs/gpb-nature-*
-/docs/gpb-selected-*
-/docs/gpb-submission-*
-/docs/gpb-readiness-*
-/docs/gpb-workbench-experiment-*
+# Local records and internal engineering material
+/AGENTS.md
+/acceptance.json
+/CURRENT.md
+/docs/*
+!/docs/assets/
+!/docs/desktop-standalone.md
+!/docs/desktop-standalone.html
+!/docs/agent.md
+!/docs/core-interfaces.md
+!/docs/output-semantics.md
+!/docs/studio-r10-guide.zh-CN.md
+!/docs/linux-deployment-r10.zh-CN.md
+!/docs/workbuddy.zh-CN.md
+/docs/assets/*
+!/docs/assets/biopack-logo.svg
+!/docs/assets/screenshots/
+/docs/assets/screenshots/*
+!/docs/assets/screenshots/web-r10.5/
+/evaluation/*
+!/evaluation/tests/
+/evaluation/tests/test_experiment_*
+/evaluation/tests/test_formal_*
+/evaluation/tests/test_gpb_*
+/tests/test_experiment_*
+/tests/test_formal_*
+/tests/test_immutable_image_storage.py
+/scripts/make-release.py
+/scripts/prepare-desktop-release.py
+/scripts/finalize-desktop.py
+/scripts/render-desktop-guide.py
+/scripts/recover-shared-delivery.py

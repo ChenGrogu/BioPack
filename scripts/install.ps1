@@ -17,4 +17,4 @@ $pipArgs += ($projectRoot + '[web,agent,mcp,test]')
 if ($LASTEXITCODE -ne 0) { throw 'Dependency installation failed. Check the pip output; no success was recorded.' }
 & $pythonPath -m biopack.cli catalog check
 if ($LASTEXITCODE -ne 0) { throw 'Installed catalog check failed.' }
-Write-Output 'Installed. Run Start-BioPack.cmd. Docker and a native SIF builder are separate prerequisites; see docs/engineering-release.md.'
+Write-Output 'Installed. Run Start-BioPack.cmd. Docker and a native SIF builder are separate prerequisites; see docs/studio-r10-guide.zh-CN.md.'

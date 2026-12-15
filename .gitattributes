@@ -1,2 +1,8 @@
 # Preserve frozen requests, fixtures and source hashes across Windows/Linux.
 * -text
+
+# Source downloads omit repository-only tests and local development settings.
+/evaluation export-ignore
+/tests export-ignore
+/.gitignore export-ignore
+/.gitattributes export-ignore

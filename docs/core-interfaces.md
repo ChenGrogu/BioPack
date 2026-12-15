@@ -1,6 +1,6 @@
 # 三个核心接口：数据说明与安装后检查
 
-本页说明已执行的检查范围。目录生命周期仍为 draft；有实际方法结果不等于所有适用条件、来源声明和方法都经过完整验证。
+以下三个标准接口仍处于草案阶段。使用前请核对输入条件、数据来源和适用范围。
 
 | 接口 | 必需输入与含义 | 核心输出 |
 |---|---|---|
@@ -28,8 +28,8 @@ biopack catalog verify-examples --contract dimensionality_reduction/atac_binary_
 biopack catalog verify-examples --output checks.json
 ```
 
-这些例证位于对应 task_specs 的 examples 目录，随 wheel 安装，不需要开发者 D 盘。18 个例证包含有效输入、故障输入、有效输出和故障输出，文件确实被内容检查器读取；故障文件更新校验值，避免仅因旧 SHA256 被拒绝。输出反例必须真正到达输出检查阶段，不能用输入失败充当输出检查通过。
+示例位于对应 task_specs 的 examples 目录，随 wheel 安装，包含有效输入、故障输入、有效输出和故障输出。
 
-**这些小型文件明确为合成验证夹具，只用于接口与错误行为检查。** 其输出未运行任何科学方法，不生成 passed 的 result.json，不作为容器分析或论文数据。历史完整真实数据、同请求替换和原方法比较的记录另列于工程交付证据；安装包中的夹具不替代它们。
+**这些合成示例只用于检查接口和错误处理。** 它们不包含科学分析结果。
 
 `catalog verify-examples` 会列出没有可执行例证的其他 profile；三个接口的例证通过不代表 91 个 profile 全部支持。退出码非零、具体失败阶段、错误码和原消息可以用来定位问题。典型代码：E_SCHEMA 为请求结构；E_SEMANTICS 为数据含义冲突；E_ID 为身份；E_DESIGN 为设计；E_SCALE 为数值尺度；E_COORDINATES/E_REGION 为区域；E_OUTPUT 为结果；E_CATALOG_EXAMPLE 为例证损坏、越界或绑定错误。
